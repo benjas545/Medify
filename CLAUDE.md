@@ -1,0 +1,44 @@
+# CLAUDE.md — Catálogo Medify
+
+Instrucciones para Claude Code cuando trabaje en este repositorio. La documentación completa está en `README.md`.
+
+## Qué es
+App web en **React + Vite** con el catálogo interno de equipamiento veterinario de Medify. El build genera un sitio estático (`dist/`) que se publica en Vercel. Lo usan dos áreas:
+- **Comercial** — objetivo: cerrar ventas. Pestañas: Para vender · Especificaciones · Documentos.
+- **Servicio técnico** — objetivo: resolver problemas rápido. Pestañas: Servicio técnico (carpetas del Drive) · Problemas (registro del Notion).
+
+Prioridad: computadora de escritorio; el celular no es prioridad.
+
+## Archivos
+- `src/data/datos.js` — TODO el contenido: íconos (`IC`), fichas (`ITEMS`), consultas del Notion (`FAQ`), tipos de equipo (`GRP`), carpetas del Drive (`SDL`). Exporta todo al final.
+- `src/data/ventas.js` — guía "Para vender" por tipo de equipo (`SALES`) y consultas útiles para el cliente (`COMF`, `comFacts`).
+- `src/lib/catalogo.js` — líneas (`CATS`, `ORDER_COM`, `ORDER_TEC`), tipo → línea (`CAT_OF`), estados (`ST`), pestañas (`TABS`) y utilidades (`norm`, `byId`, `toCat`, `toGrp`…).
+- `src/lib/buscador.js` — sinónimos (`SYN`), tolerancia a errores de tipeo, índice de búsqueda (`IDX`).
+- `src/lib/glosario.js` — glosario base (`GLOSS_BASE`) y términos guardados en el navegador.
+- `src/store.jsx` — estado compartido (`useApp()`): `S` (área, vista, línea, tipo, ficha, pestaña, filtros), `go`, `openItem`, comparador, recientes, glosario y avisos.
+- `src/components/` — piezas reutilizables (`ui.jsx`: `Ico`, `Badge`, `Chips`, `Gl`, `Ext`…; `Layout.jsx`; `SideIndex.jsx`; `ModelCard.jsx`).
+- `src/views/` — una vista por pantalla (`Home`, `Category`, `Item`, `Compare`, `Glossary`); `views/tabs/` tiene las pestañas de la ficha.
+- `src/styles/estilos.css` — estilos. El modo oscuro se define con variables CSS al final (`html[data-theme="dark"]`).
+- `public/` — archivos que se copian tal cual (favicon, robots.txt).
+
+## Reglas que no se rompen
+1. **Nunca copiar contraseñas** del Notion (ni de ningún lado) al código. Si una consulta tiene contraseña: escribir el paso sin ella y marcar `pass:true` (la interfaz avisa que está en Notion). Páginas excluidas por completo: "Contraseña del WiFi" (iRay Mars 1417X), "Contraseñas de acceso" (Pixxgen), "Contraseñas de acceso" (Edan X10), "Contraseña para ingresar a mantenimiento de usuario" (Edan), "Contraseña de Admin" (RWD R420), "Contraseña mantenimiento bmv".
+2. **No mencionar precios ni listas de precios** en ninguna parte del sitio.
+3. **No inventar especificaciones ni características** de un modelo. Los datos salen del Notion, del Drive o de lo que confirme Medify. Si algo depende del modelo, escribir "confirmá en el manual".
+4. Textos en **español rioplatense** (vos), claros y cortos. Todo el equipamiento es **veterinario**.
+5. Mantener la identidad visual de medifyargentina.com: turquesa `#2DB5B3`, texto turquesa `#1D7472`, Montserrat (títulos) + Roboto (texto). Usar variables CSS (`--card`, `--ink`, `--tt`, `--tint`, `--line`…) para que el modo oscuro siga funcionando; no usar colores fijos nuevos en fondos o textos.
+6. No agregar dependencias nuevas (librerías de UI, routers, CSS-in-JS, etc.) salvo que se pida explícitamente. El stack es React + Vite + ESLint.
+7. Mantener los nombres de clases CSS existentes: los estilos dependen de ellos. Textos del contenido como texto plano (React los escapa); para marcar términos del glosario usar `<Gl text={...} />`. `dangerouslySetInnerHTML` solo para los íconos SVG fijos de `IC`.
+
+## Tareas frecuentes
+- **Agregar un modelo**: `TEC_ONLY(id, marca, modelo, equipo, chips, nk)` + `i.ic = "<tipo>"` dentro del `ITEMS.push(...)` de su línea en `src/data/datos.js`. `nk` define qué consultas del Notion le corresponden (`{marca:"BMV", m:["s5"]}` = marca exacta del Notion y texto que debe contener el campo Modelo).
+- **Carpetas del Drive**: en el objeto `SDL`, `"<id>": [["<tipo>","<nombre visible>","<url>"], ...]`. Tipos: `inst cap man guide ds mant trb st med sw wifi gen key obs kit`. `"none"` = sin información (se marca en naranja).
+- **Consultas del Notion**: `FAQ.push({grp:"<tipo de equipo>", marca:"<MARCA como en Notion>", modelo:"<Modelo como en Notion>", t:"<título>", s:["paso 1","paso 2"], url:NP("<id página>"), img?, vid?, pass?, link?:[texto,url], code?})`. Si sirve para responderle al cliente (specs, compatibilidades), agregar el id de la página a `COMF` en `src/data/ventas.js`.
+- **Nuevo tipo de equipo**: clave en `GRP` (nombre), en `CAT_OF` (línea, `src/lib/catalogo.js`), ícono en `IC` y guía en `SALES`.
+- **Nueva línea**: entrada en `CATS`, `ORDER_COM` y `ORDER_TEC` (`src/lib/catalogo.js`), en `LINE_POS` (`src/views/Home.jsx`) y variable `--c-<línea>` en el CSS (claro y oscuro).
+- **Nueva pantalla**: componente en `src/views/`, clave en `VIEWS` (`src/App.jsx`) y navegar con `go({ view: "<clave>" })`.
+
+## Cómo probar
+- `npm install` la primera vez. `npm run dev` abre el sitio en http://localhost:5173 con recarga en vivo.
+- Verificar en la consola del navegador que no haya errores, recorrer una ficha en Comercial y en Servicio técnico, el buscador, el índice lateral, el comparador y el modo oscuro.
+- Antes de commitear: `npm run lint`, `npm run check` (busca contraseñas o precios) y `npm run build`.
