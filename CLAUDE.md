@@ -15,7 +15,7 @@ Prioridad: computadora de escritorio; el celular no es prioridad.
 - `src/lib/catalogo.js` — líneas (`CATS`, `ORDER_COM`, `ORDER_TEC`), tipo → línea (`CAT_OF`), estados (`ST`), pestañas (`TABS`) y utilidades (`norm`, `byId`, `toCat`, `toGrp`…).
 - `src/lib/buscador.js` — sinónimos (`SYN`), tolerancia a errores de tipeo, índice de búsqueda (`IDX`).
 - `src/lib/glosario.js` — glosario base (`GLOSS_BASE`) y términos guardados en el navegador.
-- `src/store.jsx` — estado compartido (`useApp()`): `S` (área, vista, línea, tipo, ficha, pestaña, filtros), `go`, `openItem`, comparador, recientes, glosario y avisos.
+- `src/store.jsx` — estado compartido (`useApp()`): `S` (área, vista, línea, tipo, ficha, pestaña, filtros), `go`, `openItem`, comparador, recientes, glosario y avisos. El contexto vive aparte, en `src/appContext.js`, para que la recarga en vivo no lo rompa al editar los datos: no importar datos ahí.
 - `src/components/` — piezas reutilizables (`ui.jsx`: `Ico`, `Badge`, `Chips`, `Gl`, `Ext`…; `Layout.jsx`; `SideIndex.jsx`; `ModelCard.jsx`).
 - `src/views/` — una vista por pantalla (`Home`, `Category`, `Item`, `Compare`, `Glossary`); `views/tabs/` tiene las pestañas de la ficha.
 - `src/styles/estilos.css` — estilos. El modo oscuro se define con variables CSS al final (`html[data-theme="dark"]`).

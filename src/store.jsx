@@ -1,10 +1,10 @@
 /* Catálogo Medify · estado compartido de la app (navegación, comparador, glosario, avisos) */
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { buildGloss, buildGlossRegex, loadUserTerms, saveUserTerms } from "./lib/glosario.js";
 import { norm } from "./lib/catalogo.js";
+import { Ctx, useApp } from "./appContext.js";
 
-const Ctx = createContext(null);
-export const useApp = () => useContext(Ctx);
+export { useApp };
 
 const INITIAL = {
   role: "com", // "com" = Comercial · "tec" = Servicio técnico
