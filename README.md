@@ -488,3 +488,5 @@ Generado a partir de `datos.js`. "Consultas Notion" cuenta también las consulta
 | Radiología dental | RWD | X5000 CMOS | `rwd-x5000` | Ficha básica | Carpeta del Drive | 1 |
 | Cavitadores dentales | RWD | D-SW | `rwd-dsw` | Ficha básica | Carpeta del Drive | — |
 | Cavitadores dentales | Senmy | N101 | `senmy-n101` | Ficha básica | Carpeta del Drive | — |
+#   M e d i f y  
+ 
