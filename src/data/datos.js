@@ -8,6 +8,15 @@
 const GUIA_URL="";
 /* ========================== */
 const IC={
+usurg:`<path d="M5 35l14-14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M19 21l6-6 4 4-6 6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M29 7a6 6 0 0 1 4 4M28 2a11 11 0 0 1 10 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+co2:`<rect x="4" y="24" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 24V15l9-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 7l10 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 3"/><circle cx="34" cy="20" r="2.5" fill="currentColor"/>`,
+warm:`<rect x="4" y="23" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 19c-2-3 2-5 0-9M20 19c-2-3 2-5 0-9M28 19c-2-3 2-5 0-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+laser:`<rect x="15" y="3" width="10" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M18 20h4v4h-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M20 28v8M14 27l-5 7M26 27l5 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+agit:`<rect x="5" y="27" width="30" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 27V6h8v21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13 19c3 3 11 3 14 0M13 13c3 3 11 3 14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
+gas:`<rect x="6" y="5" width="28" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="11" y="10" width="18" height="10" rx="1.5" fill="currentColor" opacity=".3"/><circle cx="14" cy="28" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="22" cy="27" r="1.5" fill="currentColor"/><circle cx="27" cy="29" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/>`,
+hema:`<rect x="5" y="8" width="30" height="27" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 13c-4 5-5 7-5 9.5a5 5 0 0 0 10 0c0-2.5-1-4.5-5-9.5z" fill="currentColor" opacity=".3" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`,
+centri:`<circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="20" r="3" fill="currentColor"/><path d="M20 8v6M20 26v6M8 20h6M26 20h6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>`,
+micro:`<path d="M13 4l6 3-7 13-6-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M11 21l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 12a12 12 0 0 1 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 35h24M15 30h13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
 dental:`<path d="M5 30l7-12h12l3 6h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 18V10h6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M26 6c3 0 5 2 5 5 0 2-1 3-1 5l-1 4h-2l-1-3-1 3h-2l-1-4c0-2-1-3-1-5 0-3 2-5 5-5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 34h30" stroke="currentColor" stroke-width="2"/>`,
 dentrx:`<path d="M20 5c5 0 8 3 8 8 0 4-2 6-2 9l-2 11h-3l-1-7-1 7h-3l-2-11c0-3-2-5-2-9 0-5 3-8 8-8z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12l6 3M4 20h6M4 28l6-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>`,
 cav:`<path d="M8 32L26 14l4 4L12 36z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M28 12l4-4 2 2-4 4M30 6l1-2M34 10l2-1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
@@ -162,7 +171,7 @@ ITEMS.push(
   TEC_ONLY("rwd-ds1","RWD","DS1","Radiología dental",["Dental"],{marca:"RWD",m:["ds1"]}),
   TEC_ONLY("agfa-cr","AGFA","CR 10/20/30","Digitalizador CR (lector de placas)",["CR"],{marca:"AGFA",m:["cr"]})
 );
-const GRP={detector:"Digitalizadores",xray:"Rayos X",carm:"Arcos en C",ct:"Tomógrafos",eco:"Ecógrafos",endo:"Endoscopía",implant:"Implantes",motor:"Motores e instrumental",monitor:"Monitores multiparamétricos",anest:"Máquinas de anestesia",capno:"Capnógrafos",bomba:"Bombas de infusión",o2:"Concentradores de oxígeno",mask:"Máscaras",cage:"Jaulas de internación",camilla:"Camillas",mesa:"Mesas",lamp:"Lámparas cialíticas",dental:"Unidades dentales",dentrx:"Radiología dental",cav:"Cavitadores dentales"};
+const GRP={detector:"Digitalizadores",xray:"Rayos X",carm:"Arcos en C",ct:"Tomógrafos",eco:"Ecógrafos",endo:"Endoscopía",implant:"Implantes",motor:"Motores e instrumental",monitor:"Monitores multiparamétricos",anest:"Máquinas de anestesia",capno:"Capnógrafos",bomba:"Bombas de infusión",o2:"Concentradores de oxígeno",mask:"Máscaras",cage:"Jaulas de internación",camilla:"Camillas",mesa:"Mesas",lamp:"Lámparas cialíticas",dental:"Unidades dentales",dentrx:"Radiología dental",cav:"Cavitadores dentales",usurg:"Bisturí ultrasónico",co2:"Láser de CO₂",warm:"Colchones térmicos",laser:"Terapia láser",agit:"Agitadores",gas:"Analizadores de gases",hema:"Analizadores hematológicos",centri:"Centrífugas",micro:"Microscopios"};
 /* Rayos X: consultas del Notion (categoría Rayos X) */
 FAQ.push(
  {grp:"xray",marca:"POSKOM",modelo:"VET20-BT",t:"Aparece el número 32 en el display",s:["Indica que se activó la función DEADMAN.","Causa: se soltó el botón del hand switch antes de que terminara el tiempo de exposición, así que la salida real de rayos X fue menor a la programada."],url:NP("35971858642d81d6bb95d0bb1a26bc04")},
@@ -322,6 +331,28 @@ ITEMS.push(
   ODO("rwd-dsw","cav","RWD","D-SW","Cavitador dental",{marca:"RWD",m:["d-sw"]}),
   ODO("senmy-n101","cav","Senmy","N101","Cavitador dental",{marca:"SENMY",m:["n101"]})
 );
+/* Cirugía y rehabilitación: consultas del Notion
+   (la página "Sonido modo Standby" del WarmAir está vacía en el Notion: no se carga hasta que tenga contenido) */
+FAQ.push(
+ {grp:"usurg",marca:"DAWEI",modelo:"AUS-200",t:"¿El problema está en el transductor o en la pinza?",s:[],url:NP("3b871858642d80c09943f4554e25bdd0"),vid:true,link:["Video en el Drive","https://drive.google.com/drive/folders/1-10ljMh49G_s0f3ZCULMs1jkIl81fZUN"]}
+);
+const CIR=(id,ic,marca,modelo,equipo,nk)=>{const i=TEC_ONLY(id,marca,modelo,equipo,[],nk);i.ic=ic;return i};
+ITEMS.push(
+  CIR("dawei-aus200","usurg","Dawei","AUS-200 Vet","Bisturí ultrasónico",{marca:"DAWEI",m:["aus-200","aus200"]}),
+  CIR("lumsail-bscol1","co2","Lumsail","BS-COL1","Láser de CO₂",{marca:"LUMSAIL",m:["col1"]}),
+  CIR("bluesao-warmair","warm","Bluesao","WarmAir Vet","Colchón térmico",{marca:"BLUESAO",m:["warmair"]}),
+  CIR("rwd-rlt16","laser","RWD","RLT-16","Equipo de terapia láser",{marca:"RWD",m:["rlt-16","rlt16","rlt 16"]}),
+  CIR("rwd-rlt24","laser","RWD","RLT-24","Equipo de terapia láser",{marca:"RWD",m:["rlt-24","rlt24","rlt 24"]})
+);
+/* Laboratorio clínico: por ahora hay una carpeta del Drive por tipo de equipo (sin modelos separados) */
+const LAB=(id,ic,marca,modelo,equipo)=>{const i=TEC_ONLY(id,marca,modelo,equipo,[],{marca:"—",m:[]});i.ic=ic;return i};
+ITEMS.push(
+  LAB("lab-agitadores","agit","Marca a confirmar","Agitadores (general)","Agitador"),
+  LAB("edan-gases","gas","Edan","Analizadores de gases (general)","Analizador de gases"),
+  LAB("edan-hemato","hema","Edan","Analizadores hematológicos (general)","Analizador hematológico"),
+  LAB("lab-centrifugas","centri","Marca a confirmar","Centrífugas (general)","Centrífuga"),
+  LAB("lab-microscopios","micro","Marca a confirmar","Microscopios (general)","Microscopio")
+);
 /* iRay: qué consultas del Notion le corresponden a cada ficha */
 const setNk=(id,nk)=>{const i=ITEMS.find(x=>x.id===id);if(i)i.nk=nk};
 setNk("mars-1417v",{marca:"IRAY",m:["mars"]});setNk("mars-1717v",{marca:"IRAY",m:["mars"]});setNk("venu-1717xv",{marca:"IRAY",m:["venu"]});
@@ -377,6 +408,16 @@ const SDL={
  "rwd-r420":[["inst","Instalación (1)","https://drive.google.com/drive/folders/1EzcLqnvnVa1biktXKjyvrVdmKf0Pj6px"],["inst","Instalación (2)","https://drive.google.com/drive/folders/1h0KRioXE0f1WaXRFJyUS-YsTF3U3dRtU"],["man","Manual","https://drive.google.com/drive/folders/1aPQyv0f17p05aZ94SSZy31btU6HPxRcQ"]],
  "rwd-rmc2":[["gen","Carpeta del Drive","https://drive.google.com/drive/folders/1TTUdGAogoeaQCmSvlFBxtFBleGIuIZ5L"]],
  "enmind-v3":[["cap","Capacitación","https://drive.google.com/drive/folders/1I2yBuyyamCVJFFZwCm71iMwb7cXeO2W0"],["man","Manual","https://drive.google.com/drive/folders/1fqOg9pSrIwUXagHeNExfQUzKiyztLpec"],["trb","Bugs conocidos","https://drive.google.com/drive/folders/1uU7Q5J-nTMyRGqWcWyIbV_Injd8SuVaM"]],
+ "dawei-aus200":[["cap","Capacitación","https://drive.google.com/drive/folders/1-10ljMh49G_s0f3ZCULMs1jkIl81fZUN"],["man","Manual","https://drive.google.com/drive/folders/1uERY1HHMEWMIQt_JROMdfA7D0UVNeSgc"]],
+ "lumsail-bscol1":[["cap","Capacitación","https://drive.google.com/drive/folders/1t1j-choySRu71NF-iVXX3bVirq3df1Rw"],["man","Manual","https://drive.google.com/drive/folders/17h_8Kh5d-S7quz8R59cXylAqDcLdWZFZ"],["cal","Calibración","https://drive.google.com/drive/folders/1w07uoVtY2uLEXEuwUjMlk-QbpQH3KsYM"]],
+ "bluesao-warmair":[["gen","Carpeta general","https://drive.google.com/drive/folders/1PcoTLPgGhrjzAQ9WGVeiIRoyppnA5Pch"]],
+ "rwd-rlt16":[["man","Manual","https://drive.google.com/drive/folders/12YEAKQrTvlXc113WOfHQHpgkPhfeQCbu"]],
+ "rwd-rlt24":[["man","Manual","https://drive.google.com/drive/folders/10BPN0pqDUYMbGzr6QY1U2c4m5h5Gtuf8"]],
+ "lab-agitadores":[["gen","Carpeta general","https://drive.google.com/drive/folders/1zm3O1P1RuZ8mZ3Db1nZDHEbwhgoP4VOa"]],
+ "edan-gases":[["gen","Carpeta general","https://drive.google.com/drive/folders/1jZsmS3-_SfTN_5suoH8FgCCjinTnHCEL"]],
+ "edan-hemato":[["gen","Carpeta general","https://drive.google.com/drive/folders/1fZvJcy0YNydHFnw43axHl8_QNgpL_-8B"]],
+ "lab-centrifugas":[["gen","Carpeta general","https://drive.google.com/drive/folders/1KL_j-K1QfKWeJJ1-8y3_OWZ6BUysh4AS"]],
+ "lab-microscopios":[["gen","Carpeta general","https://drive.google.com/drive/folders/1U83Wb7Yfo_6J71z7vNK9YSEl53hGrlf1"]],
  "enmind-s3":[["cap","Capacitación","https://drive.google.com/drive/folders/1D7IF5Ky--Wz7hN9A-H2KPnUOuGos9QRm"],["man","Manual","https://drive.google.com/drive/folders/1lbqDxhbjPYwnX8tEVEnzESJ3oy3arR-Q"],["st","Servicio técnico general","https://drive.google.com/drive/folders/1rpRan-NG02QqyrNi7Z-D46f8_-ljANhU"]],
  "canta-vh5":[["cap","Capacitación","https://drive.google.com/drive/folders/1FMdJcE1YIZhcC3J2-5yxi3pDMDT6HLA_"],["inst","Instalación","https://drive.google.com/drive/folders/1ycWtiSx0XgpdRsLh3CkCemuiLcw-DaB5"],["man","Manual","https://drive.google.com/drive/folders/1oo5be2nJAfTTV2-5hacebn8PI44iQgG1"],["st","Servicio técnico","https://drive.google.com/drive/folders/12b6tDQLQu_liQsw89y3cLJyc80KojETa"]],
  "rwd-roc5a":[["man","Manual","https://drive.google.com/drive/folders/1kK0juTTey47cTh4kCWKMrJ6oT0OXLWGh"]],

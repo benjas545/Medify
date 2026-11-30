@@ -28,11 +28,19 @@ const SDK = {
       <circle cx="10" cy="14.4" r="1" fill="currentColor" />
     </>,
   ],
+  cal: [
+    "Procedimiento de calibración del equipo.",
+    <>
+      <circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="10" cy="10" r="3" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M10 1v3M10 16v3M1 10h3M16 10h3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </>,
+  ],
   ds: ["Hoja de datos técnicos del equipo.", <path d="M4 3h12v14H4zM7 7h6M7 10h6M7 13h6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />],
   kit: ["Kit de instrumentación de las máquinas de anestesia RWD.", <path d="M3 7h14v9H3zM7 7V4h6v3M3 11h14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />],
   gen: ["Toda la información de este equipo está en una sola carpeta.", <path d="M2 5a1 1 0 0 1 1-1h4.5l1.8 2H17a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />],
 };
-const ORDER = "inst cap man guide ds mant trb st med sw wifi gen key obs kit".split(" ");
+const ORDER = "inst cap man guide ds mant cal trb st med sw wifi gen key obs kit".split(" ");
 
 export default function DriveTab({ tec }) {
   if (tec.sdNone) return <NoteBox title="Sin información en el Drive">Por ahora no hay carpetas de instalación, capacitación ni manual para este modelo.</NoteBox>;

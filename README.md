@@ -35,13 +35,13 @@ Es una app web hecha con **React + Vite**. El resultado del build es un sitio **
 
 | | |
 |---|---|
-| Líneas de producto | 5: Traumatología · Diagnóstico por imágenes · Soporte y monitoreo · Mobiliario e iluminación · Odontología |
-| Tipos de equipo | 21 (cada uno es una subpágina dentro de su línea) |
-| Fichas de modelos | 83: 3 con datos comerciales reales (iRay Mars 1417V, Mars 1717V-VSI, Venu 1717XV), 77 fichas básicas (Drive + Notion) y 3 de ejemplo (Traumatología) |
-| Marcas | 27 (más fichas con "Marca a confirmar" y las de ejemplo) |
-| Consultas del Notion cargadas | 76 (sin contraseñas) |
+| Líneas de producto | 7: Traumatología · Diagnóstico por imágenes · Soporte y monitoreo · Cirugía y rehabilitación · Mobiliario e iluminación · Odontología · Laboratorio clínico |
+| Tipos de equipo | 30 (cada uno es una subpágina dentro de su línea) |
+| Fichas de modelos | 93: 3 con datos comerciales reales (iRay Mars 1417V, Mars 1717V-VSI, Venu 1717XV), 87 fichas básicas (Drive + Notion) y 3 de ejemplo (Traumatología) |
+| Marcas | 29 (más fichas con "Marca a confirmar" y las de ejemplo) |
+| Consultas del Notion cargadas | 77 (sin contraseñas) |
 | Modelos marcados "Sin info en el Drive" | 4 (Carestream DirectView CR y Vita Flex, DSJ Rodante RX, Enmind V7) |
-| Guías "Para vender" | 22 (una por tipo de equipo, más una variante para digitalizadores CR) |
+| Guías "Para vender" | 31 (una por tipo de equipo, más una variante para digitalizadores CR) |
 
 El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-completo).
 
@@ -136,7 +136,9 @@ MedifyWeb/
 | `img` Diagnóstico por imágenes | Digitalizadores `detector` · Rayos X `xray` · Arcos en C `carm` · Tomógrafos `ct` · Ecógrafos `eco` · Endoscopía `endo` |
 | `sop` Soporte y monitoreo | Monitores multiparamétricos `monitor` · Máquinas de anestesia `anest` · Capnógrafos `capno` · Bombas de infusión `bomba` · Concentradores de oxígeno `o2` · Máscaras `mask` |
 | `mob` Mobiliario e iluminación | Jaulas de internación `cage` · Camillas `camilla` · Mesas `mesa` · Lámparas cialíticas `lamp` |
+| `cir` Cirugía y rehabilitación | Bisturí ultrasónico `usurg` · Láser de CO₂ `co2` · Colchones térmicos `warm` · Terapia láser `laser` |
 | `odo` Odontología | Unidades dentales `dental` · Radiología dental `dentrx` · Cavitadores dentales `cav` |
+| `lab` Laboratorio clínico | Agitadores `agit` · Analizadores de gases `gas` · Analizadores hematológicos `hema` · Centrífugas `centri` · Microscopios `micro` |
 
 ### 4.2 Fichas (`ITEMS`, datos.js)
 Cada modelo es un objeto:
@@ -193,7 +195,7 @@ Las fichas básicas se crean con `TEC_ONLY(id, marca, modelo, equipo, chips, nk)
 | `ds` | Datasheet | | `obs` | Medidas obstétricas |
 | `mant` | Guía de mantenimiento | | `kit` | Kit de instrumentación |
 | `trb` | Troubleshooting / bugs | | `gen` | Carpeta general |
-| `st` | Servicio técnico | | | |
+| `st` | Servicio técnico | | `cal` | Calibración |
 
 El nombre visible es el segundo elemento (se puede personalizar, por ejemplo "Instalación (2)"). Las carpetas comunes a una marca se agregan con un `ITEMS.filter(...).forEach(...)` (hoy: Chison → cambio de clave y medidas obstétricas; máquinas de anestesia RWD → kit de instrumentación).
 
@@ -356,7 +358,11 @@ Los colores se usan mediante variables CSS (`--card`, `--ink`, `--ink2`, `--tt`,
 - Notion "RV 5A" (Vetoo) asignado al RV5C; Notion "MEV" asignado al MVE 9215.
 - RWD DS1: está en Digitalizadores; ¿pasa a Odontología › Radiología dental?
 
-**Equipos con consultas en el Notion que no están en el catálogo**: Mindray DP10 (ecógrafo), Contec CA10M (capnógrafo), Enmind S7/S7P (bombas), Bluesao WarmAir (manta térmica) y motor de neurocirugía Bluesao.
+**Equipos con consultas en el Notion que no están en el catálogo**: Mindray DP10 (ecógrafo), Contec CA10M (capnógrafo), Enmind S7/S7P (bombas) y motor de neurocirugía Bluesao.
+
+**Cirugía y laboratorio**
+- Bluesao WarmAir: la consulta "Sonido modo Standby" del Notion está vacía; se carga cuando tenga contenido.
+- Laboratorio clínico: hay una carpeta del Drive por tipo de equipo, sin modelos separados. Agitadores, centrífugas y microscopios figuran con "Marca a confirmar"; los analizadores son Edan (falta el nombre de cada modelo).
 
 **Contenido por completar**
 - Traumatología: las 3 fichas son de ejemplo; faltan los equipos reales y sus carpetas.
@@ -467,6 +473,16 @@ Generado a partir de `datos.js`. "Consultas Notion" cuenta también las consulta
 | Concentradores de oxígeno | RWD | ROC5A | `rwd-roc5a` | Ficha básica | Manual | — |
 | Máscaras | Marca a confirmar | Máscaras (general) | `mascaras` | Ficha básica | Carpeta del Drive | — |
 
+### Cirugía y rehabilitación (5 fichas)
+
+| Tipo | Marca | Modelo | `id` | Estado | Carpetas del Drive | Consultas Notion |
+|---|---|---|---|---|---|---|
+| Bisturí ultrasónico | Dawei | AUS-200 Vet | `dawei-aus200` | Ficha básica | Capacitación · Manual | 1 |
+| Láser de CO₂ | Lumsail | BS-COL1 | `lumsail-bscol1` | Ficha básica | Capacitación · Manual · Calibración | — |
+| Colchones térmicos | Bluesao | WarmAir Vet | `bluesao-warmair` | Ficha básica | Carpeta general | — |
+| Terapia láser | RWD | RLT-16 | `rwd-rlt16` | Ficha básica | Manual | — |
+| Terapia láser | RWD | RLT-24 | `rwd-rlt24` | Ficha básica | Manual | — |
+
 ### Mobiliario e iluminación (7 fichas)
 
 | Tipo | Marca | Modelo | `id` | Estado | Carpetas del Drive | Consultas Notion |
@@ -489,3 +505,13 @@ Generado a partir de `datos.js`. "Consultas Notion" cuenta también las consulta
 | Radiología dental | RWD | X5000 CMOS | `rwd-x5000` | Ficha básica | Carpeta del Drive | 1 |
 | Cavitadores dentales | RWD | D-SW | `rwd-dsw` | Ficha básica | Carpeta del Drive | — |
 | Cavitadores dentales | Senmy | N101 | `senmy-n101` | Ficha básica | Carpeta del Drive | — |
+
+### Laboratorio clínico (5 fichas)
+
+| Tipo | Marca | Modelo | `id` | Estado | Carpetas del Drive | Consultas Notion |
+|---|---|---|---|---|---|---|
+| Agitadores | Marca a confirmar | Agitadores (general) | `lab-agitadores` | Ficha básica | Carpeta general | — |
+| Analizadores de gases | Edan | Analizadores de gases (general) | `edan-gases` | Ficha básica | Carpeta general | — |
+| Analizadores hematológicos | Edan | Analizadores hematológicos (general) | `edan-hemato` | Ficha básica | Carpeta general | — |
+| Centrífugas | Marca a confirmar | Centrífugas (general) | `lab-centrifugas` | Ficha básica | Carpeta general | — |
+| Microscopios | Marca a confirmar | Microscopios (general) | `lab-microscopios` | Ficha básica | Carpeta general | — |

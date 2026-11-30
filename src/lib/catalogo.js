@@ -7,13 +7,15 @@ export const CATS = {
   tra: { name: "Traumatología", color: "var(--c-tra)", desc: "Implantes, instrumental y motores quirúrgicos", ic: "implant" },
   img: { name: "Diagnóstico por imágenes", color: "var(--c-img)", desc: "Rayos X, digitalizadores, arcos en C, tomógrafos, ecografía y endoscopía", ic: "detector" },
   sop: { name: "Soporte y monitoreo", color: "var(--c-sop)", desc: "Monitores, anestesia, capnógrafos, bombas de infusión, oxígeno y máscaras", ic: "monitor" },
+  cir: { name: "Cirugía y rehabilitación", color: "var(--c-cir)", desc: "Bisturí ultrasónico, láser de CO₂, colchones térmicos y terapia láser", ic: "usurg" },
   mob: { name: "Mobiliario e iluminación", color: "var(--c-mob)", desc: "Jaulas de internación, camillas, mesas y lámparas cialíticas", ic: "cage" },
   odo: { name: "Odontología", color: "var(--c-odo)", desc: "Unidades dentales, radiología dental y cavitadores", ic: "dental" },
+  lab: { name: "Laboratorio clínico", color: "var(--c-lab)", desc: "Agitadores, analizadores de gases y hematológicos, centrífugas y microscopios", ic: "micro" },
 };
 
 /* Orden de las líneas en el inicio según el área */
-export const ORDER_COM = ["tra", "img", "sop", "mob", "odo"];
-export const ORDER_TEC = ["img", "sop", "mob", "odo", "tra"];
+export const ORDER_COM = ["tra", "img", "sop", "cir", "mob", "odo", "lab"];
+export const ORDER_TEC = ["img", "sop", "cir", "mob", "odo", "lab", "tra"];
 export const lineOrder = (role) => (role === "com" ? ORDER_COM : ORDER_TEC);
 
 /* Tipo de equipo → línea */
@@ -23,6 +25,8 @@ export const CAT_OF = {
   anest: "sop", capno: "sop", bomba: "sop", monitor: "sop", o2: "sop", mask: "sop",
   lamp: "mob", cage: "mob", camilla: "mob", mesa: "mob",
   dental: "odo", dentrx: "odo", cav: "odo",
+  usurg: "cir", co2: "cir", warm: "cir", laser: "cir",
+  agit: "lab", gas: "lab", hema: "lab", centri: "lab", micro: "lab",
 };
 ITEMS.forEach((i) => (i.cat = CAT_OF[i.ic]));
 
