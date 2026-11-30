@@ -8,6 +8,7 @@ import { Badge, Ext, FolderIc, Gl, Ico, NoInfo } from "../components/ui.jsx";
 import { SalesTab, SpecsTab } from "./tabs/SalesTabs.jsx";
 import DriveTab from "./tabs/DriveTab.jsx";
 import ProblemsTab from "./tabs/ProblemsTab.jsx";
+import Material from "../components/Material.jsx";
 
 /* Número que se muestra al lado del nombre de cada pestaña */
 function tabCount(i, role, k) {
@@ -128,6 +129,8 @@ export default function Item() {
           {/* key: al cambiar de modelo o pestaña, el panel arranca de cero (filtros, consultas abiertas) */}
           <div className="panel" role="tabpanel" key={i.id + S.role + tab}>
             {panels[tab]()}
+            {/* Material que carga el equipo: al pie de "Para vender" y de "Servicio técnico" */}
+            {tab === 0 && <Material i={i} area={S.role} />}
           </div>
           <p className="note">Las palabras subrayadas con puntos se pueden tocar para ver qué significan.</p>
         </>

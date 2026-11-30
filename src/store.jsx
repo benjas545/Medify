@@ -1,6 +1,7 @@
 /* Catálogo Medify · estado compartido de la app (navegación, recientes, glosario, avisos) */
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildGloss, buildGlossRegex, loadUserTerms, saveUserTerms } from "./lib/glosario.js";
+import { cargarMaterial } from "./lib/material.js";
 import { norm } from "./lib/catalogo.js";
 import { Ctx, useApp } from "./appContext.js";
 
@@ -28,6 +29,11 @@ export function AppProvider({ children }) {
   const toastT = useRef(null);
   const [userTerms, setUserTerms] = useState(loadUserTerms);
   const [glOpen, setGlOpen] = useState(null);
+  /* Material cargado desde la página (Notion). estado: "cargando" | "ok" | "off" | "error" */
+  const [material, setMaterial] = useState({ estado: "cargando", items: [], requiereClave: false });
+  useEffect(() => {
+    cargarMaterial().then(setMaterial);
+  }, []);
 
   const toast = useCallback((text) => {
     setToastMsg({ text, open: true });
@@ -84,6 +90,7 @@ export function AppProvider({ children }) {
     recent, addRecent,
     toast, toastMsg,
     gloss, glRx, userTerms, addTerm, removeTerm, glOpen, setGlOpen,
+    material,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

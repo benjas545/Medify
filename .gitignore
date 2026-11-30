@@ -20,3 +20,4 @@ playwright-report/
 # Variables de entorno / secretos (nunca subir)
 .env
 .env.*
+!.env.example

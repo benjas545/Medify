@@ -20,6 +20,9 @@ Prioridad: computadora de escritorio; el celular no es prioridad.
 - `src/views/` — una vista por pantalla (`Home`, `Category`, `Item`, `Glossary`); `views/tabs/` tiene las pestañas de la ficha.
 - `src/styles/estilos.css` — estilos. El modo oscuro se define con variables CSS al final (`html[data-theme="dark"]`).
 - `public/` — archivos que se copian tal cual (favicon, robots.txt).
+- `api/material.js` — única función de servidor (Vercel): lee el material "Publicado" y guarda envíos como "Pendiente" en la base del Notion "Material del catálogo - Medify". Variables: `NOTION_TOKEN`, `NOTION_MATERIAL_DB`, `MATERIAL_CLAVE` (opcional); ver `.env.example`. `vite.config.js` la atiende también en `npm run dev`.
+- `api/_reglas.js` — patrones prohibidos (contraseñas, montos); los usan la función y `npm run check`. Si se cambian, correr el check: `pass:true` de los datos es válido.
+- `src/lib/material.js` + `src/components/Material.jsx` — cuadro "Material del equipo" y formulario, al pie de la primera pestaña de cada área.
 
 ## Reglas que no se rompen
 1. **Nunca copiar contraseñas** del Notion (ni de ningún lado) al código. Si una consulta tiene contraseña: escribir el paso sin ella y marcar `pass:true` (la interfaz avisa que está en Notion). Páginas excluidas por completo: "Contraseña del WiFi" (iRay Mars 1417X), "Contraseñas de acceso" (Pixxgen), "Contraseñas de acceso" (Edan X10), "Contraseña para ingresar a mantenimiento de usuario" (Edan), "Contraseña de Admin" (RWD R420), "Contraseña mantenimiento bmv".

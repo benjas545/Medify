@@ -5,7 +5,7 @@ Catálogo web interno de **equipamiento veterinario** de Medify. Reúne en un so
 - **Comercial** (objetivo: cerrar ventas): guía "Para vender" por equipo, especificaciones y documentos.
 - **Servicio técnico** (objetivo: resolver problemas rápido): carpetas del Drive (instalación, capacitación, manual, etc.) y el registro de problemas resueltos del Notion.
 
-Es una app web hecha con **React + Vite**. El resultado del build es un sitio **estático** (HTML, CSS y JS) que se publica en Vercel; no hay backend ni base de datos.
+Es una app web hecha con **React + Vite**. El resultado del build es un sitio **estático** (HTML, CSS y JS) que se publica en Vercel. La única parte con servidor es una función de Vercel que guarda en el Notion el material que carga el equipo desde la página (ver "Material del equipo").
 
 > Proyecto armado durante la pasantía en Medify. Prioridad de diseño: **computadora de escritorio**; el uso en celular no es prioridad por ahora.
 
@@ -75,6 +75,13 @@ El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-co
 - Términos técnicos explicados en palabras simples. En las fichas aparecen subrayados con puntos y se pueden tocar.
 - Se pueden **agregar términos** desde la página del glosario (se guardan en el navegador de cada usuario, clave `medify-glosario`) y exportarlos para sumarlos al código.
 
+### Material del equipo (carga desde la página)
+- Al pie de "Para vender" (Comercial) y de "Servicio técnico" hay un cuadro **"Material del equipo"** con lo que cargó el equipo para ese modelo y un botón **"+ Agregar material"**.
+- Comercial puede cargar: links (carpeta del Drive, folleto, video), datos para vender y objeciones con su respuesta. Servicio técnico: links y consultas resueltas.
+- Lo cargado va a la base del Notion **"Material del catálogo - Medify"** como **Pendiente**. Se muestra en el catálogo recién cuando alguien lo pasa a **Publicado** en el Notion (tarda hasta un minuto en verse). **Rechazado** lo descarta. Los textos se pueden corregir directamente en el Notion.
+- La función rechaza textos con contraseñas o montos de dinero, links que no empiecen con `https://` y envíos de robots. Opcionalmente pide una **clave del equipo** (`MATERIAL_CLAVE`).
+- Si la función no está configurada (sección 10.1), el cuadro no aparece y el resto del sitio funciona igual.
+
 ### Modo oscuro
 - Interruptor "Modo oscuro" en el encabezado. Se recuerda por navegador (clave `localStorage` `medify-tema`).
 
@@ -107,7 +114,11 @@ MedifyWeb/
 │   │   └── tabs/               Pestañas de la ficha: Para vender, Especificaciones, Drive, Problemas
 │   └── styles/estilos.css      Todos los estilos; modo oscuro al final (html[data-theme="dark"])
 ├── public/                     Se copia tal cual al sitio: favicon.svg y robots.txt
+├── api/
+│   ├── material.js             Función de Vercel: lee y guarda el material del equipo en el Notion
+│   └── _reglas.js              Reglas de contenido (sin contraseñas ni montos), compartidas con npm run check
 ├── scripts/check-content.js    Revisa que no haya contraseñas ni precios (npm run check)
+├── .env.example                Variables de entorno de la función (copiar como .env.local para probar)
 ├── vercel.json                 Configuración de Vercel (build, encabezados de seguridad, no indexar)
 ├── eslint.config.js            Reglas de ESLint (npm run lint)
 ├── vite.config.js              Configuración de Vite
@@ -200,7 +211,8 @@ Una entrada por tipo de equipo: `p` (presentación), `d` (preguntas de descubrim
 
 ### 4.6 Estado y almacenamiento
 - Estado de la vista en memoria, en `src/store.jsx` (`S`: área, vista, línea, tipo, ficha, pestaña, filtros; además vistos recientemente).
-- `localStorage` (por navegador): `medify-tema` (modo oscuro) y `medify-glosario` (términos agregados). No hay base de datos ni backend.
+- `localStorage` (por navegador): `medify-tema` (modo oscuro) `medify-glosario` (términos agregados), `medify-nombre` y `medify-clave` (para no escribirlos en cada envío de material).
+- El material cargado desde la página se guarda en el Notion, no en el navegador (sección 10.1).
 
 ---
 
@@ -242,6 +254,7 @@ Una entrada por tipo de equipo: `p` (presentación), `d` (preguntas de descubrim
 | Fuente | Qué aporta | Dónde |
 |---|---|---|
 | **Notion** — base "FAQs Técnicos - Medify" | Problemas y consultas resueltas por equipo (Categoría, Marca, Modelo, Consulta → solución) | https://app.notion.com/p/35971858642d806cbaa8c7a29619ad54 (data source `collection://35971858-642d-808e-a44a-000b49e9f910`) |
+| **Notion** — base "Material del catálogo - Medify" | Material que carga el equipo desde la página (links, datos para vender, objeciones, consultas) | https://app.notion.com/p/42871858642d81b1949cfabea6933a5b — se lee en vivo, no hace falta pasarlo al código |
 | **Google Drive de Medify** | Carpetas de instalación, capacitación, manuales y servicio técnico por equipo | Links en `SDL`; requieren cuenta de Medify |
 | **Medify / proveedores** | Datos comerciales (por ahora solo iRay Mars y Venu) | `com` de cada ficha |
 
@@ -266,6 +279,8 @@ Comandos:
 | `npm run preview` | Sirve `dist/` para probar la versión publicable |
 | `npm run lint` | Revisa el código con ESLint |
 | `npm run check` | Busca contraseñas o precios que se hayan colado en el contenido |
+
+Para probar la carga de material en tu computadora, copiá `.env.example` como `.env.local` y completá `NOTION_TOKEN` (ver 10.1). `npm run dev` ejecuta la función sin instalar nada más. Sin ese archivo, todo lo demás funciona igual.
 
 Requiere conexión a internet solo para las tipografías (Google Fonts) y para abrir los links del Drive y Notion.
 
@@ -302,6 +317,18 @@ Requiere conexión a internet solo para las tipografías (Google Fonts) y para a
 - *Vercel Authentication* pide iniciar sesión en Vercel con permiso sobre el proyecto; en el plan gratuito (Hobby) hay límite de usuarios externos.
 - *Password Protection* (una contraseña compartida) no está en el plan gratuito.
 - Alternativa: dejar la URL sin difundir (el sitio no se indexa) y confiar en que Drive y Notion exigen cuenta de Medify.
+
+### 10.1 Activar la carga de material (Notion)
+
+1. **Crear la integración del Notion.** En https://www.notion.so/profile/integrations → *Nueva integración* → tipo **Interna**, nombre "Catálogo Medify", el espacio de trabajo de Medify. En *Capacidades* dejar **Leer contenido** e **Insertar contenido**. Copiar la **clave secreta** (empieza con `ntn_`).
+2. **Darle acceso a la base.** Abrir "Material del catálogo - Medify" en el Notion → menú **•••** → *Conexiones* → agregar "Catálogo Medify". La integración solo ve esa base.
+3. **Cargar las variables en Vercel.** *Settings → Environment Variables*:
+   - `NOTION_TOKEN`: la clave secreta del paso 1.
+   - `NOTION_MATERIAL_DB`: `42871858642d81b1949cfabea6933a5b`.
+   - `MATERIAL_CLAVE` (recomendado): una clave para el equipo; la página la pide al enviar y la recuerda en cada navegador.
+4. **Volver a publicar** (*Deployments → Redeploy*) para que tome las variables.
+
+La clave del Notion queda solo en Vercel: nunca llega al navegador ni se sube a GitHub (`.env.local` está en `.gitignore`).
 
 **Dominio propio** (opcional): *Settings → Domains* (por ejemplo `catalogo.medifyargentina.com`, configurando el DNS que indique Vercel).
 
@@ -377,6 +404,7 @@ Los colores se usan mediante variables CSS (`--card`, `--ink`, `--ink2`, `--tt`,
 - Se sacaron: carteles grandes del inicio, resumen, WhatsApp, cuestionario de recomendación, pestaña "Mantenimiento y repuestos", "Fuentes de estos datos" y toda mención a precios.
 - Se pasó de HTML + JS plano a **React + Vite** (componentes, recarga en vivo, ESLint y build). El contenido (`datos.js`, `ventas.js`) y los estilos se mantuvieron igual.
 - Se sacó el comparador de modelos: no aportaba para el trabajo de Comercial ni de Servicio técnico.
+- El equipo carga material desde la página y se guarda en el Notion (no en una base de datos aparte): ya lo usan, permite revisar antes de publicar y corregir sin tocar el código.
 - En Servicio técnico se muestra primero la pestaña de carpetas y después Problemas; en Comercial, primero "Para vender".
 
 ---
