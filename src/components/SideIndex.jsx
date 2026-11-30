@@ -1,7 +1,7 @@
 /* Catálogo Medify · índice lateral fijo: líneas → tipos de equipo → modelos, con buscador propio */
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../store.jsx";
-import { CATS, GORD, GRP, ITEMS, CAT_OF, byId, byBrandModel, norm, toCat, toGrp } from "../lib/catalogo.js";
+import { CATS, GORD, GRP, ITEMS, CAT_OF, byId, byCatalogOrder, norm, toCat, toGrp } from "../lib/catalogo.js";
 import { Chev } from "./ui.jsx";
 
 export default function SideIndex() {
@@ -36,7 +36,7 @@ export default function SideIndex() {
   const nq = norm(q).trim();
   let content;
   if (nq) {
-    const hits = ITEMS.filter((i) => i.st !== "pend" && norm(i.marca + " " + i.modelo + " " + i.equipo + " " + GRP[i.ic]).includes(nq)).sort(byBrandModel);
+    const hits = ITEMS.filter((i) => i.st !== "pend" && norm(i.marca + " " + i.modelo + " " + i.equipo + " " + GRP[i.ic]).includes(nq)).sort(byCatalogOrder);
     content = hits.length ? (
       <ul className="sl">
         {hits.map(modelLink)}
@@ -70,7 +70,7 @@ export default function SideIndex() {
           {open && (
             <ul className="sg">
               {gs.map((g) => {
-                const gi = its.filter((i) => i.ic === g && i.st !== "pend").sort(byBrandModel);
+                const gi = its.filter((i) => i.ic === g && i.st !== "pend").sort(byCatalogOrder);
                 const gOpen = openGrps[g] !== undefined ? openGrps[g] : g === cg;
                 return (
                   <li key={g}>

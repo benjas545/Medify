@@ -36,7 +36,9 @@ monitor:`<rect x="4" y="7" width="32" height="22" rx="3" fill="none" stroke="cur
 o2:`<rect x="10" y="6" width="20" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-size="10" font-family="monospace" fill="currentColor">O2</text>`,
 lamp:`<path d="M20 3v8M6 18q14-12 28 0z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 20l8 14M28 20l-8 14M20 20v14" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/>`,
 cage:`<rect x="5" y="7" width="30" height="26" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 7v26M17 7v26M23 7v26M29 7v26" stroke="currentColor" stroke-width="1.2"/>`,
-implant:`<rect x="15" y="4" width="10" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="11" r="2" fill="currentColor"/><circle cx="20" cy="20" r="2" fill="currentColor"/><circle cx="20" cy="29" r="2" fill="currentColor"/>`,
+tplo:`<rect x="15" y="4" width="10" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="11" r="2" fill="currentColor"/><circle cx="20" cy="20" r="2" fill="currentColor"/><circle cx="20" cy="29" r="2" fill="currentColor"/>`,
+prcl:`<path d="M8 32l18-18a5 5 0 0 1 7 7L15 39" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6 30l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="25" r="2" fill="currentColor"/><circle cx="24" cy="18" r="2" fill="currentColor"/><circle cx="29.5" cy="13.5" r="1.6" fill="currentColor"/><path d="M5 9h10M10 4v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>`,
+instr:`<path d="M8 6l12 16M32 6L20 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="30" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="26" cy="30" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17.5 26.5L20 22l2.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`,
 motor:`<rect x="4" y="10" width="24" height="10" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 20l3 14h7l-2-14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M33 9a7 7 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.4"/>`
 };
 
@@ -86,39 +88,7 @@ const ITEMS=[
   docs:[["PDF","Folleto Venu 1717XV","Comercial"]]},
  tec:{cap:[],man:[["Manual de usuario Venu 1717XV","Carpeta","https://drive.google.com/drive/folders/1EyrFnLZjU8RbX9QdqOynzCskxyhdCctI"]],mant:[["Offset / ganancia / defectos","Mismo esquema que Mars"]],
   prob:[["No conecta","Cable o placa de red de la PC","Revisar cable y que la PC tenga placa Gigabit"]],err:"Pendiente.",rep:["Cable de datos"]},
- src:[["Venu 1717XV en MedicalExpo","https://www.medicalexpo.com/prod/iray-technology/product-92939-2802764.html"],["510(k) K221714 Venu1717X (FDA)","https://fda.innolitics.com/device/K221714"]]},
-
-{id:"tplo",line:"tra",st:"ej",equipo:"Sistema de implantes",marca:"Marca de ejemplo",modelo:"Sistema TPLO bloqueado",ic:"implant",
- chips:["2,0 · 2,4 · 2,7 · 3,5 mm","316L o titanio","Perros y gatos"],
- com:{pitch:"Placas bloqueadas para TPLO, la cirugía más común de ligamento cruzado en perros, en tamaños desde gatos y razas toy hasta perros grandes.",
-  specs:[["Indicación","Ruptura de ligamento cruzado craneal (TPLO)"],["Tamaños","2,0 / 2,4 / 2,7 / 3,5 mm (ejemplo)"],["Material","Acero 316L o titanio (según línea)"],["Tornillos","Bloqueados y corticales"],["Lado","Izquierda y derecha"]],
-  para:"Cirujanos ortopedistas veterinarios; guía rápida de tamaño por peso del paciente (a definir con el proveedor).",
-  dif:["Caja completa con guías de broca bloqueadas.","Disponibilidad de todos los tamaños en stock o consignación."],
-  req:["Sierra biradial y motor (ver Motor quirúrgico).","Caja de instrumental TPLO."],
-  acc:["Sierras biradiales de distintos radios","Guías de broca","Plantillas de planificación"],
-  faq:[["¿Acero o titanio?","El acero es más económico y se contornea; el titanio es más biocompatible y menos rígido."],["¿Qué tamaño para un perro de 30 kg?","Completar con la tabla del proveedor."]],
-  docs:[["PDF","Catálogo del sistema","Comercial"],["PDF","Técnica quirúrgica","Comercial"]]},
- tec:{cap:[["Técnica quirúrgica TPLO","Video"]],man:[["Instrucciones de uso (IFU)","PDF"],["Lista de contenido de la caja","PDF"]],
-  mant:[["Control de caja","Antes y después de cada cirugía"],["Brocas","Reemplazo por número de usos"]],
-  prob:[["Tornillo bloqueado se traba","Perforación sin guía, ángulo incorrecto","Usar siempre guía roscada; limitador de torque"]],
-  err:"No aplica.",rep:["Brocas","Guías","Destornilladores"]},src:[]},
-
-{id:"placas",line:"tra",st:"ej",equipo:"Sistema de implantes",marca:"Marca de ejemplo",modelo:"Placas bloqueadas multipropósito",ic:"implant",
- chips:["1,5–3,5 mm","Fracturas","316L"],
- com:{pitch:"Placas y tornillos bloqueados para fracturas de huesos largos en perros y gatos.",
-  specs:[["Indicación","Fracturas de huesos largos"],["Rango","1,5 a 3,5 mm (ejemplo)"],["Material","Acero 316L"]],
-  para:"Cirujanos generales y ortopedistas.",dif:["Mismo instrumental para varios tamaños."],req:["Motor quirúrgico y caja de instrumental."],acc:["Pinzas de reducción"],
-  faq:[["¿Sirve en razas toy?","Sí, con los tamaños chicos; consultar tabla del proveedor."]],docs:[["PDF","Catálogo","Comercial"]]},
- tec:{cap:[],man:[["IFU","PDF"]],mant:[["Control de caja","Cada uso"]],prob:[],err:"No aplica.",rep:[]},src:[]},
-
-{id:"motor",line:"tra",st:"ej",equipo:"Motor quirúrgico",marca:"Marca de ejemplo",modelo:"Motor a batería con sierra biradial",ic:"motor",
- chips:["Batería","Sierra biradial","Taladro"],
- com:{pitch:"Un solo motor a batería con piezas de mano intercambiables: taladro, sierra sagital y sierra biradial para TPLO.",
-  specs:[["Alimentación","Batería con transferencia aséptica"],["Piezas de mano","Taladro, sierra sagital, sierra biradial"],["Esterilización","Autoclave salvo batería"]],
-  para:"Clínicas que empiezan a hacer TPLO y ortopedia.",dif:["Un motor para todo el portfolio de trauma."],req:["Capacitación en esterilización: la batería no se autoclava."],acc:["Batería extra","Hojas biradiales"],
-  faq:[["¿Se puede autoclavar todo?","Todo menos la batería, que entra en una carcasa estéril."]],docs:[["PDF","Folleto","Comercial"]]},
- tec:{cap:[["Limpieza, lubricación y esterilización","Video"]],man:[["Manual de servicio","PDF"]],mant:[["Lubricación","Después de cada limpieza"],["Batería","Revisar capacidad cada visita"]],
-  prob:[["Pierde fuerza","Falta de lubricación o batería débil","Lubricar; probar con batería nueva"],["Entró vapor","Se autoclavó algo indebido","Sacar de uso y enviar a servicio"]],err:"Pendiente.",rep:["Batería","Juntas"]},src:[]}
+ src:[["Venu 1717XV en MedicalExpo","https://www.medicalexpo.com/prod/iray-technology/product-92939-2802764.html"],["510(k) K221714 Venu1717X (FDA)","https://fda.innolitics.com/device/K221714"]]}
 ];
 [].forEach(([e,ic])=>ITEMS.push({id:e.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z]+/g,"-"),line:"eq",st:"pend",equipo:e,marca:"Marca a cargar",modelo:"Modelos del Drive",ic,chips:[]}));
 
@@ -171,7 +141,7 @@ ITEMS.push(
   TEC_ONLY("rwd-ds1","RWD","DS1","Radiología dental",["Dental"],{marca:"RWD",m:["ds1"]}),
   TEC_ONLY("agfa-cr","AGFA","CR 10/20/30","Digitalizador CR (lector de placas)",["CR"],{marca:"AGFA",m:["cr"]})
 );
-const GRP={detector:"Digitalizadores",xray:"Rayos X",carm:"Arcos en C",ct:"Tomógrafos",eco:"Ecógrafos",endo:"Endoscopía",implant:"Implantes",motor:"Motores e instrumental",monitor:"Monitores multiparamétricos",anest:"Máquinas de anestesia",capno:"Capnógrafos",bomba:"Bombas de infusión",o2:"Concentradores de oxígeno",mask:"Máscaras",cage:"Jaulas de internación",camilla:"Camillas",mesa:"Mesas",lamp:"Lámparas cialíticas",dental:"Unidades dentales",dentrx:"Radiología dental",cav:"Cavitadores dentales",usurg:"Bisturí ultrasónico",co2:"Láser de CO₂",warm:"Colchones térmicos",laser:"Terapia láser",agit:"Agitadores",gas:"Analizadores de gases",hema:"Analizadores hematológicos",centri:"Centrífugas",micro:"Microscopios"};
+const GRP={detector:"Digitalizadores",xray:"Rayos X",carm:"Arcos en C",ct:"Tomógrafos",eco:"Ecógrafos",endo:"Endoscopía",motor:"Motores",prcl:"Set PRCL",tplo:"Set TPLO",instr:"Instrumental general",monitor:"Monitores multiparamétricos",anest:"Máquinas de anestesia",capno:"Capnógrafos",bomba:"Bombas de infusión",o2:"Concentradores de oxígeno",mask:"Máscaras",cage:"Jaulas de internación",camilla:"Camillas",mesa:"Mesas",lamp:"Lámparas cialíticas",dental:"Unidades dentales",dentrx:"Radiología dental",cav:"Cavitadores dentales",usurg:"Bisturí ultrasónico",co2:"Láser de CO₂",warm:"Colchones térmicos",laser:"Terapia láser",agit:"Agitadores",gas:"Analizadores de gases",hema:"Analizadores hematológicos",centri:"Centrífugas",micro:"Microscopios"};
 /* Rayos X: consultas del Notion (categoría Rayos X) */
 FAQ.push(
  {grp:"xray",marca:"POSKOM",modelo:"VET20-BT",t:"Aparece el número 32 en el display",s:["Indica que se activó la función DEADMAN.","Causa: se soltó el botón del hand switch antes de que terminara el tiempo de exposición, así que la salida real de rayos X fue menor a la programada."],url:NP("35971858642d81d6bb95d0bb1a26bc04")},
@@ -352,6 +322,14 @@ ITEMS.push(
   LAB("edan-hemato","hema","Edan","Analizadores hematológicos (general)","Analizador hematológico"),
   LAB("lab-centrifugas","centri","Marca a confirmar","Centrífugas (general)","Centrífuga"),
   LAB("lab-microscopios","micro","Marca a confirmar","Microscopios (general)","Microscopio")
+);
+/* Traumatología: fichas presentadas; las carpetas del Drive se cargan cuando estén disponibles */
+const TRA=(id,ic,modelo,equipo)=>{const i=TEC_ONLY(id,"Marca a confirmar",modelo,equipo,[],{marca:"—",m:[]});i.ic=ic;return i};
+ITEMS.push(
+  TRA("tra-motores","motor","Motores (general)","Motor quirúrgico"),
+  TRA("tra-set-prcl","prcl","Set PRCL","Set quirúrgico"),
+  TRA("tra-set-tplo","tplo","Set TPLO","Set quirúrgico"),
+  TRA("tra-instrumental","instr","Instrumental general","Instrumental quirúrgico")
 );
 /* iRay: qué consultas del Notion le corresponden a cada ficha */
 const setNk=(id,nk)=>{const i=ITEMS.find(x=>x.id===id);if(i)i.nk=nk};

@@ -42,13 +42,14 @@ const SDK = {
 };
 const ORDER = "inst cap man guide ds mant cal trb st med sw wifi gen key obs kit".split(" ");
 
-export default function DriveTab({ tec }) {
+/* comercial: en la pestaña Documentos de Comercial no se muestran las carpetas que faltan (solo lo que se puede abrir o mandar) */
+export default function DriveTab({ tec, comercial = false }) {
   if (tec.sdNone) return <NoteBox title="Sin información en el Drive">Por ahora no hay carpetas de instalación, capacitación ni manual para este modelo.</NoteBox>;
   const L = tec.sd || [];
   if (!L.length) return <NoteBox title="Links pendientes">Todavía no se cargaron las carpetas del Drive de este equipo.</NoteBox>;
   const has = (k) => L.some((x) => x[0] === k);
   /* Las carpetas estándar que faltan se muestran en gris, salvo que haya una carpeta general o de servicio técnico */
-  const miss = has("gen") || has("st") ? [] : [["inst", "Instalación"], ["cap", "Capacitación"], ["man", "Manual"]].filter((x) => !has(x[0]));
+  const miss = comercial || has("gen") || has("st") ? [] : [["inst", "Instalación"], ["cap", "Capacitación"], ["man", "Manual"]].filter((x) => !has(x[0]));
   const all = [...L.map((x) => [...x, true]), ...miss.map((x) => [x[0], x[1], "", false])].sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]));
   return (
     <div className={"sdgrid n" + Math.min(all.length, 3)}>

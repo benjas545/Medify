@@ -546,6 +546,8 @@ html[data-theme="dark"] .warnbox{background:#2E2412;color:#F2CF8E}
 
 /* ===== Para vender ===== */
 .sp-hero{border-left:5px solid #2DB5B3}
+.sp-go{margin-top:2px;padding:0;font-weight:600}
+.sp-sub{margin:14px 0 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .sp-k{font-family:Montserrat,sans-serif;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tt);margin-bottom:8px}
 .sp-pitch{font-size:18px;line-height:1.5;margin:0 0 10px;color:var(--ink)}
 .sp-para{margin:0 0 10px;color:var(--ink2)}

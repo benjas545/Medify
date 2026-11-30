@@ -1,6 +1,9 @@
-/* Catálogo Medify · pestañas comerciales: "Para vender" (battlecard) y "Especificaciones" */
+/* Catálogo Medify · pestañas comerciales: "Para vender" (battlecard) y "Especificaciones"
+   Para vender = la conversación con el cliente: qué preguntar, qué destacar, cómo responder y qué cerrar.
+   Especificaciones = los datos técnicos: specs, datos que pide el cliente (Notion) y documentación completa. */
+import { useApp } from "../../store.jsx";
 import { SALES, comFacts, salesKey } from "../../data/ventas.js";
-import { Chips, Ext, Gl, NoteBox } from "../../components/ui.jsx";
+import { Ext, Gl, NoteBox } from "../../components/ui.jsx";
 
 const Checks = ({ list, cls, mark }) =>
   list.length ? (
@@ -19,15 +22,18 @@ const Checks = ({ list, cls, mark }) =>
 const N = ({ n }) => <span className="sp-n">{n}</span>;
 
 export function SalesTab({ i }) {
+  const { set } = useApp();
   const P = SALES[salesKey(i)] || { p: "", d: [], v: [], o: [], r: [] };
   const c = i.com;
   const sd = i.tec.sd || [];
-  const nprob = (i.tec.prob || []).length;
+  const has = (k) => sd.some((x) => x[0] === k);
   const pitch = c.pitch || P.p;
   const val = [...(c.dif || []), ...P.v];
   const req = [...(c.req || []), ...P.r];
-  const cust = [...(c.faq || []).map((f) => ({ t: f[0], s: [f[1]] })), ...comFacts(i)];
-  const has = (k) => sd.some((x) => x[0] === k);
+  /* Lo que dice o pregunta el cliente: objeciones de la guía + preguntas propias del modelo */
+  const talk = [...P.o, ...(c.faq || [])];
+  const facts = comFacts(i).length;
+  const specs = c.specs.length;
 
   return (
     <>
@@ -41,7 +47,13 @@ export function SalesTab({ i }) {
             <b>Ideal para:</b> <Gl text={c.para} />
           </p>
         )}
-        <Chips list={i.chips} className="chips" />
+        {(facts > 0 || specs > 0) && (
+          <button className="lnk sp-go" onClick={() => set({ tab: 1 })}>
+            {facts > 0
+              ? `Ver los datos técnicos que suele pedir el cliente (${facts}) →`
+              : "Ver las especificaciones →"}
+          </button>
+        )}
       </div>
       <div className="two">
         <div className="box">
@@ -59,14 +71,14 @@ export function SalesTab({ i }) {
           <Checks list={val} cls="ck" mark="✓" />
         </div>
       </div>
-      {P.o.length > 0 && (
+      {talk.length > 0 && (
         <div className="box">
           <h3>
             <N n={3} />
-            Si el cliente dice…
+            Si el cliente dice o pregunta…
           </h3>
           <div className="sp-obj">
-            {P.o.map((o, k) => (
+            {talk.map((o, k) => (
               <div className="sp-o" key={k}>
                 <div className="sp-oq">«{o[0]}»</div>
                 <div className="sp-oa">
@@ -77,14 +89,97 @@ export function SalesTab({ i }) {
           </div>
         </div>
       )}
-      {cust.length > 0 && (
+      <div className="two">
         <div className="box">
-          <h3>
-            <N n={P.o.length ? 4 : 3} />
-            Datos que suele pedir el cliente
-          </h3>
+          <h3>Antes de cerrar, confirmá</h3>
+          <Checks list={req} cls="al" mark="!" />
+          {c.acc && c.acc.length > 0 && (
+            <>
+              <p className="sp-sub">Accesorios para sumar a la propuesta</p>
+              <div className="chips">
+                {c.acc.map((x) => (
+                  <span className="chip" key={x}>
+                    {x}
+                  </span>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+        <div className="box">
+          <h3>Respaldo de Medify</h3>
+          <ul className="checks ck">
+            <li>
+              <i>✓</i>
+              <span>Servicio técnico propio de Medify{i.tec.prob.length ? ", con registro de soluciones para este equipo" : ""}.</span>
+            </li>
+            {has("inst") && (
+              <li>
+                <i>✓</i>
+                <span>Instalación guiada por servicio técnico.</span>
+              </li>
+            )}
+            {has("cap") && (
+              <li>
+                <i>✓</i>
+                <span>Capacitación para el equipo del cliente.</span>
+              </li>
+            )}
+            {(has("man") || has("ds")) && (
+              <li>
+                <i>✓</i>
+                <span>Manual{has("ds") ? " y datasheet" : ""} del proveedor para responder dudas técnicas.</span>
+              </li>
+            )}
+          </ul>
+        </div>
+      </div>
+      <div className="box sp-next">
+        <h3>Próximo paso</h3>
+        <ol>
+          <li>Ofrecé una demostración (presencial o por videollamada) enfocada en lo que el cliente respondió en el punto 1.</li>
+          {sd.length > 0 && <li>Mandale la información del equipo: está en la pestaña Documentos.</li>}
+          <li>Armá la propuesta con el equipo y lo que surgió en «Antes de cerrar» (accesorios, insumos, requisitos).</li>
+          <li>
+            {has("inst") || has("cap")
+              ? "Si cierra: coordiná la instalación y la capacitación con servicio técnico."
+              : "Si cierra: coordiná la entrega y la puesta en marcha con servicio técnico."}
+          </li>
+        </ol>
+      </div>
+    </>
+  );
+}
+
+export function SpecsTab({ i }) {
+  const c = i.com;
+  const facts = comFacts(i);
+  const man = (i.tec.sd || []).filter((x) => ["man", "ds", "gen", "st"].includes(x[0]));
+  return (
+    <>
+      {c.specs.length > 0 && (
+        <div className="box">
+          <h3>Especificaciones</h3>
+          <table>
+            <tbody>
+              {c.specs.map((x, k) => (
+                <tr key={k}>
+                  <td>{x[0]}</td>
+                  <td>
+                    <Gl text={x[1]} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {facts.length > 0 && (
+        <div className="box">
+          <h3>Datos que suele pedir el cliente</h3>
+          <p className="note">Respuestas confirmadas en el registro del Notion: compatibilidades, capacidades y especificaciones.</p>
           <div className="sp-facts">
-            {cust.map((f, k) => (
+            {facts.map((f, k) => (
               <details className="sp-f" key={k}>
                 <summary>{f.t}</summary>
                 <div>
@@ -110,121 +205,15 @@ export function SalesTab({ i }) {
           </div>
         </div>
       )}
-      <div className="two">
-        <div className="box">
-          <h3>Antes de cerrar, confirmá</h3>
-          <Checks list={req} cls="al" mark="!" />
-        </div>
-        <div className="box">
-          <h3>Respaldo de Medify</h3>
-          <ul className="checks ck">
-            <li>
-              <i>✓</i>
-              <span>
-                Servicio técnico de Medify
-                {nprob ? ` con ${nprob} ${nprob === 1 ? "consulta resuelta" : "consultas resueltas"} en su registro para este equipo` : ""}.
-              </span>
-            </li>
-            {has("inst") && (
-              <li>
-                <i>✓</i>
-                <span>Guía de instalación disponible.</span>
-              </li>
-            )}
-            {has("cap") && (
-              <li>
-                <i>✓</i>
-                <span>Material de capacitación para el cliente.</span>
-              </li>
-            )}
-            {(has("man") || has("ds")) && (
-              <li>
-                <i>✓</i>
-                <span>Manual{has("ds") ? " y datasheet" : ""} del proveedor para responder dudas técnicas.</span>
-              </li>
-            )}
-          </ul>
-          {sd.length > 0 && (
-            <div className="sp-links">
-              {sd.map((x, k) => (
-                <Ext className="chip" href={x[2]} key={k}>
-                  {x[1]}
-                </Ext>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-      <div className="box sp-next">
-        <h3>Próximo paso</h3>
-        <ol>
-          <li>Ofrecé una demostración (presencial o por videollamada) enfocada en lo que el cliente respondió en el punto 1.</li>
-          <li>Mandale la información del equipo: las carpetas están en la pestaña Documentos.</li>
-          <li>Armá la propuesta con el equipo y lo que surgió en «Antes de cerrar» (accesorios, insumos, requisitos).</li>
-          <li>
-            {has("inst") || has("cap")
-              ? "Si cierra: coordiná la instalación y la capacitación con servicio técnico."
-              : "Si cierra: coordiná la entrega y la puesta en marcha con servicio técnico."}
-          </li>
-        </ol>
-      </div>
-    </>
-  );
-}
-
-export function SpecsTab({ i }) {
-  const c = i.com;
-  const facts = comFacts(i);
-  const man = (i.tec.sd || []).filter((x) => ["man", "ds", "gen", "st"].includes(x[0]));
-  return (
-    <>
-      {c.specs.length > 0 && (
-        <div className="box">
-          <table>
-            <tbody>
-              {c.specs.map((x, k) => (
-                <tr key={k}>
-                  <td>{x[0]}</td>
-                  <td>
-                    <Gl text={x[1]} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      {!c.specs.length && !facts.length && !man.length && (
+        <NoteBox>Todavía no hay especificaciones cargadas para este modelo. Pedíselas a servicio técnico antes de responderle al cliente.</NoteBox>
       )}
-      {facts.length > 0 && (
-        <div className="box">
-          <h3>Datos técnicos registrados</h3>
-          <table>
-            <tbody>
-              {facts.map((f, k) => (
-                <tr key={k}>
-                  <td>{f.t}</td>
-                  <td>
-                    {f.s.length ? (
-                      f.s.map((x, j) => (
-                        <span key={j}>
-                          {j > 0 && <br />}
-                          <Gl text={x} />
-                        </span>
-                      ))
-                    ) : (
-                      <span className="note">Ver en Notion</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      {!c.specs.length && !facts.length && <NoteBox>Todavía no hay especificaciones cargadas en el catálogo para este modelo.</NoteBox>}
       {man.length > 0 && (
         <div className="box">
-          <h3>Especificaciones completas</h3>
-          <p className="note">Están en el manual o la documentación del proveedor:</p>
+          <h3>{c.specs.length || facts.length ? "Especificaciones completas" : "Especificaciones"}</h3>
+          <p className="note">
+            {c.specs.length || facts.length ? "Están en el manual o la documentación del proveedor:" : "Las de este modelo están en el manual o la documentación del proveedor:"}
+          </p>
           <div className="sp-links">
             {man.map((x, k) => (
               <Ext className="btn2 drv" href={x[2]} key={k}>

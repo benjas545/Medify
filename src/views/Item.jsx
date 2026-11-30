@@ -1,10 +1,10 @@
 /* Catálogo Medify · ficha de un modelo: encabezado, pestañas según el área y modelo anterior/siguiente */
 import { useEffect } from "react";
 import { useApp } from "../store.jsx";
-import { CATS, GRP, HOME, ITEMS, TABS, byBrandModel, byId, tint, toCat, toGrp } from "../lib/catalogo.js";
+import { CATS, GRP, HOME, ITEMS, TABS, byCatalogOrder, byId, tint, toCat, toGrp } from "../lib/catalogo.js";
 import { comFacts } from "../data/ventas.js";
 import { PageNav } from "../components/Layout.jsx";
-import { Badge, Ext, FolderIc, Gl, Ico, NoInfo } from "../components/ui.jsx";
+import { Badge, Ext, FolderIc, Ico, NoInfo } from "../components/ui.jsx";
 import { SalesTab, SpecsTab } from "./tabs/SalesTabs.jsx";
 import DriveTab from "./tabs/DriveTab.jsx";
 import ProblemsTab from "./tabs/ProblemsTab.jsx";
@@ -62,13 +62,13 @@ export default function Item() {
   }, [openK, set]);
 
   const grpDest = toGrp(i.cat, i.ic);
-  const sib = ITEMS.filter((x) => x.ic === i.ic && x.st !== "pend").sort(byBrandModel);
+  const sib = ITEMS.filter((x) => x.ic === i.ic && x.st !== "pend").sort(byCatalogOrder);
   const sk = sib.indexOf(i);
   const pv = sib[sk - 1], nx = sib[sk + 1];
 
   const panels =
     S.role === "com"
-      ? [() => <SalesTab i={i} />, () => <SpecsTab i={i} />, () => <DriveTab tec={i.tec} />]
+      ? [() => <SalesTab i={i} />, () => <SpecsTab i={i} />, () => <DriveTab tec={i.tec} comercial />]
       : [() => <DriveTab tec={i.tec} />, () => <ProblemsTab tec={i.tec} openK={openK} />];
 
   return (
@@ -86,11 +86,6 @@ export default function Item() {
             <Badge st={i.st} />
             {i.tec.sdNone && <NoInfo />}
           </div>
-          {i.com && i.com.pitch && (
-            <p className="lead">
-              <Gl text={i.com.pitch} />
-            </p>
-          )}
           {i.chips.length > 0 && (
             <div className="chips">
               {i.chips.map((x) => (

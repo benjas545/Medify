@@ -40,6 +40,8 @@ Prioridad: computadora de escritorio; el celular no es prioridad.
 - **Nuevo tipo de equipo**: clave en `GRP` (nombre), en `CAT_OF` (línea, `src/lib/catalogo.js`), ícono en `IC` y guía en `SALES`.
 - **Nueva línea**: entrada en `CATS`, `ORDER_COM` y `ORDER_TEC` (`src/lib/catalogo.js`), en `LINE_POS` (`src/views/Home.jsx`) y variable `--c-<línea>` en el CSS (claro y oscuro).
 - **Nueva pantalla**: componente en `src/views/`, clave en `VIEWS` (`src/App.jsx`) y navegar con `go({ view: "<clave>" })`.
+- **Guías "Para vender" (`SALES`)**: "Para vender" es la conversación con el cliente; los datos técnicos van en Especificaciones. En `v` (qué destacar) solo beneficios para el cliente: nada de avisos internos ("está en el Drive", "ver la pestaña…"), que ya cubren "Respaldo de Medify" y Documentos. No repetir en una pestaña lo que ya muestra otra.
+- **Orden de los modelos**: `byCatalogOrder` (`src/lib/catalogo.js`) pone primero las fichas `st:"real"`; se usa en la lista del tipo, el índice lateral y "Modelo anterior / siguiente".
 
 ## Cómo probar
 - `npm install` la primera vez. `npm run dev` abre el sitio en http://localhost:5173 con recarga en vivo.

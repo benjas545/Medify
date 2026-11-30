@@ -52,14 +52,13 @@ function fields(i) {
   const c = i.com, t = i.tec;
   add("com", 0, "Descripción", c.pitch);
   c.specs.forEach((s) => add("com", 1, "Especificaciones", s[0] + ": " + s[1]));
-  comFacts(i).forEach((x) => add("com", 0, "Datos para el cliente", x.t + " · " + x.s.join(" ")));
+  comFacts(i).forEach((x) => add("com", 1, "Datos que pide el cliente", x.t + " · " + x.s.join(" ")));
   (t.sd || []).forEach((x) => add("com", 2, "Documentos", x[1] + " (carpeta del Drive)"));
   add("com", 0, "Para quién", c.para);
   c.dif.forEach((d) => add("com", 0, "Diferenciales", d));
   c.req.forEach((d) => add("com", 0, "Antes de vender", d));
   c.acc.forEach((d) => add("com", 0, "Accesorios", d));
   c.faq.forEach((q) => add("com", 0, "Preguntas del cliente", q[0] + " " + q[1]));
-  c.docs.forEach((d) => add("com", 2, "Documentos", d[1]));
   t.prob.forEach((p, k) => {
     add("tec", 1, "Problemas", p.t ? p.t + " · " + p.s.join(" ") : p[0] + " · " + p[1] + " · " + p[2]);
     f[f.length - 1].k = k;

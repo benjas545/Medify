@@ -4,7 +4,7 @@ import { ITEMS, GRP } from "../data/datos.js";
 /* Líneas de producto. Para agregar una: entrada acá, variable --c-<línea> en el CSS (claro y oscuro)
    y sumarla a ORDER_COM / ORDER_TEC. */
 export const CATS = {
-  tra: { name: "Traumatología", color: "var(--c-tra)", desc: "Implantes, instrumental y motores quirúrgicos", ic: "implant" },
+  tra: { name: "Traumatología", color: "var(--c-tra)", desc: "Motores, sets PRCL y TPLO e instrumental general", ic: "tplo" },
   img: { name: "Diagnóstico por imágenes", color: "var(--c-img)", desc: "Rayos X, digitalizadores, arcos en C, tomógrafos, ecografía y endoscopía", ic: "detector" },
   sop: { name: "Soporte y monitoreo", color: "var(--c-sop)", desc: "Monitores, anestesia, capnógrafos, bombas de infusión, oxígeno y máscaras", ic: "monitor" },
   cir: { name: "Cirugía y rehabilitación", color: "var(--c-cir)", desc: "Bisturí ultrasónico, láser de CO₂, colchones térmicos y terapia láser", ic: "usurg" },
@@ -20,7 +20,7 @@ export const lineOrder = (role) => (role === "com" ? ORDER_COM : ORDER_TEC);
 
 /* Tipo de equipo → línea */
 export const CAT_OF = {
-  implant: "tra", motor: "tra",
+  motor: "tra", prcl: "tra", tplo: "tra", instr: "tra",
   detector: "img", xray: "img", carm: "img", ct: "img", eco: "img", endo: "img",
   anest: "sop", capno: "sop", bomba: "sop", monitor: "sop", o2: "sop", mask: "sop",
   lamp: "mob", cage: "mob", camilla: "mob", mesa: "mob",
@@ -48,6 +48,12 @@ export const byId = (id) => ITEMS.find((x) => x.id === id);
 
 /* Orden de modelos: marca y después modelo (con números en orden natural) */
 export const byBrandModel = (a, b) => a.marca.localeCompare(b.marca) || a.modelo.localeCompare(b.modelo, "es", { numeric: true });
+
+/* Orden del catálogo dentro de un tipo de equipo: primero las fichas con datos comerciales reales
+   (por ejemplo, en Digitalizadores: Mars 1417V, Mars 1717V-VSI y Venu 1717XV), después las básicas y al final las pendientes.
+   Se usa en la lista del tipo, en el índice lateral y en "Modelo anterior / siguiente". */
+const ST_RANK = { real: 0, tec: 1, ej: 2, pend: 3 };
+export const byCatalogOrder = (a, b) => ST_RANK[a.st] - ST_RANK[b.st] || byBrandModel(a, b);
 
 /* Destinos de navegación frecuentes */
 export const HOME = { view: "home" };

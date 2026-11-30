@@ -1,6 +1,6 @@
 /* Catálogo Medify · línea de producto → tipos de equipo → modelos (con filtro por marca y características) */
 import { useApp } from "../store.jsx";
-import { CATS, GORD, GRP, HOME, ITEMS, byBrandModel } from "../lib/catalogo.js";
+import { CATS, GORD, GRP, HOME, ITEMS, byCatalogOrder } from "../lib/catalogo.js";
 import { PageNav } from "../components/Layout.jsx";
 import ModelCard from "../components/ModelCard.jsx";
 import { Ico } from "../components/ui.jsx";
@@ -51,7 +51,7 @@ export default function Category() {
   const feats = [...new Set(real.flatMap((i) => i.chips))];
   const list = gi
     .filter((i) => (S.filter === "all" || i.marca === S.filter) && S.feats.every((f) => i.chips.includes(f)))
-    .sort((a, b) => (a.st === "pend") - (b.st === "pend") || byBrandModel(a, b));
+    .sort(byCatalogOrder);
   const toggleFeat = (f) => set((s) => ({ feats: s.feats.includes(f) ? s.feats.filter((x) => x !== f) : [...s.feats, f] }));
 
   const nav =

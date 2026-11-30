@@ -36,12 +36,12 @@ Es una app web hecha con **React + Vite**. El resultado del build es un sitio **
 | | |
 |---|---|
 | Líneas de producto | 7: Traumatología · Diagnóstico por imágenes · Soporte y monitoreo · Cirugía y rehabilitación · Mobiliario e iluminación · Odontología · Laboratorio clínico |
-| Tipos de equipo | 30 (cada uno es una subpágina dentro de su línea) |
-| Fichas de modelos | 93: 3 con datos comerciales reales (iRay Mars 1417V, Mars 1717V-VSI, Venu 1717XV), 87 fichas básicas (Drive + Notion) y 3 de ejemplo (Traumatología) |
-| Marcas | 29 (más fichas con "Marca a confirmar" y las de ejemplo) |
+| Tipos de equipo | 32 (cada uno es una subpágina dentro de su línea) |
+| Fichas de modelos | 94: 3 con datos comerciales reales (iRay Mars 1417V, Mars 1717V-VSI, Venu 1717XV) y 91 fichas básicas (Drive + Notion; las 4 de Traumatología todavía sin carpetas) |
+| Marcas | 29 (más fichas con "Marca a confirmar") |
 | Consultas del Notion cargadas | 77 (sin contraseñas) |
 | Modelos marcados "Sin info en el Drive" | 4 (Carestream DirectView CR y Vita Flex, DSJ Rodante RX, Enmind V7) |
-| Guías "Para vender" | 31 (una por tipo de equipo, más una variante para digitalizadores CR) |
+| Guías "Para vender" | 33 (una por tipo de equipo, más una variante para digitalizadores CR) |
 
 El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-completo).
 
@@ -53,15 +53,16 @@ El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-co
 - **Inicio** con dos pestañas: "Elegí la línea de producto" (tarjetas de las 5 líneas) y "Todos los equipos" (tabla con todas las fichas, filtro por línea y buscador).
 - **Línea → tipo de equipo → modelo.** Cada línea muestra sus tipos de equipo como tarjetas (subpáginas); cada tipo lista sus modelos con filtro por marca y por características.
 - **Barra de navegación de cada página:** botón grande "Volver a …" que dice adónde vuelve, y a la derecha la ruta (Inicio / Línea / Tipo / Modelo), donde cada parte se puede tocar.
+- **Orden de los modelos** dentro de cada tipo: primero las fichas con datos comerciales reales (en Digitalizadores: Mars 1417V, Mars 1717V-VSI y Venu 1717XV), después el resto por marca y modelo. Es el mismo orden en la lista, en el índice lateral y en "Modelo anterior / siguiente".
 - **Modelo anterior / siguiente** al pie de cada ficha ("7 de 19 en Ecógrafos"). Mantiene la pestaña abierta.
 - **Índice lateral fijo** en todas las páginas: líneas, tipos de equipo y modelos, con flechitas para abrir y cerrar sin cambiar de página, el modelo actual resaltado y un buscador propio de modelos y marcas.
 
 ### Selector de área (Comercial / Servicio técnico)
 - Barra debajo del encabezado. Tocar un área lleva a la página principal en ese modo.
 - **Comercial**, pestañas de cada ficha:
-  1. **Para vender** — guía tipo *battlecard*: "En pocas palabras", preguntas para entender la necesidad, qué destacar, respuestas a objeciones ("Si el cliente dice…"), datos que suele pedir el cliente (del Notion), qué confirmar antes de cerrar, respaldo de Medify (carpetas disponibles y cantidad de consultas resueltas) y próximo paso.
-  2. **Especificaciones** — datos técnicos cargados (del catálogo y del Notion) y botones a manual, datasheet o carpeta del proveedor.
-  3. **Documentos** — las mismas tarjetas del Drive que ve Servicio técnico.
+  1. **Para vender** — la conversación con el cliente, tipo *battlecard*: "En pocas palabras" (y para quién es ideal), 1) preguntas para entender la necesidad, 2) qué destacar, 3) "Si el cliente dice o pregunta…" (objeciones de la guía + preguntas propias del modelo), qué confirmar antes de cerrar (con los accesorios para sumar a la propuesta), respaldo de Medify, próximo paso y el material que cargó el equipo. Un link lleva a los datos técnicos de Especificaciones.
+  2. **Especificaciones** — los datos técnicos: especificaciones del modelo, "Datos que suele pedir el cliente" (respuestas del Notion: compatibilidades, capacidades) y botones a manual, datasheet o carpeta del proveedor.
+  3. **Documentos** — las carpetas del Drive que se pueden abrir o mandar (sin las tarjetas grises de carpetas que faltan, que solo ve Servicio técnico).
 - **Servicio técnico**, pestañas de cada ficha:
   1. **Servicio técnico** — tarjetas con las carpetas del Drive (Instalación, Capacitación, Manual, Guía de mantenimiento, Troubleshooting, Datasheet, Software, etc.). Las carpetas estándar que faltan aparecen en gris con "Sin información" (salvo que el equipo tenga una carpeta general o de servicio técnico).
   2. **Problemas** — consultas del Notion con el patrón del Notion (consulta → solución paso a paso), filtro propio, comandos con botón **Copiar**, avisos de captura o video y link "Abrir en Notion". Todas aparecen cerradas; si se llega desde el buscador, se abre solo la consulta encontrada.
@@ -88,7 +89,6 @@ El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-co
 ### Marcas de estado
 - **Datos reales** — ficha con información comercial cargada.
 - **Ficha básica** — ficha con carpetas del Drive y consultas del Notion; la parte comercial usa la guía general del tipo de equipo.
-- **Ejemplo** — contenido de muestra (solo Traumatología).
 - **Sin info en el Drive** (naranja) — el modelo no tiene carpetas cargadas.
 
 ---
@@ -139,7 +139,7 @@ MedifyWeb/
 
 | Línea (`CATS`) | Tipos (`GRP` → clave) |
 |---|---|
-| `tra` Traumatología | Implantes `implant` · Motores e instrumental `motor` |
+| `tra` Traumatología | Motores `motor` · Set PRCL `prcl` · Set TPLO `tplo` · Instrumental general `instr` |
 | `img` Diagnóstico por imágenes | Digitalizadores `detector` · Rayos X `xray` · Arcos en C `carm` · Tomógrafos `ct` · Ecógrafos `eco` · Endoscopía `endo` |
 | `sop` Soporte y monitoreo | Monitores multiparamétricos `monitor` · Máquinas de anestesia `anest` · Capnógrafos `capno` · Bombas de infusión `bomba` · Concentradores de oxígeno `o2` · Máscaras `mask` |
 | `mob` Mobiliario e iluminación | Jaulas de internación `cage` · Camillas `camilla` · Mesas `mesa` · Lámparas cialíticas `lamp` |
@@ -207,7 +207,7 @@ Las fichas básicas se crean con `TEC_ONLY(id, marca, modelo, equipo, chips, nk)
 El nombre visible es el segundo elemento (se puede personalizar, por ejemplo "Instalación (2)"). Las carpetas comunes a una marca se agregan con un `ITEMS.filter(...).forEach(...)` (hoy: Chison → cambio de clave y medidas obstétricas; máquinas de anestesia RWD → kit de instrumentación).
 
 ### 4.5 Guía "Para vender" (`SALES`, ventas.js)
-Una entrada por tipo de equipo: `p` (presentación), `d` (preguntas de descubrimiento), `v` (qué destacar), `o` (objeciones `[dice, cómo responder]`), `r` (qué confirmar antes de cerrar). Los datos propios del modelo (`com.pitch`, `com.dif`, `com.req`, `com.para`, `com.faq`) se muestran **antes** que los generales. `COMF` lista los ids de páginas del Notion que sirven para responderle al cliente (specs, compatibilidades); esas aparecen en "Datos que suele pedir el cliente" y en Especificaciones.
+Una entrada por tipo de equipo: `p` (presentación), `d` (preguntas de descubrimiento), `v` (qué destacar: solo beneficios para el cliente, no avisos internos), `o` (objeciones `[dice, cómo responder]`), `r` (qué confirmar antes de cerrar). Los datos propios del modelo (`com.pitch`, `com.para`, `com.dif`, `com.req`) se muestran **antes** que los generales; `com.faq` se suma a "Si el cliente dice o pregunta…" y `com.acc` aparece como "Accesorios para sumar a la propuesta". `COMF` lista los ids de páginas del Notion que sirven para responderle al cliente (specs, compatibilidades); esas aparecen en Especificaciones › "Datos que suele pedir el cliente".
 
 ### 4.6 Estado y almacenamiento
 - Estado de la vista en memoria, en `src/store.jsx` (`S`: área, vista, línea, tipo, ficha, pestaña, filtros; además vistos recientemente).
@@ -388,7 +388,7 @@ Los colores se usan mediante variables CSS (`--card`, `--ink`, `--ink2`, `--tt`,
 - Laboratorio clínico: hay una carpeta del Drive por tipo de equipo, sin modelos separados. Agitadores, centrífugas y microscopios figuran con "Marca a confirmar"; los analizadores son Edan (falta el nombre de cada modelo).
 
 **Contenido por completar**
-- Traumatología: las 3 fichas son de ejemplo; faltan los equipos reales y sus carpetas.
+- Traumatología: las 4 fichas (Motores, Set PRCL, Set TPLO, Instrumental general) están presentadas sin carpetas del Drive; faltan las carpetas, las marcas y los modelos. La guía del Set PRCL es general: completarla cuando se confirme la indicación y el contenido del set.
 - Datos comerciales propios (pitch, specs, diferenciales) de los 76 modelos con ficha básica.
 - Revisión de las guías "Para vender" por el equipo comercial.
 - Página "Medidas" del Dawei ASL500C en Notion: está vacía.
@@ -404,6 +404,8 @@ Los colores se usan mediante variables CSS (`--card`, `--ink`, `--ink2`, `--tt`,
 - Se sacaron: carteles grandes del inicio, resumen, WhatsApp, cuestionario de recomendación, pestaña "Mantenimiento y repuestos", "Fuentes de estos datos" y toda mención a precios.
 - Se pasó de HTML + JS plano a **React + Vite** (componentes, recarga en vivo, ESLint y build). El contenido (`datos.js`, `ventas.js`) y los estilos se mantuvieron igual.
 - Se sacó el comparador de modelos: no aportaba para el trabajo de Comercial ni de Servicio técnico.
+- Se sacaron las 3 fichas de ejemplo de Traumatología (datos inventados) y se cargaron las 4 reales, todavía sin carpetas.
+- Revisión de la parte de venta: se sacaron duplicados (el pitch y las características se repetían en el encabezado, los datos del Notion aparecían en dos pestañas, los links del Drive en dos lugares), la cantidad de consultas resueltas del "Respaldo" y los avisos internos que figuraban como beneficios; se sumaron los accesorios a la propuesta y las preguntas propias del modelo a las objeciones. Documentos de Comercial ya no muestra carpetas faltantes.
 - El equipo carga material desde la página y se guarda en el Notion (no en una base de datos aparte): ya lo usan, permite revisar antes de publicar y corregir sin tocar el código.
 - En Servicio técnico se muestra primero la pestaña de carpetas y después Problemas; en Comercial, primero "Para vender".
 
@@ -413,13 +415,14 @@ Los colores se usan mediante variables CSS (`--card`, `--ink`, `--ink2`, `--tt`,
 
 Generado a partir de `datos.js`. "Consultas Notion" cuenta también las consultas que aplican a toda la marca o a todo el tipo de equipo.
 
-### Traumatología (3 fichas)
+### Traumatología (4 fichas)
 
 | Tipo | Marca | Modelo | `id` | Estado | Carpetas del Drive | Consultas Notion |
 |---|---|---|---|---|---|---|
-| Implantes | Marca de ejemplo | Placas bloqueadas multipropósito | `placas` | Ejemplo | — | — |
-| Implantes | Marca de ejemplo | Sistema TPLO bloqueado | `tplo` | Ejemplo | — | 1 |
-| Motores e instrumental | Marca de ejemplo | Motor a batería con sierra biradial | `motor` | Ejemplo | — | 2 |
+| Motores | Marca a confirmar | Motores (general) | `tra-motores` | Ficha básica | Pendiente | — |
+| Set PRCL | Marca a confirmar | Set PRCL | `tra-set-prcl` | Ficha básica | Pendiente | — |
+| Set TPLO | Marca a confirmar | Set TPLO | `tra-set-tplo` | Ficha básica | Pendiente | — |
+| Instrumental general | Marca a confirmar | Instrumental general | `tra-instrumental` | Ficha básica | Pendiente | — |
 
 ### Diagnóstico por imágenes (52 fichas)
 
