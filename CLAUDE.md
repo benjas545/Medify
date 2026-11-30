@@ -15,9 +15,9 @@ Prioridad: computadora de escritorio; el celular no es prioridad.
 - `src/lib/catalogo.js` — líneas (`CATS`, `ORDER_COM`, `ORDER_TEC`), tipo → línea (`CAT_OF`), estados (`ST`), pestañas (`TABS`) y utilidades (`norm`, `byId`, `toCat`, `toGrp`…).
 - `src/lib/buscador.js` — sinónimos (`SYN`), tolerancia a errores de tipeo, índice de búsqueda (`IDX`).
 - `src/lib/glosario.js` — glosario base (`GLOSS_BASE`) y términos guardados en el navegador.
-- `src/store.jsx` — estado compartido (`useApp()`): `S` (área, vista, línea, tipo, ficha, pestaña, filtros), `go`, `openItem`, comparador, recientes, glosario y avisos. El contexto vive aparte, en `src/appContext.js`, para que la recarga en vivo no lo rompa al editar los datos: no importar datos ahí.
+- `src/store.jsx` — estado compartido (`useApp()`): `S` (área, vista, línea, tipo, ficha, pestaña, filtros), `go`, `openItem`, recientes, glosario y avisos. El contexto vive aparte, en `src/appContext.js`, para que la recarga en vivo no lo rompa al editar los datos: no importar datos ahí.
 - `src/components/` — piezas reutilizables (`ui.jsx`: `Ico`, `Badge`, `Chips`, `Gl`, `Ext`…; `Layout.jsx`; `SideIndex.jsx`; `ModelCard.jsx`).
-- `src/views/` — una vista por pantalla (`Home`, `Category`, `Item`, `Compare`, `Glossary`); `views/tabs/` tiene las pestañas de la ficha.
+- `src/views/` — una vista por pantalla (`Home`, `Category`, `Item`, `Glossary`); `views/tabs/` tiene las pestañas de la ficha.
 - `src/styles/estilos.css` — estilos. El modo oscuro se define con variables CSS al final (`html[data-theme="dark"]`).
 - `public/` — archivos que se copian tal cual (favicon, robots.txt).
 
@@ -40,5 +40,5 @@ Prioridad: computadora de escritorio; el celular no es prioridad.
 
 ## Cómo probar
 - `npm install` la primera vez. `npm run dev` abre el sitio en http://localhost:5173 con recarga en vivo.
-- Verificar en la consola del navegador que no haya errores, recorrer una ficha en Comercial y en Servicio técnico, el buscador, el índice lateral, el comparador y el modo oscuro.
+- Verificar en la consola del navegador que no haya errores, recorrer una ficha en Comercial y en Servicio técnico, el buscador, el índice lateral y el modo oscuro.
 - Antes de commitear: `npm run lint`, `npm run check` (busca contraseñas o precios) y `npm run build`.

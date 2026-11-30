@@ -3,16 +3,6 @@ import { useApp } from "../store.jsx";
 import { CATS } from "../lib/catalogo.js";
 import { Badge, Chips, Ico, NoInfo } from "./ui.jsx";
 
-export function CmpCheck({ i, label }) {
-  const { cmp, toggleCmp } = useApp();
-  return (
-    <label className="cmpl">
-      <input type="checkbox" checked={cmp.includes(i.id)} onChange={() => toggleCmp(i.id)} />
-      {label === false ? <span style={{ position: "absolute", left: -9999 }}>Comparar {i.modelo}</span> : "Comparar"}
-    </label>
-  );
-}
-
 export default function ModelCard({ i }) {
   const { openItem } = useApp();
   const c = CATS[i.cat];
@@ -36,7 +26,7 @@ export default function ModelCard({ i }) {
       </button>
       <div className="ft">
         <Badge st={i.st} />
-        {pend ? <span className="pendt">Ver qué falta</span> : <CmpCheck i={i} />}
+        {pend && <span className="pendt">Ver qué falta</span>}
       </div>
     </div>
   );

@@ -71,10 +71,6 @@ El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-co
 - Sinónimos (por ejemplo wifi / wi-fi, exportar / guardar), tolerancia a errores de tipeo (palabras de 6 letras o más con la misma inicial) y palabras vacías ignoradas.
 - Cada resultado muestra dónde se encontró ("Encontrado en Problemas: …") y abre la ficha en la pestaña y el área correctas, priorizando el área elegida.
 
-### Comparador
-- Hasta 3 modelos de cualquier tipo. Bandeja inferior con los elegidos y tabla comparativa con "Mostrar solo diferencias".
-- Incluye filas de carpetas del Drive (con links) y cantidad de consultas del Notion. Donde falta un dato comercial aparece "Sin dato".
-
 ### Glosario
 - Términos técnicos explicados en palabras simples. En las fichas aparecen subrayados con puntos y se pueden tocar.
 - Se pueden **agregar términos** desde la página del glosario (se guardan en el navegador de cada usuario, clave `medify-glosario`) y exportarlos para sumarlos al código.
@@ -98,7 +94,7 @@ MedifyWeb/
 ├── src/
 │   ├── main.jsx                Punto de entrada (monta <App/> dentro de <AppProvider/>)
 │   ├── App.jsx                 Estructura de la página y elección de la vista actual
-│   ├── store.jsx               Estado compartido: navegación, comparador, recientes, glosario, avisos
+│   ├── store.jsx               Estado compartido: navegación, recientes, glosario, avisos
 │   ├── data/
 │   │   ├── datos.js            CONTENIDO: íconos, fichas, consultas del Notion, carpetas del Drive, tipos de equipo
 │   │   └── ventas.js           Guías "Para vender" (SALES) y consultas útiles para el cliente (COMF)
@@ -107,7 +103,7 @@ MedifyWeb/
 │   │   ├── buscador.js         Buscador: sinónimos, errores de tipeo e índice de texto por ficha
 │   │   └── glosario.js         Glosario base y términos guardados en el navegador
 │   ├── components/             Piezas reutilizables: encabezado, índice lateral, tarjeta de modelo, glosario…
-│   ├── views/                  Una vista por pantalla: Home, Category, Item, Compare, Glossary
+│   ├── views/                  Una vista por pantalla: Home, Category, Item, Glossary
 │   │   └── tabs/               Pestañas de la ficha: Para vender, Especificaciones, Drive, Problemas
 │   └── styles/estilos.css      Todos los estilos; modo oscuro al final (html[data-theme="dark"])
 ├── public/                     Se copia tal cual al sitio: favicon.svg y robots.txt
@@ -145,13 +141,13 @@ Cada modelo es un objeto:
 
 ```js
 {
-  id: "bmv-s5plus",            // único, en minúsculas; se usa en SDL y en el comparador
+  id: "bmv-s5plus",            // único, en minúsculas; se usa en SDL
   line: "eq",                  // "eq" equipos · "tra" traumatología
   st: "tec",                   // "real" datos comerciales · "tec" ficha básica · "ej" ejemplo
   equipo: "Ecógrafo",          // tipo, en texto
   marca: "BMV", modelo: "S5 Plus",
   ic: "eco",                   // clave del tipo de equipo (GRP) → define línea, ícono y guía de venta
-  chips: [],                   // características cortas (filtros y comparador)
+  chips: [],                   // características cortas (filtros por característica)
   nk: {marca:"BMV", m:["s5"]}, // qué consultas del Notion le corresponden
   com: { pitch, specs:[[k,v]], para, dif:[], req:[], acc:[], faq:[[q,a]], docs:[] },  // datos comerciales propios
   tec: { sd:[...], sdNone, prob:[...], ... },  // sd y prob se completan solos (ver abajo)
@@ -203,7 +199,7 @@ El nombre visible es el segundo elemento (se puede personalizar, por ejemplo "In
 Una entrada por tipo de equipo: `p` (presentación), `d` (preguntas de descubrimiento), `v` (qué destacar), `o` (objeciones `[dice, cómo responder]`), `r` (qué confirmar antes de cerrar). Los datos propios del modelo (`com.pitch`, `com.dif`, `com.req`, `com.para`, `com.faq`) se muestran **antes** que los generales. `COMF` lista los ids de páginas del Notion que sirven para responderle al cliente (specs, compatibilidades); esas aparecen en "Datos que suele pedir el cliente" y en Especificaciones.
 
 ### 4.6 Estado y almacenamiento
-- Estado de la vista en memoria, en `src/store.jsx` (`S`: área, vista, línea, tipo, ficha, pestaña, filtros; además comparador y vistos recientemente).
+- Estado de la vista en memoria, en `src/store.jsx` (`S`: área, vista, línea, tipo, ficha, pestaña, filtros; además vistos recientemente).
 - `localStorage` (por navegador): `medify-tema` (modo oscuro) y `medify-glosario` (términos agregados). No hay base de datos ni backend.
 
 ---
@@ -380,6 +376,7 @@ Los colores se usan mediante variables CSS (`--card`, `--ink`, `--ink2`, `--tt`,
 - Las consultas del Notion se muestran con su mismo patrón (consulta → solución), cerradas por defecto.
 - Se sacaron: carteles grandes del inicio, resumen, WhatsApp, cuestionario de recomendación, pestaña "Mantenimiento y repuestos", "Fuentes de estos datos" y toda mención a precios.
 - Se pasó de HTML + JS plano a **React + Vite** (componentes, recarga en vivo, ESLint y build). El contenido (`datos.js`, `ventas.js`) y los estilos se mantuvieron igual.
+- Se sacó el comparador de modelos: no aportaba para el trabajo de Comercial ni de Servicio técnico.
 - En Servicio técnico se muestra primero la pestaña de carpetas y después Problemas; en Comercial, primero "Para vender".
 
 ---

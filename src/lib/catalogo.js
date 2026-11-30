@@ -42,7 +42,6 @@ export const ST = {
 
 export const TABS = { com: ["Para vender", "Especificaciones", "Documentos"], tec: ["Servicio técnico", "Problemas"] };
 
-export const noCmp = (i) => i.st === "pend";
 export const tint = (c) => `color-mix(in srgb, ${c} 13%, var(--card))`;
 export const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 export const byId = (id) => ITEMS.find((x) => x.id === id);

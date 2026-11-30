@@ -1,7 +1,7 @@
-/* Catálogo Medify · encabezado, selector de área, navegación de página, bandeja de comparación, avisos */
+/* Catálogo Medify · encabezado, selector de área, navegación de página, avisos */
 import { useEffect, useState } from "react";
 import { useApp } from "../store.jsx";
-import { HOME, byId } from "../lib/catalogo.js";
+import { HOME } from "../lib/catalogo.js";
 import { BackIc, HomeIc } from "./ui.jsx";
 
 function ThemeButton() {
@@ -98,37 +98,6 @@ export function PageNav({ back, trail }) {
         ))}
       </ol>
     </nav>
-  );
-}
-
-export function CompareTray() {
-  const { S, cmp, setCmp, toggleCmp, go } = useApp();
-  const open = cmp.length > 0 && S.view !== "cmp";
-  return (
-    <div className={"tray" + (open ? " open" : "")} aria-live="polite">
-      {open && (
-        <>
-          <span className="tl">Comparar</span>
-          {cmp.map((id) => {
-            const i = byId(id);
-            return (
-              <span className="tc" key={id}>
-                {i.modelo}
-                <button aria-label={"Quitar " + i.modelo} onClick={() => toggleCmp(id)}>
-                  ×
-                </button>
-              </span>
-            );
-          })}
-          <button className="btn1" disabled={cmp.length < 2} onClick={() => go({ view: "cmp" })}>
-            {cmp.length < 2 ? "Elegí otro modelo" : "Comparar ahora"}
-          </button>
-          <button className="lnk" onClick={() => setCmp([])}>
-            Limpiar
-          </button>
-        </>
-      )}
-    </div>
   );
 }
 

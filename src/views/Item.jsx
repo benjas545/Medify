@@ -1,7 +1,7 @@
 /* Catálogo Medify · ficha de un modelo: encabezado, pestañas según el área y modelo anterior/siguiente */
 import { useEffect } from "react";
 import { useApp } from "../store.jsx";
-import { CATS, GRP, HOME, ITEMS, TABS, byBrandModel, byId, noCmp, tint, toCat, toGrp } from "../lib/catalogo.js";
+import { CATS, GRP, HOME, ITEMS, TABS, byBrandModel, byId, tint, toCat, toGrp } from "../lib/catalogo.js";
 import { comFacts } from "../data/ventas.js";
 import { PageNav } from "../components/Layout.jsx";
 import { Badge, Ext, FolderIc, Gl, Ico, NoInfo } from "../components/ui.jsx";
@@ -47,12 +47,11 @@ function PendingBox({ i, role }) {
 }
 
 export default function Item() {
-  const { S, set, go, cmp, toggleCmp, addRecent } = useApp();
+  const { S, set, go, addRecent } = useApp();
   const i = byId(S.id);
   const c = CATS[i.cat];
   const T = TABS[S.role];
   const tab = S.tab < T.length ? S.tab : 0;
-  const inC = cmp.includes(i.id);
 
   useEffect(() => addRecent(i.id), [i.id, addRecent]);
   /* La consulta abierta desde el buscador se abre una sola vez */
@@ -100,19 +99,12 @@ export default function Item() {
               ))}
             </div>
           )}
-          {(!noCmp(i) || i.drive) && (
+          {i.drive && (
             <div className="hact">
-              {i.drive && (
-                <Ext className="btn2 drv" href={i.drive}>
-                  <FolderIc />
-                  Carpeta en el Drive
-                </Ext>
-              )}
-              {!noCmp(i) && (
-                <button className={"btn2" + (inC ? " on" : "")} onClick={() => toggleCmp(i.id)}>
-                  {inC ? "✓ En la comparación" : "+ Agregar a comparar"}
-                </button>
-              )}
+              <Ext className="btn2 drv" href={i.drive}>
+                <FolderIc />
+                Carpeta en el Drive
+              </Ext>
             </div>
           )}
         </div>

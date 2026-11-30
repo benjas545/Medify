@@ -1,4 +1,4 @@
-/* Catálogo Medify · estado compartido de la app (navegación, comparador, glosario, avisos) */
+/* Catálogo Medify · estado compartido de la app (navegación, recientes, glosario, avisos) */
 import { useCallback, useMemo, useRef, useState } from "react";
 import { buildGloss, buildGlossRegex, loadUserTerms, saveUserTerms } from "./lib/glosario.js";
 import { norm } from "./lib/catalogo.js";
@@ -8,7 +8,7 @@ export { useApp };
 
 const INITIAL = {
   role: "com", // "com" = Comercial · "tec" = Servicio técnico
-  view: "home", // home · cat · item · cmp · gloss
+  view: "home", // home · cat · item · gloss
   cat: null,
   grp: null,
   id: null,
@@ -23,9 +23,7 @@ const INITIAL = {
 
 export function AppProvider({ children }) {
   const [S, setS] = useState(INITIAL);
-  const [cmp, setCmp] = useState([]);
   const [recent, setRecent] = useState([]);
-  const [onlyDiff, setOnlyDiff] = useState(false);
   const [toastMsg, setToastMsg] = useState({ text: "", open: false });
   const toastT = useRef(null);
   const [userTerms, setUserTerms] = useState(loadUserTerms);
@@ -58,15 +56,6 @@ export function AppProvider({ children }) {
 
   const setRoleHome = useCallback((role) => go({ role, tab: 0, view: "home" }), [go]);
 
-  const toggleCmp = useCallback(
-    (id) => {
-      if (cmp.includes(id)) return setCmp(cmp.filter((x) => x !== id));
-      if (cmp.length >= 3) return toast("Podés comparar hasta 3 modelos a la vez.");
-      setCmp([...cmp, id]);
-    },
-    [cmp, toast],
-  );
-
   const addRecent = useCallback((id) => setRecent((r) => (r[0] === id ? r : [id, ...r.filter((x) => x !== id)].slice(0, 4))), []);
 
   /* Glosario */
@@ -92,7 +81,6 @@ export function AppProvider({ children }) {
 
   const value = {
     S, set, go, openItem, setRoleHome,
-    cmp, setCmp, toggleCmp, onlyDiff, setOnlyDiff,
     recent, addRecent,
     toast, toastMsg,
     gloss, glRx, userTerms, addTerm, removeTerm, glOpen, setGlOpen,
