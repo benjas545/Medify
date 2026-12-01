@@ -2,8 +2,9 @@
    Se muestra al pie de "Para vender" (Comercial) y de "Servicio técnico". */
 import { useState } from "react";
 import { useApp } from "../store.jsx";
-import { TIPOS, enviarMaterial, recordar } from "../lib/material.js";
+import { ACEPTA, MAX_ARCHIVO, TIPOS, enviarArchivo, enviarMaterial, pesoLegible, recordar } from "../lib/material.js";
 import { Ext, Gl } from "./ui.jsx";
+import { Vista, tipoDe } from "./MediaVenta.jsx";
 
 function Formulario({ i, area, onClose }) {
   const { material, sumarMaterial, toast } = useApp();
@@ -12,6 +13,7 @@ function Formulario({ i, area, onClose }) {
   const [f, setF] = useState({ titulo: "", texto: "", link: "", autor: recordar.get("nombre"), clave: recordar.get("clave"), web: "" });
   const [err, setErr] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const [archivo, setArchivo] = useState(null);
   const t = tipos.find((x) => x.v === tipo);
   const campo = (k) => ({ value: f[k], onChange: (e) => setF({ ...f, [k]: e.target.value }) });
 
@@ -20,10 +22,15 @@ function Formulario({ i, area, onClose }) {
     setErr("");
     if (f.titulo.trim().length < 3) return setErr("Escribí un título (al menos 3 letras).");
     if (t.link && !/^https:\/\/\S+$/i.test(f.link.trim())) return setErr("Pegá el link completo (tiene que empezar con https://).");
-    if (!t.link && !f.texto.trim()) return setErr(`Completá «${t.texto}».`);
+    if (t.archivo && !archivo) return setErr("Elegí el archivo.");
+    if (t.archivo && archivo.size > MAX_ARCHIVO)
+      return setErr(`El archivo pesa ${pesoLegible(archivo.size)} y el máximo es 4 MB. Subilo al Drive y cargá el link.`);
+    if (t.archivo && f.texto.length > 500) return setErr("Con un archivo, el detalle puede tener hasta 500 caracteres.");
+    if (!t.link && !t.archivo && !f.texto.trim()) return setErr(`Completá «${t.texto}».`);
     if (!f.autor.trim()) return setErr("Escribí tu nombre.");
     setEnviando(true);
-    const r = await enviarMaterial({ ...f, equipo: i.id, area, tipo, link: t.link ? f.link : "" });
+    const datos = { ...f, equipo: i.id, area, tipo, link: t.link ? f.link : "" };
+    const r = t.archivo ? await enviarArchivo(datos, archivo) : await enviarMaterial(datos);
     setEnviando(false);
     if (r.error) return setErr(r.error);
     recordar.set("nombre", f.autor.trim());
@@ -50,6 +57,17 @@ function Formulario({ i, area, onClose }) {
         <label htmlFor="mtit">{t.titulo}</label>
         <input id="mtit" maxLength={140} autoComplete="off" placeholder={t.ph} {...campo("titulo")} />
       </div>
+      {t.archivo && (
+        <div className="gf">
+          <label htmlFor="march">Archivo (hasta 4 MB)</label>
+          <input id="march" type="file" accept={ACEPTA} onChange={(e) => setArchivo(e.target.files[0] || null)} />
+          <span className="note" style={{ margin: 0 }}>
+            {archivo
+              ? `${archivo.name} · ${pesoLegible(archivo.size)}${archivo.size > MAX_ARCHIVO ? " (pesa más de 4 MB)" : ""}`
+              : "Audio (.ogg, .mp3, .m4a), PDF, imagen o video corto (.mp4). Para videos largos, cargá el link del Drive."}
+          </span>
+        </div>
+      )}
       {t.link && (
         <div className="gf">
           <label htmlFor="mlink">Link</label>
@@ -58,7 +76,7 @@ function Formulario({ i, area, onClose }) {
       )}
       <div className="gf">
         <label htmlFor="mtxt">{t.texto}</label>
-        <textarea id="mtxt" maxLength={1500} {...campo("texto")} />
+        <textarea id="mtxt" maxLength={t.archivo ? 500 : 1500} {...campo("texto")} />
       </div>
       <div className="gf">
         <label htmlFor="mautor">Tu nombre</label>
@@ -77,7 +95,7 @@ function Formulario({ i, area, onClose }) {
       </p>
       <div className="gfa">
         <button type="submit" className="btn1" disabled={enviando}>
-          {enviando ? "Enviando…" : "Enviar"}
+          {enviando ? (t.archivo ? "Subiendo…" : "Enviando…") : "Enviar"}
         </button>
         <button type="button" className="btn2" onClick={onClose}>
           Cancelar
@@ -92,9 +110,11 @@ function Formulario({ i, area, onClose }) {
 
 function Pieza({ m }) {
   const objecion = m.tipo === "Objeción";
+  const arch = m.archivo && m.archivo.url ? m.archivo : null;
+  const [, tipoArch, etiqueta] = arch ? tipoDe(arch.nombre) : [];
   return (
     <div className="mati">
-      <div className="mt">{m.tipo === "Link" ? "Link" : m.tipo}</div>
+      <div className="mt">{arch ? etiqueta : m.tipo}</div>
       {objecion ? (
         <>
           <div className="sp-oq">«{m.titulo}»</div>
@@ -112,7 +132,13 @@ function Pieza({ m }) {
           )}
         </>
       )}
+      {arch && <Vista url={arch.url} tipo={tipoArch} titulo={m.titulo} />}
       <div className="mf">
+        {arch && (
+          <Ext className="btn2 drv" href={arch.url}>
+            Abrir
+          </Ext>
+        )}
         {m.link && (
           <Ext className="btn2 drv" href={m.link}>
             Abrir

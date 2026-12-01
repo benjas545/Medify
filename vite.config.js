@@ -11,12 +11,17 @@ function apiLocal() {
         const { default: handler } = await server.ssrLoadModule("/api/material.js");
         const url = new URL(req.url, "http://localhost");
         req.query = Object.fromEntries(url.searchParams);
-        let raw = "";
-        for await (const chunk of req) raw += chunk;
-        try {
-          req.body = raw ? JSON.parse(raw) : {};
-        } catch {
-          req.body = {};
+        /* Igual que Vercel: JSON → objeto; archivo (application/octet-stream) → Buffer, sin tocar los bytes */
+        const partes = [];
+        for await (const chunk of req) partes.push(Buffer.from(chunk));
+        const raw = Buffer.concat(partes);
+        if (String(req.headers["content-type"] || "").startsWith("application/octet-stream")) req.body = raw;
+        else {
+          try {
+            req.body = raw.length ? JSON.parse(raw.toString("utf8")) : {};
+          } catch {
+            req.body = {};
+          }
         }
         res.status = (c) => ((res.statusCode = c), res);
         res.json = (o) => {

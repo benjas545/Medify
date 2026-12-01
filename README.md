@@ -79,9 +79,10 @@ El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-co
 
 ### Material del equipo (carga desde la página)
 - Al pie de "Para vender" (Comercial) y de "Servicio técnico" hay un cuadro **"Material del equipo"** con lo que cargó el equipo para ese modelo y un botón **"+ Agregar material"**.
-- Comercial puede cargar: links (carpeta del Drive, folleto, video), datos para vender y objeciones con su respuesta. Servicio técnico: links y consultas resueltas.
+- Comercial puede cargar: links (carpeta del Drive, folleto, video), **archivos** (audio, PDF, imagen o video corto, hasta 4 MB), datos para vender y objeciones con su respuesta. Servicio técnico: links, archivos y consultas resueltas.
+- Los **archivos** se suben desde la página y quedan adjuntos en la columna **Archivo** de la base del Notion. En la ficha, los audios y videos se reproducen ahí mismo, y los PDF e imágenes se abren con un botón. El límite de 4 MB lo pone Vercel (no deja pasar archivos más grandes por la función): alcanza para audios y PDF; los videos largos van como link del Drive. Los links a archivos del Notion son temporales (duran 1 hora): si un audio deja de reproducirse en una pestaña abierta hace mucho, alcanza con recargar.
 - Lo cargado se guarda en la base del Notion **"Material del catálogo - Medify"** ya como **Publicado**, sin revisión: quien lo envía lo ve al instante y el resto del equipo en menos de un minuto. Para corregirlo se edita en el Notion; para sacarlo de la página, se pasa a **Rechazado** (o se borra).
-- La función rechaza textos con contraseñas o montos de dinero, links que no empiecen con `https://` y envíos de robots. Opcionalmente pide una **clave del equipo** (`MATERIAL_CLAVE`).
+- La función rechaza textos con contraseñas o montos de dinero, links que no empiecen con `https://`, archivos de más de 4 MB o de formatos no permitidos (solo audio, video, PDF e imagen) y envíos de robots. Opcionalmente pide una **clave del equipo** (`MATERIAL_CLAVE`).
 - Si la función no está configurada (sección 10.1), el cuadro no aparece y el resto del sitio funciona igual.
 
 ### Modo oscuro
@@ -330,7 +331,7 @@ Requiere conexión a internet solo para las tipografías (Google Fonts) y para a
 
 ### 10.1 Activar la carga de material (Notion)
 
-1. **Crear la integración del Notion.** En https://www.notion.so/profile/integrations → *Nueva integración* → tipo **Interna**, nombre "Catálogo Medify", el espacio de trabajo de Medify. En *Capacidades* dejar **Leer contenido** e **Insertar contenido**. Copiar la **clave secreta** (empieza con `ntn_`).
+1. **Crear la integración del Notion.** En https://www.notion.so/profile/integrations → *Nueva integración* → tipo **Interna**, nombre "Catálogo Medify", el espacio de trabajo de Medify. En *Capacidades* marcar **Leer contenido**, **Insertar contenido** y **Actualizar contenido** (esta última hace falta para adjuntar los archivos a la fila). Copiar la **clave secreta** (empieza con `ntn_`).
 2. **Darle acceso a la base.** Abrir "Material del catálogo - Medify" en el Notion → menú **•••** → *Conexiones* → agregar "Catálogo Medify". La integración solo ve esa base.
 3. **Cargar las variables en Vercel.** *Settings → Environment Variables*:
    - `NOTION_TOKEN`: la clave secreta del paso 1.

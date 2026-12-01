@@ -8,8 +8,16 @@ const TIPO = [
   [/\.pdf$/i, "pdf", "PDF"],
   [/\.(jpe?g|png|webp|gif|svg)$/i, "img", "Imagen"],
 ];
-const tipoDe = (archivo) => TIPO.find(([rx]) => rx.test(archivo)) || [null, "otro", "Archivo"];
+export const tipoDe = (archivo) => TIPO.find(([rx]) => rx.test(archivo)) || [null, "otro", "Archivo"];
 const nombre = (archivo) => decodeURIComponent(archivo.split("/").pop());
+
+/* Reproductor o vista previa según el tipo de archivo (audio, video, imagen). PDF y otros: solo botones. */
+export function Vista({ url, tipo, titulo }) {
+  if (tipo === "audio") return <audio controls preload="metadata" src={url} />;
+  if (tipo === "video") return <video controls preload="metadata" src={url} />;
+  if (tipo === "img") return <img src={url} alt={titulo} loading="lazy" />;
+  return null;
+}
 
 function Pieza({ m }) {
   const [, tipo, etiqueta] = tipoDe(m.archivo);
@@ -18,9 +26,7 @@ function Pieza({ m }) {
       <div className="mt">{etiqueta}</div>
       <b>{m.titulo}</b>
       {m.nota && <p>{m.nota}</p>}
-      {tipo === "audio" && <audio controls preload="metadata" src={m.archivo} />}
-      {tipo === "video" && <video controls preload="metadata" src={m.archivo} />}
-      {tipo === "img" && <img src={m.archivo} alt={m.titulo} loading="lazy" />}
+      <Vista url={m.archivo} tipo={tipo} titulo={m.titulo} />
       <div className="mf">
         {(tipo === "pdf" || tipo === "img") && (
           <Ext className="btn2 drv" href={m.archivo}>
