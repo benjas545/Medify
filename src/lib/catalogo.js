@@ -49,11 +49,13 @@ export const byId = (id) => ITEMS.find((x) => x.id === id);
 /* Orden de modelos: marca y después modelo (con números en orden natural) */
 export const byBrandModel = (a, b) => a.marca.localeCompare(b.marca) || a.modelo.localeCompare(b.modelo, "es", { numeric: true });
 
-/* Orden del catálogo dentro de un tipo de equipo: primero las fichas con datos comerciales reales
-   (por ejemplo, en Digitalizadores: Mars 1417V, Mars 1717V-VSI y Venu 1717XV), después las básicas y al final las pendientes.
+/* Orden del catálogo dentro de un tipo de equipo: primero los modelos de PRIMEROS (en ese orden),
+   después el resto por marca y modelo, y al final las fichas pendientes.
    Se usa en la lista del tipo, en el índice lateral y en "Modelo anterior / siguiente". */
+export const PRIMEROS = ["mars-1417v", "mars-1717v", "venu-1717xv"];
 const ST_RANK = { real: 0, tec: 1, ej: 2, pend: 3 };
-export const byCatalogOrder = (a, b) => ST_RANK[a.st] - ST_RANK[b.st] || byBrandModel(a, b);
+const lugar = (i) => (PRIMEROS.includes(i.id) ? PRIMEROS.indexOf(i.id) : PRIMEROS.length);
+export const byCatalogOrder = (a, b) => (a.st === "pend") - (b.st === "pend") || lugar(a) - lugar(b) || ST_RANK[a.st] - ST_RANK[b.st] || byBrandModel(a, b);
 
 /* Destinos de navegación frecuentes */
 export const HOME = { view: "home" };

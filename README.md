@@ -37,7 +37,7 @@ Es una app web hecha con **React + Vite**. El resultado del build es un sitio **
 |---|---|
 | Líneas de producto | 7: Traumatología · Diagnóstico por imágenes · Soporte y monitoreo · Cirugía y rehabilitación · Mobiliario e iluminación · Odontología · Laboratorio clínico |
 | Tipos de equipo | 32 (cada uno es una subpágina dentro de su línea) |
-| Fichas de modelos | 94: 3 con datos comerciales reales (iRay Mars 1417V, Mars 1717V-VSI, Venu 1717XV) y 91 fichas básicas (Drive + Notion; las 4 de Traumatología todavía sin carpetas) |
+| Fichas de modelos | 94, todas "Ficha básica" (Drive + Notion; las 4 de Traumatología todavía sin carpetas). Mars 1417V, Mars 1717V-VSI y Venu 1717XV tienen además pitch, especificaciones y diferenciales tomados de fuentes públicas (MedicalExpo, registros 510(k) de la FDA), sin confirmar todavía con documentación de Medify |
 | Marcas | 29 (más fichas con "Marca a confirmar") |
 | Consultas del Notion cargadas | 77 (sin contraseñas) |
 | Modelos marcados "Sin info en el Drive" | 4 (Carestream DirectView CR y Vita Flex, DSJ Rodante RX, Enmind V7) |
@@ -54,7 +54,7 @@ El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-co
 - **Inicio** con dos pestañas: "Elegí la línea de producto" (tarjetas de las 5 líneas) y "Todos los equipos" (tabla con todas las fichas, filtro por línea y buscador).
 - **Línea → tipo de equipo → modelo.** Cada línea muestra sus tipos de equipo como tarjetas (subpáginas); cada tipo lista sus modelos con filtro por marca y por características.
 - **Barra de navegación de cada página:** botón grande "Volver a …" que dice adónde vuelve, y a la derecha la ruta (Inicio / Línea / Tipo / Modelo), donde cada parte se puede tocar.
-- **Orden de los modelos** dentro de cada tipo: primero las fichas con datos comerciales reales (en Digitalizadores: Mars 1417V, Mars 1717V-VSI y Venu 1717XV), después el resto por marca y modelo. Es el mismo orden en la lista, en el índice lateral y en "Modelo anterior / siguiente".
+- **Orden de los modelos** dentro de cada tipo: primero los de la lista `PRIMEROS` (`src/lib/catalogo.js`; hoy: Mars 1417V, Mars 1717V-VSI y Venu 1717XV), después el resto por marca y modelo. Es el mismo orden en la lista, en el índice lateral y en "Modelo anterior / siguiente".
 - **Modelo anterior / siguiente** al pie de cada ficha ("7 de 19 en Ecógrafos"). Mantiene la pestaña abierta.
 - **Índice lateral fijo** en todas las páginas: líneas, tipos de equipo y modelos, con flechitas para abrir y cerrar sin cambiar de página, el modelo actual resaltado y un buscador propio de modelos y marcas.
 
@@ -93,7 +93,6 @@ El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-co
 - Interruptor "Modo oscuro" en el encabezado. Se recuerda por navegador (clave `localStorage` `medify-tema`).
 
 ### Marcas de estado
-- **Datos reales** — ficha con información comercial cargada.
 - **Ficha básica** — ficha con carpetas del Drive y consultas del Notion; la parte comercial usa la guía general del tipo de equipo.
 - **Sin info en el Drive** (naranja) — el modelo no tiene carpetas cargadas.
 
@@ -245,7 +244,7 @@ Tamaño: hasta unos 20 MB por archivo; los videos largos conviene dejarlos en el
 2. Sumarla a un `FAQ.push(...)` con el `grp`, la `marca` y el `modelo` tal cual figuran en Notion, y `url:NP("<id>")` (el id son los 32 caracteres del final del link de la página).
 3. Si sirve para el cliente, agregar el id a `COMF` en `ventas.js`.
 
-**Cargar datos comerciales de un modelo** (pasa de "Ficha básica" a "Datos reales"): completar `com` (`pitch`, `specs`, `para`, `dif`, `req`, `acc`, `faq`) y cambiar `st` a `"real"`. Ver como ejemplo `venu-1717xv`.
+**Cargar datos comerciales de un modelo**: completar `com` (`pitch`, `specs`, `para`, `dif`, `req`, `acc`, `faq`) con datos que tengan fuente (documentación de Medify o del fabricante) y citarla en `src`. Ver como ejemplo `venu-1717xv`. La etiqueta sigue siendo "Ficha básica" (el estado `"real"` quedó en el código, pero no se usa).
 
 **Nuevo tipo de equipo**: clave y nombre en `GRP`; línea en `CAT_OF` (`src/lib/catalogo.js`); ícono SVG en `IC` (viewBox 40×40, `stroke="currentColor"`); guía en `SALES`.
 
@@ -422,6 +421,7 @@ Los colores se usan mediante variables CSS (`--card`, `--ink`, `--ink2`, `--tt`,
 - Se sacaron las 3 fichas de ejemplo de Traumatología (datos inventados) y se cargaron las 4 reales, todavía sin carpetas.
 - Revisión de la parte de venta: se sacaron duplicados (el pitch y las características se repetían en el encabezado, los datos del Notion aparecían en dos pestañas, los links del Drive en dos lugares), la cantidad de consultas resueltas del "Respaldo" y los avisos internos que figuraban como beneficios; se sumaron los accesorios a la propuesta y las preguntas propias del modelo a las objeciones. Documentos de Comercial ya no muestra carpetas faltantes.
 - Los archivos de venta (pitch en audio, folletos) se guardan dentro del catálogo (`public/media/`) en vez de enlazarse al Drive: se escuchan y descargan desde la ficha. Los carga quien mantiene el catálogo.
+- Las fichas de Mars 1417V, Mars 1717V-VSI y Venu 1717XV pasaron de "Datos reales" a "Ficha básica" como las demás: sus datos comerciales salen de fuentes públicas y no están confirmados por Medify. Siguen primeras en Digitalizadores por la lista `PRIMEROS`.
 - Se sacó la sección "Próximo paso" de "Para vender": eran los mismos pasos genéricos en todos los equipos y no aportaban.
 - El equipo carga material desde la página y se guarda en el Notion (no en una base de datos aparte): ya lo usan y se corrige sin tocar el código. Se publica sin revisión previa (decisión de Medify); por eso conviene usar la clave del equipo.
 - En Servicio técnico se muestra primero la pestaña de carpetas y después Problemas; en Comercial, primero "Para vender".
@@ -454,9 +454,9 @@ Generado a partir de `datos.js`. "Consultas Notion" cuenta también las consulta
 | Digitalizadores | RWD | DS1 | `rwd-ds1` | Ficha básica | Instalación · Manual | 2 |
 | Digitalizadores | Swortech | Swortech (general) | `swortech` | Ficha básica | Carpeta del Drive | 2 |
 | Digitalizadores | iRay | Luna | `luna` | Ficha básica | Carpeta del Drive | 8 |
-| Digitalizadores | iRay | Mars 1417V | `mars-1417v` | Datos reales | Instalación · Capacitación · Manual | 11 |
-| Digitalizadores | iRay | Mars 1717V-VSI | `mars-1717v` | Datos reales | Instalación · Capacitación · Manual | 11 |
-| Digitalizadores | iRay | Venu 1717XV | `venu-1717xv` | Datos reales | Instalación · Capacitación · Manual | 12 |
+| Digitalizadores | iRay | Mars 1417V | `mars-1417v` | Ficha básica | Instalación · Capacitación · Manual | 11 |
+| Digitalizadores | iRay | Mars 1717V-VSI | `mars-1717v` | Ficha básica | Instalación · Capacitación · Manual | 11 |
+| Digitalizadores | iRay | Venu 1717XV | `venu-1717xv` | Ficha básica | Instalación · Capacitación · Manual | 12 |
 | Rayos X | Canis | Canis 2 | `canis-2` | Ficha básica | Instalación · Manual · Medidas del pie | 1 |
 | Rayos X | Canis | Canis 5C | `canis-5c` | Ficha básica | Manual · Software | — |
 | Rayos X | DSJ | Portátil DP | `dsj-portatil-dp` | Ficha básica | Capacitación | — |

@@ -43,7 +43,7 @@ Prioridad: computadora de escritorio; el celular no es prioridad.
 - **Nueva línea**: entrada en `CATS`, `ORDER_COM` y `ORDER_TEC` (`src/lib/catalogo.js`), en `LINE_POS` (`src/views/Home.jsx`) y variable `--c-<línea>` en el CSS (claro y oscuro).
 - **Nueva pantalla**: componente en `src/views/`, clave en `VIEWS` (`src/App.jsx`) y navegar con `go({ view: "<clave>" })`.
 - **Guías "Para vender" (`SALES`)**: "Para vender" es la conversación con el cliente; los datos técnicos van en Especificaciones. En `v` (qué destacar) solo beneficios para el cliente: nada de avisos internos ("está en el Drive", "ver la pestaña…"), que ya cubren "Respaldo de Medify" y Documentos. No repetir en una pestaña lo que ya muestra otra.
-- **Orden de los modelos**: `byCatalogOrder` (`src/lib/catalogo.js`) pone primero las fichas `st:"real"`; se usa en la lista del tipo, el índice lateral y "Modelo anterior / siguiente".
+- **Orden de los modelos**: `byCatalogOrder` (`src/lib/catalogo.js`) pone primero los ids de `PRIMEROS` (en ese orden) y las fichas pendientes al final; se usa en la lista del tipo, el índice lateral y "Modelo anterior / siguiente". Todas las fichas son "Ficha básica" (`st:"tec"`): no usar `st:"real"` sin datos confirmados por Medify.
 
 ## Cómo probar
 - `npm install` la primera vez. `npm run dev` abre el sitio en http://localhost:5173 con recarga en vivo.

@@ -44,7 +44,7 @@ motor:`<rect x="4" y="10" width="24" height="10" rx="5" fill="none" stroke="curr
 
 /* --------- Datos --------- */
 const ITEMS=[
-{id:"mars-1417v",line:"eq",st:"real",equipo:"Digitalizador inalámbrico",marca:"iRay",modelo:"Mars 1417V",ic:"detector",
+{id:"mars-1417v",line:"eq",st:"tec",equipo:"Digitalizador inalámbrico",marca:"iRay",modelo:"Mars 1417V",ic:"detector",
  chips:["14×17 in","Wi-Fi 2,4/5 GHz","CsI","AED"],
  com:{pitch:"Detector inalámbrico tamaño casete: entra en el Bucky existente y, gracias al disparo automático (AED), digitaliza un equipo de rayos analógico sin cablearlo al generador.",
   specs:[["Tecnología","Silicio amorfo, conversión indirecta"],["Centelleador","CsI de deposición directa"],["Área activa","346 × 420 mm"],["Matriz / píxel","2304 × 2800 · 150 µm"],["Resolución","3,4 lp/mm"],["Conversión","16 bits"],["Comunicación","Wi-Fi doble banda 2,4 y 5 GHz"],["Disparo","AED iSync+ (sin conexión al generador)"]],
@@ -61,7 +61,7 @@ const ITEMS=[
   err:"Pendiente: tabla de códigos del manual de servicio.",rep:["Batería","Cargador","Cable de servicio Ethernet"]},
  src:[["Ficha MedicalExpo","https://www.medicalexpo.com/prod/iray-technology/product-92939-868429.html"],["Ficha comercial con especificaciones","https://healicom.en.made-in-china.com/product/JOzTIqkdnpho/China-Iray-Wireless-X-ray-Flat-Panel-Detector-for-Digital-Radiography.html"]]},
 
-{id:"mars-1717v",line:"eq",st:"real",equipo:"Digitalizador inalámbrico",marca:"iRay",modelo:"Mars 1717V-VSI",ic:"detector",
+{id:"mars-1717v",line:"eq",st:"tec",equipo:"Digitalizador inalámbrico",marca:"iRay",modelo:"Mars 1717V-VSI",ic:"detector",
  chips:["17×17 in","Wi-Fi ac","CsI","DQE 0,40"],
  com:{pitch:"Detector inalámbrico cuadrado de 43 × 43 cm: un campo grande para tórax y abdomen de perros grandes sin rotar el detector.",
   specs:[["Centelleador","CsI de deposición directa"],["Área activa","427 × 427 mm"],["Matriz / píxel","3072 × 3072 · 139 µm"],["Resolución","3,6 lp/mm"],["MTF a 1 lp/mm","0,65"],["DQE a 1 lp/mm","0,40 (RQA5, 2,5 µGy)"],["Comunicación","Wi-Fi 802.11a/b/g/n/ac; Ethernet solo servicio"],["Consumo","Máx. 30 W"]],
@@ -77,7 +77,7 @@ const ITEMS=[
   err:"Pendiente.",rep:["Batería","Cargador"]},
  src:[["510(k) K201043 (FDA)","https://fda.innolitics.com/device/K201043"]]},
 
-{id:"venu-1717xv",line:"eq",st:"real",equipo:"Digitalizador con cable",marca:"iRay",modelo:"Venu 1717XV",ic:"detector",
+{id:"venu-1717xv",line:"eq",st:"tec",equipo:"Digitalizador con cable",marca:"iRay",modelo:"Venu 1717XV",ic:"detector",
  chips:["17×17 in","Con cable","Veterinario"],
  com:{pitch:"Versión veterinaria del panel con cable de iRay: se instala fijo en la mesa de rayos y se olvida de baterías y de Wi-Fi.",
   specs:[["Uso","Radiografía veterinaria"],["Conexión","Con cable"],["Formato","17 × 17 in"],["Referencia técnica","El Venu1717X (versión humana) declara CsI, 3072 × 3072, 139 µm, Gigabit Ethernet e IPX1 en su 510(k); confirmar ficha del XV"]],
