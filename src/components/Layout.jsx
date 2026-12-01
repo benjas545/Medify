@@ -56,16 +56,16 @@ export function Header() {
 }
 
 export function RoleBar() {
-  const { S, setRoleHome } = useApp();
+  const { S, setRole } = useApp();
   return (
     <div className="rolebar">
       <div className="wrap">
         <span>Ver información para</span>
         <div className="seg2" role="group" aria-label="Área">
-          <button aria-pressed={S.role === "com"} onClick={() => setRoleHome("com")}>
+          <button aria-pressed={S.role === "com"} onClick={() => setRole("com")}>
             Comercial
           </button>
-          <button aria-pressed={S.role === "tec"} onClick={() => setRoleHome("tec")}>
+          <button aria-pressed={S.role === "tec"} onClick={() => setRole("tec")}>
             Servicio técnico
           </button>
         </div>

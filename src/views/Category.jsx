@@ -26,7 +26,14 @@ export default function Category() {
             <p>{c.desc}</p>
           </div>
         </section>
-        <h2 className="gtitle">Elegí el tipo de equipo</h2>
+        {!grps.length && (
+          <div className="box">
+            <p className="note" style={{ margin: 0 }}>
+              Todavía no hay equipos en esta línea.
+            </p>
+          </div>
+        )}
+        {grps.length > 0 && <h2 className="gtitle">Elegí el tipo de equipo</h2>}
         <div className="grpgrid">
           {grps.map((g) => {
             const real = all.filter((i) => i.ic === g && i.st !== "pend");

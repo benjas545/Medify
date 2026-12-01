@@ -3,7 +3,7 @@
    Cada sección se puede completar o corregir desde la página (ver src/components/Aportes.jsx).
    Especificaciones = los datos técnicos: specs, datos que pide el cliente (Notion) y documentación completa. */
 import { useApp } from "../../store.jsx";
-import { SALES, comFacts, salesKey } from "../../data/ventas.js";
+import { ACC_TIPO, SALES, comFacts, salesKey } from "../../data/ventas.js";
 import MediaVenta from "../../components/MediaVenta.jsx";
 import { Agregar, Editable, useSeccion } from "../../components/Aportes.jsx";
 import { Ext, Gl, NoteBox } from "../../components/ui.jsx";
@@ -51,7 +51,11 @@ export function SalesTab({ i }) {
   const resumen = useSeccion("resumen", i, [{ clave: c.pitch || P.p, titulo: c.pitch || P.p, fuente: c.pitch ? "modelo" : "tipo" }]);
   /* Lo que dice o pregunta el cliente: objeciones de la guía + preguntas propias del modelo */
   const objeciones = useSeccion("objeciones", i, [...paresDe(P.o, "tipo"), ...paresDe(c.faq, "modelo")]);
-  const accesorios = useSeccion("accesorios", i, deModelo(c.acc));
+  /* Accesorios: los que valen para todo el tipo de equipo (ACC_TIPO, ej. el chaleco) y los propios del modelo */
+  const accesorios = useSeccion("accesorios", i, [
+    ...(ACC_TIPO[i.ic] || []).map((a) => ({ clave: a.t, titulo: a.t, importante: Boolean(a.importante), link: a.link || "", fuente: "tipo" })),
+    ...deModelo(c.acc),
+  ]);
 
   return (
     <>
@@ -123,9 +127,16 @@ export function SalesTab({ i }) {
               {accesorios.lista.length > 0 && (
                 <div className="chips">
                   {accesorios.lista.map((e) => (
-                    <span className="chip" key={e.clave}>
+                    <span className={"chip" + (e.importante ? " chip-imp" : "")} key={e.clave}>
                       <Editable seccion="accesorios" i={i} e={e}>
-                        {e.titulo}
+                        {e.importante && <b className="imp">Importante</b>}
+                        {e.link ? (
+                          <Ext href={e.link} className="chip-link">
+                            {e.titulo} ↗
+                          </Ext>
+                        ) : (
+                          e.titulo
+                        )}
                       </Editable>
                     </span>
                   ))}

@@ -5,30 +5,34 @@ import { ITEMS, GRP } from "../data/datos.js";
    y sumarla a ORDER_COM / ORDER_TEC. */
 export const CATS = {
   tra: { name: "Traumatología", color: "var(--c-tra)", desc: "Motores, sets PRCL y TPLO e instrumental general", ic: "tplo" },
-  img: { name: "Diagnóstico por imágenes", color: "var(--c-img)", desc: "Rayos X, digitalizadores, arcos en C, tomógrafos, ecografía y endoscopía", ic: "detector" },
-  sop: { name: "Soporte y monitoreo", color: "var(--c-sop)", desc: "Monitores, anestesia, capnógrafos, bombas de infusión, oxígeno y máscaras", ic: "monitor" },
-  cir: { name: "Cirugía y rehabilitación", color: "var(--c-cir)", desc: "Bisturí ultrasónico, láser de CO₂, colchones térmicos y terapia láser", ic: "usurg" },
-  mob: { name: "Mobiliario e iluminación", color: "var(--c-mob)", desc: "Jaulas de internación, camillas, mesas y lámparas cialíticas", ic: "cage" },
+  img: { name: "Diagnóstico por imágenes", color: "var(--c-img)", desc: "Rayos X, digitalizadores, arcos en C, tomógrafos, ecografía, endoscopía e inseminación", ic: "detector" },
+  sop: { name: "Soporte y monitoreo", color: "var(--c-sop)", desc: "Monitores, ECG, anestesia, capnógrafos, bombas de infusión, oxígeno y máscaras", ic: "monitor" },
+  cir: { name: "Cirugía y rehabilitación", color: "var(--c-cir)", desc: "Bisturíes, láser de CO₂, autoclaves, colchones térmicos y terapia láser", ic: "usurg" },
+  mob: { name: "Mobiliario e iluminación", color: "var(--c-mob)", desc: "Jaulas de internación, mesas y lámparas cialíticas", ic: "cage" },
   odo: { name: "Odontología", color: "var(--c-odo)", desc: "Unidades dentales, radiología dental y cavitadores", ic: "dental" },
   lab: { name: "Laboratorio clínico", color: "var(--c-lab)", desc: "Agitadores, analizadores de gases y hematológicos, centrífugas y microscopios", ic: "micro" },
+  oft: { name: "Oftalmología", color: "var(--c-oft)", desc: "Tonómetros", ic: "tono" },
+  disc: { name: "Productos discontinuados", color: "var(--c-disc)", desc: "Modelos que ya no se venden, con su información de servicio técnico", ic: "disc" },
 };
 
 /* Orden de las líneas en el inicio según el área */
-export const ORDER_COM = ["tra", "img", "sop", "cir", "mob", "odo", "lab"];
-export const ORDER_TEC = ["img", "sop", "cir", "mob", "odo", "lab", "tra"];
+export const ORDER_COM = ["tra", "img", "sop", "cir", "mob", "odo", "lab", "oft", "disc"];
+export const ORDER_TEC = ["img", "sop", "cir", "mob", "odo", "lab", "oft", "tra", "disc"];
 export const lineOrder = (role) => (role === "com" ? ORDER_COM : ORDER_TEC);
 
 /* Tipo de equipo → línea */
 export const CAT_OF = {
   motor: "tra", prcl: "tra", tplo: "tra", instr: "tra",
-  detector: "img", xray: "img", carm: "img", ct: "img", eco: "img", endo: "img",
-  anest: "sop", capno: "sop", bomba: "sop", monitor: "sop", o2: "sop", mask: "sop",
+  detector: "img", xray: "img", carm: "img", ct: "img", eco: "img", endo: "img", insem: "img",
+  anest: "sop", capno: "sop", bomba: "sop", monitor: "sop", o2: "sop", mask: "sop", ecg: "sop",
   lamp: "mob", cage: "mob", camilla: "mob", mesa: "mob",
   dental: "odo", dentrx: "odo", cav: "odo",
-  usurg: "cir", co2: "cir", warm: "cir", laser: "cir",
+  usurg: "cir", co2: "cir", warm: "cir", laser: "cir", autoclave: "cir",
   agit: "lab", gas: "lab", hema: "lab", centri: "lab", micro: "lab",
+  tono: "oft",
 };
-ITEMS.forEach((i) => (i.cat = CAT_OF[i.ic]));
+/* Un modelo con disc:true pasa a "Productos discontinuados" (conserva su tipo de equipo) */
+ITEMS.forEach((i) => (i.cat = i.disc ? "disc" : CAT_OF[i.ic]));
 
 export const GORD = Object.keys(GRP);
 

@@ -84,7 +84,7 @@ export function FormAporte({ seccion, i, modo, e, onClose }) {
   const [enviando, setEnviando] = useState(false);
   const campo = (k) => ({ value: f[k], onChange: (ev) => setF({ ...f, [k]: ev.target.value }) });
   const conArchivo = modo === "agregar" && cfg.fuente && fuente === "archivo";
-  const mostrarLink = cfg.fuente && !conArchivo && !(e && e.archivo) && !(e && e.archivoLocal);
+  const mostrarLink = (cfg.fuente || cfg.link) && !conArchivo && !(e && e.archivo) && !(e && e.archivoLocal);
 
   const guardar = async (ev) => {
     ev.preventDefault();
@@ -93,7 +93,7 @@ export function FormAporte({ seccion, i, modo, e, onClose }) {
     if (modo !== "borrar") {
       if (f.titulo.trim().length < 3) return setErr(`Completá «${cfg.titulo.label}».`);
       if (cfg.texto && !cfg.texto.opcional && !f.texto.trim()) return setErr(`Completá «${cfg.texto.label}».`);
-      if (mostrarLink && modo === "agregar" && !f.link.trim()) return setErr("Pegá el link.");
+      if (cfg.fuente && mostrarLink && modo === "agregar" && !f.link.trim()) return setErr("Pegá el link.");
       if (f.link.trim() && !/^https:\/\/\S+$/i.test(f.link.trim())) return setErr("El link tiene que empezar con https://");
       if (conArchivo && !archivo) return setErr("Elegí el archivo.");
       if (conArchivo && archivo.size > MAX_ARCHIVO) return setErr(`El archivo pesa ${pesoLegible(archivo.size)} y el máximo es 4 MB. Subilo al Drive y cargá el link.`);
@@ -157,7 +157,7 @@ export function FormAporte({ seccion, i, modo, e, onClose }) {
           )}
           {mostrarLink && (
             <div className="gf">
-              <label>Link</label>
+              <label>{cfg.fuente ? "Link" : "Link (opcional)"}</label>
               <input maxLength={500} placeholder="https://drive.google.com/…" autoComplete="off" {...campo("link")} />
             </div>
           )}

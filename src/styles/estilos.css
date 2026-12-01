@@ -304,7 +304,7 @@ td:last-child{font-weight:600;font-variant-numeric:tabular-nums}
 
 /* ===== Identidad visual de la web de Medify ===== */
 :root{--primary:#2DB5B3;--primary-soft:#E3F5F4;--teal-l:#B0E3E2;--teal-t:var(--tt);--night:var(--tt);--night2:#25918E;
-  --bg:#FFFFFF;--ink:#212529;--muted:#606060;--line:#E2E8E9;--c-tra:var(--tt);--c-img:var(--tt);--c-sop:var(--tt);--c-mob:var(--tt);--c-odo:var(--tt);--c-cir:var(--tt);--c-lab:var(--tt);
+  --bg:#FFFFFF;--ink:#212529;--muted:#606060;--line:#E2E8E9;--c-tra:var(--tt);--c-img:var(--tt);--c-sop:var(--tt);--c-mob:var(--tt);--c-odo:var(--tt);--c-cir:var(--tt);--c-lab:var(--tt);--c-oft:var(--tt);--c-disc:var(--muted);
   --display:"Montserrat",system-ui,sans-serif;--body:"Roboto",system-ui,-apple-system,"Segoe UI",sans-serif;--shadow:none;--r:8px}
 body{background:var(--bg);color:var(--ink);font-family:var(--body)}
 h1,h2,h3,h4{font-family:var(--display)}
@@ -399,6 +399,10 @@ li:hover .acts,.sp-o:hover .acts,.sp-pitch:hover .acts,.chip:hover .acts,.medi:h
 .act{border:0;background:transparent;color:var(--muted);border-radius:5px;width:22px;height:22px;font-size:13px;line-height:1;cursor:pointer;padding:0}
 .act:hover{background:var(--tint3);color:var(--tt)}
 .por{font-size:11.5px;color:var(--muted);margin-left:6px;white-space:nowrap}
+.chip-imp{border:1px solid var(--primary);background:var(--tint)}
+.chip .imp{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--tt);margin-right:6px}
+.chip-link{color:inherit;text-decoration:none;font-weight:600}
+.chip-link:hover{text-decoration:underline}
 .aform{margin:10px 0 4px;max-width:none;padding:14px 16px;gap:10px}
 .aform-t{font:600 14px var(--display);color:var(--tt)}
 .aform-q{margin:0;color:var(--ink2)}
@@ -534,7 +538,7 @@ a.btn2.drv:hover{background:var(--tt);border-color:var(--tt)}
 :root{--card:#fff;--tt:#1D7472;--ink2:#303A3D;--tint:#E6F5F5;--tint2:#F1F8F8;--tint3:#CDEFEE;--soft:#F1F4F6;--soft2:#FAFBFC;--line2:#C9D6D8}
 html[data-theme="dark"]{color-scheme:dark;--bg:#0E1517;--card:#162024;--ink:#E4ECED;--ink2:#C6D3D5;--muted:#93A5A8;--line:#283639;--line2:#34474A;
   --tt:#5FD3D1;--teal-t:#5FD3D1;--tint:#173537;--tint2:#1A2A2D;--tint3:#1F4A4A;--soft:#1C272A;--soft2:#182225;--teal-l:#1F4747;--primary-soft:#173537;
-  --c-tra:#5FD3D1;--c-img:#5FD3D1;--c-sop:#5FD3D1;--c-mob:#5FD3D1;--c-odo:#5FD3D1;--c-cir:#5FD3D1;--c-lab:#5FD3D1;--night:#0B1214;--night2:#173537}
+  --c-tra:#5FD3D1;--c-img:#5FD3D1;--c-sop:#5FD3D1;--c-mob:#5FD3D1;--c-odo:#5FD3D1;--c-cir:#5FD3D1;--c-lab:#5FD3D1;--c-oft:#5FD3D1;--c-disc:var(--muted);--night:#0B1214;--night2:#173537}
 html[data-theme="dark"] body{background:var(--bg)}
 html[data-theme="dark"] .ht button{color:var(--ink2)}
 html[data-theme="dark"] .ht button[aria-selected="true"]{background:var(--tint3);color:var(--ink)}

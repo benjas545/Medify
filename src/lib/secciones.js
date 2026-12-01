@@ -1,7 +1,7 @@
 /* Catálogo Medify · secciones de la ficha que el equipo puede completar o editar desde la página.
    Las usan la página (formularios) y la función api/material.js (validación y Notion), así no se desfasan.
    nombre = opción "Sección" de la base del Notion · area = Comercial (com) o Servicio técnico (tec)
-   campos: titulo (texto principal) · texto (segundo texto) · fuente (link o archivo)
+   campos: titulo (texto principal) · texto (segundo texto) · fuente (link o archivo, obligatorio) · link (link opcional)
    acciones: qué se puede hacer (agregar, editar, borrar) */
 export const SECCIONES = {
   resumen: { nombre: "En pocas palabras", area: "com", acciones: ["editar"], titulo: { label: "En pocas palabras", max: 600, largo: true } },
@@ -21,7 +21,7 @@ export const SECCIONES = {
     texto: { label: "Cómo responder", max: 1500 },
   },
   cerrar: { nombre: "Antes de cerrar", area: "com", titulo: { label: "Qué confirmar antes de cerrar", ph: "Ej.: Computadora con los requisitos del software.", max: 300, largo: true } },
-  accesorios: { nombre: "Accesorios", area: "com", titulo: { label: "Accesorio", ph: "Ej.: Batería extra", max: 140 } },
+  accesorios: { nombre: "Accesorios", area: "com", link: true, titulo: { label: "Accesorio", ph: "Ej.: Batería extra", max: 140 } },
   carpetas: {
     nombre: "Carpetas del Drive",
     area: "tec",

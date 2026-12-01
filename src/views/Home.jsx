@@ -54,7 +54,7 @@ function Lines({ order }) {
   );
 }
 
-const LINE_POS = { tra: 0, img: 1, sop: 2, cir: 3, mob: 4, odo: 5, lab: 6 };
+const LINE_POS = { tra: 0, img: 1, sop: 2, cir: 3, mob: 4, odo: 5, lab: 6, oft: 7, disc: 8 };
 const ST_ORDER = "realtecejpend";
 
 function AllTable({ order }) {

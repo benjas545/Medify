@@ -35,14 +35,14 @@ Es una app web hecha con **React + Vite**. El resultado del build es un sitio **
 
 | | |
 |---|---|
-| Líneas de producto | 7: Traumatología · Diagnóstico por imágenes · Soporte y monitoreo · Cirugía y rehabilitación · Mobiliario e iluminación · Odontología · Laboratorio clínico |
-| Tipos de equipo | 32 (cada uno es una subpágina dentro de su línea) |
-| Fichas de modelos | 94, todas "Ficha básica" (Drive + Notion; las 4 de Traumatología todavía sin carpetas). Mars 1417V, Mars 1717V-VSI y Venu 1717XV tienen además pitch, especificaciones y diferenciales tomados de fuentes públicas (MedicalExpo, registros 510(k) de la FDA), sin confirmar todavía con documentación de Medify |
-| Marcas | 29 (más fichas con "Marca a confirmar") |
-| Consultas del Notion cargadas | 77 (sin contraseñas) |
-| Modelos marcados "Sin info en el Drive" | 4 (Carestream DirectView CR y Vita Flex, DSJ Rodante RX, Enmind V7) |
-| Guías "Para vender" | 33 (una por tipo de equipo, más una variante para digitalizadores CR) |
-| Archivos de venta | 2 audios (pitch del Venu 1717XV y pitch de digitalizadores, en la ficha del Venu 1717XV) |
+| Líneas de producto | 9: Traumatología · Diagnóstico por imágenes · Soporte y monitoreo · Cirugía y rehabilitación · Mobiliario e iluminación · Odontología · Laboratorio clínico · Oftalmología · Productos discontinuados |
+| Tipos de equipo | 35 con modelos cargados (cada uno es una subpágina dentro de su línea) |
+| Fichas de modelos | 133, todas "Ficha básica" (Drive + Notion; 36 todavía sin carpetas del Drive). Mars 1417V, Mars 1717V-VSI y Venu 1717XV tienen además pitch, especificaciones y diferenciales tomados de fuentes públicas (MedicalExpo, registros 510(k) de la FDA), sin confirmar todavía con documentación de Medify |
+| Marcas | 34 (más fichas con "Marca a confirmar") |
+| Consultas del Notion cargadas | 78 (sin contraseñas) |
+| Modelos marcados "Sin info en el Drive" | 4 (Carestream DirectView CR, Carestream Vita Flex, DSJ Rodante RX, Enmind V7) |
+| Guías "Para vender" | 38 (una por tipo de equipo, más variantes para digitalizadores CR y bisturí general) |
+| Archivos de venta | 2 en el catálogo (pitch del Venu 1717XV y pitch de digitalizadores); el resto se carga desde la página |
 
 El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-completo).
 
@@ -59,7 +59,7 @@ El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-co
 - **Índice lateral fijo** en todas las páginas: líneas, tipos de equipo y modelos, con flechitas para abrir y cerrar sin cambiar de página, el modelo actual resaltado y un buscador propio de modelos y marcas.
 
 ### Selector de área (Comercial / Servicio técnico)
-- Barra debajo del encabezado. Tocar un área lleva a la página principal en ese modo.
+- Barra debajo del encabezado. Cambiar de área no saca de la pantalla: en la ficha de un equipo se pasa a la vista de la otra área del mismo equipo (desde la primera pestaña); en una línea o tipo de equipo, se queda ahí.
 - **Comercial**, pestañas de cada ficha:
   1. **Para vender** — la conversación con el cliente, tipo *battlecard*: "En pocas palabras" (y para quién es ideal), **"Pitch y material de venta"** (audios, PDF, videos o imágenes guardados en el catálogo: se escuchan ahí mismo y se descargan para mandarlos), 1) preguntas para entender la necesidad, 2) qué destacar, 3) "Si el cliente dice o pregunta…" (objeciones de la guía + preguntas propias del modelo), qué confirmar antes de cerrar (con los accesorios para sumar a la propuesta), respaldo de Medify y el material que cargó el equipo. Un link lleva a los datos técnicos de Especificaciones.
   2. **Especificaciones** — los datos técnicos: especificaciones del modelo, "Datos que suele pedir el cliente" (respuestas del Notion: compatibilidades, capacidades) y botones a manual, datasheet o carpeta del proveedor.
@@ -145,12 +145,14 @@ MedifyWeb/
 | Línea (`CATS`) | Tipos (`GRP` → clave) |
 |---|---|
 | `tra` Traumatología | Motores `motor` · Set PRCL `prcl` · Set TPLO `tplo` · Instrumental general `instr` |
-| `img` Diagnóstico por imágenes | Digitalizadores `detector` · Rayos X `xray` · Arcos en C `carm` · Tomógrafos `ct` · Ecógrafos `eco` · Endoscopía `endo` |
-| `sop` Soporte y monitoreo | Monitores multiparamétricos `monitor` · Máquinas de anestesia `anest` · Capnógrafos `capno` · Bombas de infusión `bomba` · Concentradores de oxígeno `o2` · Máscaras `mask` |
-| `mob` Mobiliario e iluminación | Jaulas de internación `cage` · Camillas `camilla` · Mesas `mesa` · Lámparas cialíticas `lamp` |
-| `cir` Cirugía y rehabilitación | Bisturí ultrasónico `usurg` · Láser de CO₂ `co2` · Colchones térmicos `warm` · Terapia láser `laser` |
+| `img` Diagnóstico por imágenes | Digitalizadores `detector` · Rayos X `xray` · Arcos en C `carm` · Tomógrafos `ct` · Ecógrafos `eco` · Endoscopía `endo` · Pistolas de inseminación `insem` |
+| `sop` Soporte y monitoreo | Monitores multiparamétricos `monitor` · Máquinas de anestesia `anest` · Capnógrafos `capno` · Bombas de infusión `bomba` · Concentradores de oxígeno `o2` · Máscaras `mask` · Electrocardiógrafos `ecg` |
+| `cir` Cirugía y rehabilitación | Bisturíes `usurg` · Láser de CO₂ `co2` · Colchones térmicos `warm` · Terapia láser `laser` · Autoclaves `autoclave` |
+| `mob` Mobiliario e iluminación | Jaulas de internación `cage` · Mesas `mesa` · Lámparas cialíticas `lamp` |
 | `odo` Odontología | Unidades dentales `dental` · Radiología dental `dentrx` · Cavitadores dentales `cav` |
 | `lab` Laboratorio clínico | Agitadores `agit` · Analizadores de gases `gas` · Analizadores hematológicos `hema` · Centrífugas `centri` · Microscopios `micro` |
+| `oft` Oftalmología | Tonómetros `tono` |
+| `disc` Productos discontinuados | Por ahora sin equipos. Un modelo pasa a esta línea con `disc:true` y conserva su tipo. |
 
 ### 4.2 Fichas (`ITEMS`, datos.js)
 Cada modelo es un objeto:
@@ -392,10 +394,19 @@ Los colores se usan mediante variables CSS (`--card`, `--ink`, `--ink2`, `--tt`,
 - Carestream "DirectView CR": confirmar el nombre (se describió como radiología directa).
 - Sonoair, SonoEye y Sono Max7 Vet cargados como Chison; Endoscopio rígido, Sondas y MVE 9215 como Aohua; SonoScape como ficha aparte (¿va con Medisono?).
 - Canis 2 figura en el Notion con marca iRay; en el catálogo está como Canis.
-- Notion "RV 5A" (Vetoo) asignado al RV5C; Notion "MEV" asignado al MVE 9215.
+- Notion "MEV" asignado al MVE 9215.
 - RWD DS1: está en Digitalizadores; ¿pasa a Odontología › Radiología dental?
 
-**Equipos con consultas en el Notion que no están en el catálogo**: Mindray DP10 (ecógrafo), Contec CA10M (capnógrafo), Enmind S7/S7P (bombas) y motor de neurocirugía Bluesao.
+**Equipos con consultas en el Notion que no están en el catálogo**: Mindray DP10 (ecógrafo), Contec CA10M (capnógrafo), Enmind S7 (bombas; el S7P ya tiene ficha) y motor de neurocirugía Bluesao.
+
+**Nombres a confirmar de la última carga**
+- "Fuljim Prima T2": se cargó como **Fujifilm Prima T2** (lector de placas CR).
+- "Ahoua": se cargó como **Aohua**, la marca que ya estaba en el catálogo y en el Notion.
+- "BMW AIG": se cargó como **BMV AIG**, por la marca BMV del catálogo.
+- RWD **RSV**, **640** y **580S**: los otros modelos RWD llevan la R adelante (R660, R650); confirmar si corresponde R640 y R580S.
+- SuperStarMed **ECO-800-BII**: no se encontró información pública; quedó en "Bisturíes" con una guía de venta general.
+- Tonómetro **FA-800**: falta la marca.
+- "Comparaciones con Mindray" (bombas): es material para cargar desde la página, en "Pitch y material de venta", para todas las bombas.
 
 **Cirugía y laboratorio**
 - Bluesao WarmAir: la consulta "Sonido modo Standby" del Notion está vacía; se carga cuando tenga contenido.
@@ -423,6 +434,8 @@ Los colores se usan mediante variables CSS (`--card`, `--ink`, `--ink2`, `--tt`,
 - Los archivos de venta (pitch en audio, folletos) se guardan dentro del catálogo (`public/media/`) en vez de enlazarse al Drive: se escuchan y descargan desde la ficha. Los carga quien mantiene el catálogo.
 - Las fichas de Mars 1417V, Mars 1717V-VSI y Venu 1717XV pasaron de "Datos reales" a "Ficha básica" como las demás: sus datos comerciales salen de fuentes públicas y no están confirmados por Medify. Siguen primeras en Digitalizadores por la lista `PRIMEROS`.
 - Se sacó el filtro por características en la lista de cada tipo de equipo: queda solo el filtro por marca.
+- Cambiar entre Comercial y Servicio técnico mantiene el equipo (o la línea) que se está viendo.
+- Nueva tanda de equipos: digitalizadores Mars 1013X, Mars 1417X y Prima T2 (el Luna pasa a Luna 1013XE); rayos X RV-5A, JK-CB101, PXP50HF1 (el RV 5C pasa a Dawei); ecógrafos Chison QBit, Edan y Medify; endoscopios VET1200, 6010Q y Aniviz; pistola de inseminación AIG; anestesia RSV, 640 y 580S; bombas S7P, AIM-100 y AIP-200; electrocardiógrafos (tipo nuevo); autoclaves (tipo nuevo); bisturí ECO-800-BII (el tipo pasa a llamarse "Bisturíes"); mesas HVOT-001 y HVOT-003 (antes en Camillas); cavitador D-Prime; líneas nuevas Oftalmología y Productos discontinuados. Accesorios por tipo de equipo: Chaleco (importante) para los digitalizadores y Transductores para los ecógrafos, con link opcional.
 - Se sacó la sección "Próximo paso" de "Para vender": eran los mismos pasos genéricos en todos los equipos y no aportaban.
 - El equipo carga material desde la página y se guarda en el Notion (no en una base de datos aparte): ya lo usan y se corrige sin tocar el código. Se publica sin revisión previa (decisión de Medify); por eso conviene usar la clave del equipo.
 - En Servicio técnico se muestra primero la pestaña de carpetas y después Problemas; en Comercial, primero "Para vender".
@@ -442,45 +455,55 @@ Generado a partir de `datos.js`. "Consultas Notion" cuenta también las consulta
 | Set TPLO | Marca a confirmar | Set TPLO | `tra-set-tplo` | Ficha básica | Pendiente | — |
 | Instrumental general | Marca a confirmar | Instrumental general | `tra-instrumental` | Ficha básica | Pendiente | — |
 
-### Diagnóstico por imágenes (52 fichas)
+### Diagnóstico por imágenes (76 fichas)
 
 | Tipo | Marca | Modelo | `id` | Estado | Carpetas del Drive | Consultas Notion |
 |---|---|---|---|---|---|---|
-| Digitalizadores | AGFA | CR 10/20/30 | `agfa-cr` | Ficha básica | Capacitación · Manual | 3 |
-| Digitalizadores | Careray | CW1500 | `careray-cw1500` | Ficha básica | Información de servicio técnico | 3 |
-| Digitalizadores | Careray | CW750 | `careray-cw750` | Ficha básica | Instalación · Capacitación · Manual | 6 |
-| Digitalizadores | Carestream | DirectView CR | `carestream-directview` | Ficha básica | **Sin info en el Drive** | 2 |
-| Digitalizadores | Carestream | Vita Flex | `carestream-vitaflex` | Ficha básica | **Sin info en el Drive** | 3 |
-| Digitalizadores | Pixxgen | Pixx1417 | `pixxgen-pixx1417` | Ficha básica | Instalación · Capacitación · Información de servicio técnico | 4 |
-| Digitalizadores | RWD | DS1 | `rwd-ds1` | Ficha básica | Instalación · Manual | 2 |
-| Digitalizadores | Swortech | Swortech (general) | `swortech` | Ficha básica | Carpeta del Drive | 2 |
-| Digitalizadores | iRay | Luna | `luna` | Ficha básica | Carpeta del Drive | 8 |
 | Digitalizadores | iRay | Mars 1417V | `mars-1417v` | Ficha básica | Instalación · Capacitación · Manual | 11 |
 | Digitalizadores | iRay | Mars 1717V-VSI | `mars-1717v` | Ficha básica | Instalación · Capacitación · Manual | 11 |
 | Digitalizadores | iRay | Venu 1717XV | `venu-1717xv` | Ficha básica | Instalación · Capacitación · Manual | 12 |
+| Digitalizadores | AGFA | CR 10/20/30 | `agfa-cr` | Ficha básica | Capacitación · Manual | 3 |
+| Digitalizadores | Careray | CW750 | `careray-cw750` | Ficha básica | Instalación · Capacitación · Manual | 6 |
+| Digitalizadores | Careray | CW1500 | `careray-cw1500` | Ficha básica | Información de servicio técnico | 3 |
+| Digitalizadores | Carestream | DirectView CR | `carestream-directview` | Ficha básica | **Sin info en el Drive** | 2 |
+| Digitalizadores | Carestream | Vita Flex | `carestream-vitaflex` | Ficha básica | **Sin info en el Drive** | 3 |
+| Digitalizadores | Fujifilm | Prima T2 | `fujifilm-primat2` | Ficha básica | Pendiente | 2 |
+| Digitalizadores | iRay | Luna 1013XE | `luna` | Ficha básica | Carpeta del Drive | 8 |
+| Digitalizadores | iRay | Mars 1013X | `iray-mars1013x` | Ficha básica | Pendiente | 8 |
+| Digitalizadores | iRay | Mars 1417X | `iray-mars1417x` | Ficha básica | Pendiente | 9 |
+| Digitalizadores | Pixxgen | Pixx1417 | `pixxgen-pixx1417` | Ficha básica | Instalación · Capacitación · Información de servicio técnico | 4 |
+| Digitalizadores | RWD | DS1 | `rwd-ds1` | Ficha básica | Instalación · Manual | 2 |
+| Digitalizadores | Swortech | Swortech (general) | `swortech` | Ficha básica | Carpeta del Drive | 2 |
 | Rayos X | Canis | Canis 2 | `canis-2` | Ficha básica | Instalación · Manual · Medidas del pie | 1 |
 | Rayos X | Canis | Canis 5C | `canis-5c` | Ficha básica | Manual · Software | — |
-| Rayos X | DSJ | Portátil DP | `dsj-portatil-dp` | Ficha básica | Capacitación | — |
-| Rayos X | DSJ | Rodante RX | `dsj-rodante-rx` | Ficha básica | **Sin info en el Drive** | — |
+| Rayos X | Dawei | RV 5C | `dawei-rv5c` | Ficha básica | Instalación | 1 |
 | Rayos X | Dawei | RV32A/B | `dawei-rv32ab` | Ficha básica | Instalación · Manuales · Servicio técnico | 4 |
 | Rayos X | Dawei | RV32C | `dawei-rv32c` | Ficha básica | Instalación · Capacitación | 1 |
 | Rayos X | Dawei | RV32D | `dawei-rv32d` | Ficha básica | Instalación · Manual | 1 |
+| Rayos X | DSJ | Portátil DP | `dsj-portatil-dp` | Ficha básica | Capacitación | — |
+| Rayos X | DSJ | Rodante RX | `dsj-rodante-rx` | Ficha básica | **Sin info en el Drive** | — |
 | Rayos X | Ecoray | 90BT | `ecoray-90bt` | Ficha básica | Manual · Servicio técnico general | — |
+| Rayos X | Poskom | PXP50HF1 | `poskom-pxp50hf1` | Ficha básica | Pendiente | — |
 | Rayos X | Poskom | VET20BT | `poskom-vet20bt` | Ficha básica | Manual | 1 |
-| Rayos X | Vetoo | RV5C | `vetoo-rv5c` | Ficha básica | Instalación | 1 |
+| Rayos X | Vetoo | JK-CB101 | `vetoo-jkcb101` | Ficha básica | Pendiente | — |
+| Rayos X | Vetoo | RV-5A | `vetoo-rv5a` | Ficha básica | Pendiente | 1 |
 | Arcos en C | Marca a confirmar | Arco en C (general) | `arco-c` | Ficha básica | Carpeta del Drive | — |
 | Tomógrafos | Marca a confirmar | Turbottom 1S / 3S | `turbottom` | Ficha básica | Carpeta del Drive | — |
 | Tomógrafos | Marca a confirmar | vCT-905 Plus | `vct-905plus` | Ficha básica | Carpeta del Drive | — |
 | Tomógrafos | Marca a confirmar | vCT-915 | `vct-915` | Ficha básica | Carpeta del Drive | — |
 | Tomógrafos | Neusoft | Neusoft (general) | `neusoft` | Ficha básica | Carpeta del Drive | — |
 | Ecógrafos | BMV | L70 | `bmv-l70` | Ficha básica | Capacitación · Manual | — |
-| Ecógrafos | BMV | S10 | `bmv-s10` | Ficha básica | Capacitación · Instalación · Manual | — |
 | Ecógrafos | BMV | S5 Plus | `bmv-s5plus` | Ficha básica | Capacitación · Guía de uso rápido · Instalación · Manual · Servicio técnico general | 8 |
 | Ecógrafos | BMV | S7 | `bmv-s7` | Ficha básica | Capacitación · Instalación · Manual | — |
 | Ecógrafos | BMV | S9 | `bmv-s9` | Ficha básica | Capacitación · Instalación · Manual | — |
+| Ecógrafos | BMV | S10 | `bmv-s10` | Ficha básica | Capacitación · Instalación · Manual | — |
 | Ecógrafos | Chison | ECO1 | `chison-eco1` | Ficha básica | Carpeta general · Cambio de clave (todos los Chison) · Medidas obstétricas (todos los Chison) | 2 |
 | Ecógrafos | Chison | ECO2 | `chison-eco2` | Ficha básica | Capacitación · Instalación · Manual · Generales · Cambio de clave (todos los Chison) · Medidas obstétricas (todos los Chison) | 8 |
 | Ecógrafos | Chison | ECO6 | `chison-eco6` | Ficha básica | Capacitación · Manual · Clave de activación · Cambio de clave (todos los Chison) · Medidas obstétricas (todos los Chison) | 6 |
+| Ecógrafos | Chison | QBit 3 | `chison-qbit3` | Ficha básica | Cambio de clave (todos los Chison) · Medidas obstétricas (todos los Chison) | 2 |
+| Ecógrafos | Chison | QBit 5 | `chison-qbit5` | Ficha básica | Cambio de clave (todos los Chison) · Medidas obstétricas (todos los Chison) | 2 |
+| Ecógrafos | Chison | QBit 7 | `chison-qbit7` | Ficha básica | Cambio de clave (todos los Chison) · Medidas obstétricas (todos los Chison) | 2 |
+| Ecógrafos | Chison | QBit 9 | `chison-qbit9` | Ficha básica | Cambio de clave (todos los Chison) · Medidas obstétricas (todos los Chison) | 2 |
 | Ecógrafos | Chison | Sono Max7 Vet | `chison-max7vet` | Ficha básica | Carpeta del Drive · Cambio de clave (todos los Chison) · Medidas obstétricas (todos los Chison) | 2 |
 | Ecógrafos | Chison | SonoAir | `chison-sonoair` | Ficha básica | Capacitación · Instalación · Servicio técnico · Cambio de clave (todos los Chison) · Medidas obstétricas (todos los Chison) | 5 |
 | Ecógrafos | Chison | SonoEye | `chison-sonoeye` | Ficha básica | Instalación · Cambio de clave (todos los Chison) · Medidas obstétricas (todos los Chison) | 2 |
@@ -488,60 +511,87 @@ Generado a partir de `datos.js`. "Consultas Notion" cuenta también las consulta
 | Ecógrafos | Dawei | S1 | `dawei-s1` | Ficha básica | Capacitación | — |
 | Ecógrafos | Dawei | SLITE | `dawei-slite` | Ficha básica | Capacitación · Manual | 2 |
 | Ecógrafos | Dawei | Y6 | `dawei-y6` | Ficha básica | Carpeta del Drive | — |
+| Ecógrafos | Edan | AX3vet | `edan-ax3vet` | Ficha básica | Pendiente | — |
+| Ecógrafos | Edan | AX9vet | `edan-ax9vet` | Ficha básica | Pendiente | — |
+| Ecógrafos | Edan | DUS60vet | `edan-dus60vet` | Ficha básica | Pendiente | — |
+| Ecógrafos | Edan | LX3vet | `edan-lx3vet` | Ficha básica | Pendiente | — |
+| Ecógrafos | Edan | LX6vet | `edan-lx6vet` | Ficha básica | Pendiente | — |
+| Ecógrafos | Edan | LX9vet | `edan-lx9vet` | Ficha básica | Pendiente | — |
+| Ecógrafos | Edan | U60vet | `edan-u60vet` | Ficha básica | Pendiente | — |
 | Ecógrafos | Kaixin | RKU10 / BOVI10 | `kaixin-rku10` | Ficha básica | Capacitación · Manual | — |
 | Ecógrafos | Kaixin | V1 | `kaixin-v1` | Ficha básica | Capacitación · Instalación · Manual · Condiciones de Wi-Fi | — |
+| Ecógrafos | Medify | i1 | `medify-i1` | Ficha básica | Pendiente | — |
+| Ecógrafos | Medify | i3 | `medify-i3` | Ficha básica | Pendiente | — |
+| Ecógrafos | Medify | i10 | `medify-i10` | Ficha básica | Pendiente | — |
 | Ecógrafos | Medisono | Medisono (general) | `medisono` | Ficha básica | Manual | — |
 | Ecógrafos | SonoScape | SonoScape (general) | `sonoscape` | Ficha básica | Servicio técnico SonoScape | — |
+| Endoscopía | Aohua | 6010Q | `aohua-6010q` | Ficha básica | Pendiente | — |
 | Endoscopía | Aohua | DEV3112 | `aohua-dev3112` | Ficha básica | Capacitación · Manual | — |
 | Endoscopía | Aohua | Endoscopio rígido | `aohua-rigido` | Ficha básica | Capacitación · Manual · Servicio técnico | — |
 | Endoscopía | Aohua | MVE 9215 | `aohua-mve9215` | Ficha básica | Carpeta del Drive | 1 |
 | Endoscopía | Aohua | OR100 | `aohua-or100` | Ficha básica | Capacitación · Manual · Servicio técnico | 3 |
 | Endoscopía | Aohua | Sondas | `aohua-sondas` | Ficha básica | Carpeta del Drive | — |
+| Endoscopía | Aohua | VET1200 | `aohua-vet1200` | Ficha básica | Pendiente | — |
+| Endoscopía | BMV | Aniviz | `bmv-aniviz` | Ficha básica | Pendiente | — |
 | Endoscopía | Hugemed | Hugemed (general) | `hugemed` | Ficha básica | Carpeta del Drive | — |
+| Pistolas de inseminación | BMV | AIG | `bmv-aig` | Ficha básica | Pendiente | — |
 
-### Soporte y monitoreo (15 fichas)
+### Soporte y monitoreo (24 fichas)
 
 | Tipo | Marca | Modelo | `id` | Estado | Carpetas del Drive | Consultas Notion |
 |---|---|---|---|---|---|---|
+| Monitores multiparamétricos | Edan | X8 | `edan-x8` | Ficha básica | Capacitación (con capnografía) | 1 |
 | Monitores multiparamétricos | Edan | X10 | `edan-x10` | Ficha básica | Capacitación · Manual · Guía de mantenimiento · Troubleshooting · Video de servicio técnico | 5 |
 | Monitores multiparamétricos | Edan | X12 | `edan-x12` | Ficha básica | Capacitación y capnografía · Manual · Datasheet · Guía de mantenimiento · Troubleshooting | 1 |
-| Monitores multiparamétricos | Edan | X8 | `edan-x8` | Ficha básica | Capacitación (con capnografía) | 1 |
 | Monitores multiparamétricos | Suntech | Suntech (general) | `suntech` | Ficha básica | Carpeta del Drive | — |
+| Máquinas de anestesia | RWD | 580S | `rwd-580s` | Ficha básica | Kit de instrumentación (todas las RWD) | 1 |
+| Máquinas de anestesia | RWD | 640 | `rwd-640` | Ficha básica | Kit de instrumentación (todas las RWD) | 1 |
 | Máquinas de anestesia | RWD | R420 | `rwd-r420` | Ficha básica | Instalación (1) · Instalación (2) · Manual · Kit de instrumentación (todas las RWD) | 4 |
 | Máquinas de anestesia | RWD | R610 | `rwd-r610` | Ficha básica | Capacitación · Kit de instrumentación (todas las RWD) | 1 |
 | Máquinas de anestesia | RWD | R650 | `rwd-r650` | Ficha básica | Capacitación · Instalación (1) · Instalación (2) · Manual · Kit de instrumentación (todas las RWD) | 1 |
 | Máquinas de anestesia | RWD | R660 | `rwd-r660` | Ficha básica | Instalación · Manual · Kit de instrumentación (todas las RWD) | 1 |
+| Máquinas de anestesia | RWD | RSV | `rwd-rsv` | Ficha básica | Kit de instrumentación (todas las RWD) | 1 |
 | Capnógrafos | RWD | RM-C2 | `rwd-rmc2` | Ficha básica | Carpeta del Drive | — |
+| Bombas de infusión | Dawei | AIM-100 | `dawei-aim100` | Ficha básica | Pendiente | — |
+| Bombas de infusión | Dawei | AIP-200 | `dawei-aip200` | Ficha básica | Pendiente | — |
+| Bombas de infusión | Enmind | S3 | `enmind-s3` | Ficha básica | Capacitación · Manual · Servicio técnico general | 1 |
+| Bombas de infusión | Enmind | S7P | `enmind-s7p` | Ficha básica | Pendiente | 1 |
 | Bombas de infusión | Enmind | V3 | `enmind-v3` | Ficha básica | Capacitación · Manual · Bugs conocidos | 3 |
 | Bombas de infusión | Enmind | V7 | `enmind-v7` | Ficha básica | **Sin info en el Drive** | — |
-| Bombas de infusión | Enmind | S3 | `enmind-s3` | Ficha básica | Capacitación · Manual · Servicio técnico general | 1 |
 | Concentradores de oxígeno | Canta | VH5 | `canta-vh5` | Ficha básica | Capacitación · Instalación · Manual · Servicio técnico | 2 |
 | Concentradores de oxígeno | RWD | ROC5A | `rwd-roc5a` | Ficha básica | Manual | — |
 | Máscaras | Marca a confirmar | Máscaras (general) | `mascaras` | Ficha básica | Carpeta del Drive | — |
+| Electrocardiógrafos | Contec | ECG 100vet | `contec-ecg100vet` | Ficha básica | Pendiente | — |
+| Electrocardiógrafos | Contec | ECG 300vet | `contec-ecg300vet` | Ficha básica | Pendiente | — |
+| Electrocardiógrafos | Edan | VE-1200 | `edan-ve1200` | Ficha básica | Pendiente | — |
 
-### Cirugía y rehabilitación (5 fichas)
+### Cirugía y rehabilitación (8 fichas)
 
 | Tipo | Marca | Modelo | `id` | Estado | Carpetas del Drive | Consultas Notion |
 |---|---|---|---|---|---|---|
-| Bisturí ultrasónico | Dawei | AUS-200 Vet | `dawei-aus200` | Ficha básica | Capacitación · Manual | 1 |
+| Bisturíes | Dawei | AUS-200 Vet | `dawei-aus200` | Ficha básica | Capacitación · Manual | 1 |
+| Bisturíes | SuperStarMed | ECO-800-BII | `superstarmed-eco800bii` | Ficha básica | Pendiente | — |
 | Láser de CO₂ | Lumsail | BS-COL1 | `lumsail-bscol1` | Ficha básica | Capacitación · Manual · Calibración | — |
 | Colchones térmicos | Bluesao | WarmAir Vet | `bluesao-warmair` | Ficha básica | Carpeta general | — |
 | Terapia láser | RWD | RLT-16 | `rwd-rlt16` | Ficha básica | Manual | — |
 | Terapia láser | RWD | RLT-24 | `rwd-rlt24` | Ficha básica | Manual | — |
+| Autoclaves | Biobase | A18vet | `biobase-a18vet` | Ficha básica | Pendiente | — |
+| Autoclaves | Biobase | A23vet | `biobase-a23vet` | Ficha básica | Pendiente | — |
 
-### Mobiliario e iluminación (7 fichas)
+### Mobiliario e iluminación (8 fichas)
 
 | Tipo | Marca | Modelo | `id` | Estado | Carpetas del Drive | Consultas Notion |
 |---|---|---|---|---|---|---|
 | Jaulas de internación | Hayeapet | Jaulas Hayeapet (general) | `hayeapet-jaulas` | Ficha básica | Carpeta 1 · Carpeta 2 · Carpeta 3 | — |
 | Jaulas de internación | RWD | CU510 | `rwd-cu510` | Ficha básica | Carpeta del Drive | — |
 | Jaulas de internación | RWD | CU519 / CU520 | `rwd-cu519` | Ficha básica | Carpeta del Drive | — |
-| Camillas | Hayeapet | HVOT-003 | `hayeapet-hvot003` | Ficha básica | Carpeta 1 · Carpeta 2 · Carpeta general de camillas | 2 |
+| Mesas | Hayeapet | HVOT-001 | `hayeapet-hvot001` | Ficha básica | Pendiente | 1 |
+| Mesas | Hayeapet | HVOT-003 | `hayeapet-hvot003` | Ficha básica | Carpeta 1 · Carpeta 2 · Carpeta general de camillas | 2 |
 | Mesas | Marca a confirmar | HDT-001 | `mesa-hdt001` | Ficha básica | Carpeta del Drive | — |
 | Mesas | Marca a confirmar | HWB-101 | `mesa-hwb101` | Ficha básica | Carpeta del Drive | — |
 | Lámparas cialíticas | Dawei | ASL-500 | `dawei-asl500` | Ficha básica | Instalación · Manual · Ajuste de tornillos | — |
 
-### Odontología (6 fichas)
+### Odontología (7 fichas)
 
 | Tipo | Marca | Modelo | `id` | Estado | Carpetas del Drive | Consultas Notion |
 |---|---|---|---|---|---|---|
@@ -549,6 +599,7 @@ Generado a partir de `datos.js`. "Consultas Notion" cuenta también las consulta
 | Unidades dentales | RWD | D-S | `rwd-ds` | Ficha básica | Carpeta del Drive | — |
 | Unidades dentales | RWD | DU-2000 | `rwd-du2000` | Ficha básica | Manual · Carpeta general | — |
 | Radiología dental | RWD | X5000 CMOS | `rwd-x5000` | Ficha básica | Carpeta del Drive | 1 |
+| Cavitadores dentales | RWD | D-Prime | `rwd-dprime` | Ficha básica | Pendiente | — |
 | Cavitadores dentales | RWD | D-SW | `rwd-dsw` | Ficha básica | Carpeta del Drive | — |
 | Cavitadores dentales | Senmy | N101 | `senmy-n101` | Ficha básica | Carpeta del Drive | — |
 
@@ -561,3 +612,14 @@ Generado a partir de `datos.js`. "Consultas Notion" cuenta también las consulta
 | Analizadores hematológicos | Edan | Analizadores hematológicos (general) | `edan-hemato` | Ficha básica | Carpeta general | — |
 | Centrífugas | Marca a confirmar | Centrífugas (general) | `lab-centrifugas` | Ficha básica | Carpeta general | — |
 | Microscopios | Marca a confirmar | Microscopios (general) | `lab-microscopios` | Ficha básica | Carpeta general | — |
+
+### Oftalmología (1 ficha)
+
+| Tipo | Marca | Modelo | `id` | Estado | Carpetas del Drive | Consultas Notion |
+|---|---|---|---|---|---|---|
+| Tonómetros | Marca a confirmar | FA-800 | `tonometro-fa800` | Ficha básica | Pendiente | — |
+
+### Productos discontinuados (0 fichas)
+
+Todavía no hay equipos en esta línea.
+

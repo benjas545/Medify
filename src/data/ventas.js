@@ -165,7 +165,36 @@ const SALES={
   d:["¿Qué estudios hacen al microscopio (citología, frotis, raspados, orina, parásitos)?","¿Necesitan sacar fotos o compartir las imágenes?","¿Cuántas personas lo van a usar?"],
   v:["Diagnóstico durante la consulta, sin derivar las muestras simples.","Imágenes para la historia clínica o para mostrarle al tutor, si el modelo tiene cámara (confirmá en la documentación)."],
   o:[["Ya tengo un microscopio","Preguntá qué le falta hoy (iluminación, aumentos, cámara) y confirmá en la documentación qué modelo lo cubre."]],
-  r:["Objetivos y aumentos que necesita.","Cámara u otros accesorios, si los requiere.","Espacio en la mesada."]}
+  r:["Objetivos y aumentos que necesita.","Cámara u otros accesorios, si los requiere.","Espacio en la mesada."]},
+ /* Diagnóstico por imágenes: inseminación */
+ insem:{p:"Pistola de inseminación: asiste la inseminación artificial en grandes animales con más control del procedimiento.",
+  d:["¿Hacen inseminación artificial hoy? ¿En qué especies y cuántas por temporada?","¿Qué técnica y equipo usan hoy?","¿Trabajan en el campo o en instalaciones fijas?","¿Quién hace las inseminaciones?"],
+  v:["Más control del procedimiento de inseminación.","Pensada para el trabajo en producción animal.","Respaldo de servicio técnico de Medify."],
+  o:[["Lo hacemos con el método tradicional","Preguntá qué dificultades tienen hoy y mostrá cómo el equipo las resuelve, según lo que indique el manual."]],
+  r:["Especies y tipo de trabajo en los que se va a usar (confirmá en el manual).","Insumos y accesorios que necesita.","Limpieza y cuidado del equipo entre usos."]},
+ /* Soporte y monitoreo: electrocardiógrafos */
+ ecg:{p:"Electrocardiógrafo: registro del ECG para evaluar el corazón en la consulta, antes de una anestesia o en pacientes cardiópatas.",
+  d:["¿Hacen ECG hoy o lo derivan? ¿Cuántos por mes?","¿Lo usan en consulta, en chequeos prequirúrgicos o en cardiología?","¿Necesitan imprimir el trazado o guardarlo en la computadora?","¿Qué especies y tamaños atienden?"],
+  v:["Estudios cardiológicos en la clínica, sin derivar.","Chequeo prequirúrgico más completo antes de una anestesia.","Un servicio más para ofrecer en la consulta."],
+  o:[["Ya tengo un monitor con ECG","Explicá la diferencia entre el monitoreo continuo y un estudio diagnóstico con más derivaciones; confirmá las del modelo en el manual."],["Lo derivo al cardiólogo","Calculá cuántos ECG derivan por mes y lo que ganan resolviéndolos en la clínica."]],
+  r:["Cantidad de derivaciones y forma de registro que necesita (confirmá en el manual).","Impresión o exportación de los estudios.","Electrodos y accesorios para los tamaños de pacientes que atiende."]},
+ /* Cirugía y rehabilitación: autoclaves y bisturí general */
+ autoclave:{p:"Autoclave: esterilización por vapor del instrumental y los materiales de la clínica.",
+  d:["¿Cómo esterilizan hoy el instrumental?","¿Cuántas cirugías hacen por semana y cuánto instrumental esterilizan por día?","¿Qué materiales esterilizan (cajas de instrumental, textiles, otros)?","¿Qué espacio y qué instalación eléctrica tienen?"],
+  v:["Instrumental estéril en la clínica, cuando lo necesitan.","Más cirugías por día sin esperar al material.","Esterilización más segura para el paciente y el equipo."],
+  o:[["Lo resuelvo con otro método","Preguntá qué método usan hoy y qué límites tiene en tiempo y volumen."],["¿Qué capacidad tiene?","Confirmá la capacidad de la cámara en el manual del modelo según el volumen que esterilizan."]],
+  r:["Capacidad de la cámara según el volumen de instrumental (confirmá en el manual).","Instalación eléctrica y agua que requiere el modelo.","Espacio y ventilación del lugar.","Insumos para el control de la esterilización, si los usan."]},
+ bisturi:{p:"Bisturí para cirugía veterinaria: corte y hemostasia durante los procedimientos.",
+  d:["¿Qué cirugías hacen más?","¿Qué equipo usan hoy para cortar y coagular?","¿Cuántas cirugías por semana harían con el equipo?","¿Qué accesorios necesitan para sus procedimientos?"],
+  v:["Menos tiempo quirúrgico en los procedimientos de rutina.","Mejor control del sangrado durante la cirugía (confirmá las funciones en el manual).","Respaldo de servicio técnico de Medify."],
+  o:[["Ya tengo un equipo","Preguntá qué le falta hoy y mostrá qué suma este modelo según el manual."]],
+  r:["Funciones y accesorios del modelo que necesita (confirmá en el manual).","Accesorios descartables o reutilizables y su reposición.","Alimentación eléctrica y espacio en el quirófano."]},
+ /* Oftalmología */
+ tono:{p:"Tonómetro: mide la presión intraocular para detectar y controlar el glaucoma en la consulta.",
+  d:["¿Miden la presión ocular hoy? ¿Con qué?","¿Cuántas consultas oftalmológicas reciben?","¿Derivan los casos de ojo a un especialista?","¿Qué especies atienden?"],
+  v:["Control de la presión ocular en la consulta, sin derivar.","Detección temprana del glaucoma.","Seguimiento de los pacientes en tratamiento."],
+  o:[["Veo pocos casos de ojo","Planteá el control en chequeos de rutina y en las razas con más riesgo."],["¿Sirve para gatos y perros?","Confirmá en el manual las especies y la calibración del modelo."]],
+  r:["Especies para las que está calibrado (confirmá en el manual).","Insumos o puntas que usa y su reposición.","Capacitación para el uso en la consulta."]}
 };
 /* Consultas del Notion que sirven para responderle al cliente (specs, compatibilidades, capacidades) */
 const COMF=new Set(["3d071858642d8066ba04c3c7723f80f2","39771858642d80a7a08bca6c8aacbef5","35971858642d816a9fa2d279bbc4a1e5","37c71858642d80958a05d476ab69aed7","39571858642d80cb9c8bc432cd35c751","35971858642d81af8cece49df8718577",
@@ -174,7 +203,7 @@ const COMF=new Set(["3d071858642d8066ba04c3c7723f80f2","39771858642d80a7a08bca6c
  "39f71858642d802ca1cfd128a8dd531d","37671858642d802a9fdfcf274297bf78","39571858642d80649d49f024c501b637","39571858642d808db907c30546fa2ec4","38971858642d80d6bb7fe9de5d04904a","37571858642d80629c77eef0c8be6b0f",
  "39f71858642d808b83aacdcf55235d4d","3c371858642d801e9e87d7fe9e710cc3","3ac71858642d80dc9b1de54070bc7a2d"]);
 const comFacts=i=>(i.tec.prob||[]).filter(f=>f.url&&COMF.has(f.url.split("/p/")[1]));
-const salesKey=i=>i.ic==="detector"&&/CR/.test(i.equipo)?"detector_cr":i.ic;
+const salesKey=i=>i.ic==="detector"&&/CR/.test(i.equipo)?"detector_cr":i.ic==="usurg"&&!/ultras/i.test(i.equipo)?"bisturi":i.ic;
 
 /* ===== Archivos de venta (pitch en audio, folletos, presentaciones…) =====
    Los archivos van en public/media/<id de la ficha>/ (o public/media/tipo-<tipo>/) y se listan acá.
@@ -189,4 +218,11 @@ const MEDIA={
 };
 const mediaDe=i=>[...(MEDIA["tipo:"+i.ic]||[]),...(MEDIA[i.id]||[])];
 
-export { SALES, COMF, comFacts, salesKey, MEDIA, mediaDe };
+/* ===== Accesorios que valen para todos los modelos de un tipo de equipo =====
+   importante: se destaca en la ficha. El link (Drive, folleto) se agrega desde la página con ✎. */
+const ACC_TIPO={
+ detector:[{t:"Chaleco",importante:true}],
+ eco:[{t:"Transductores"}]
+};
+
+export { SALES, COMF, comFacts, salesKey, MEDIA, mediaDe, ACC_TIPO };

@@ -104,7 +104,7 @@ function revisarContenido(sec, { titulo, texto, link }, { conFuente = false } = 
     if (!cfg.texto.opcional && !texto) return `Completá «${cfg.texto.label}».`;
     if (texto.length > cfg.texto.max) return `«${cfg.texto.label}» es demasiado largo (máximo ${cfg.texto.max} caracteres).`;
   } else if (texto) return "Esta sección no lleva un segundo texto.";
-  if (link && !cfg.fuente) return "Esta sección no lleva link.";
+  if (link && !cfg.fuente && !cfg.link) return "Esta sección no lleva link.";
   if (link && (link.length > LIM_LINK || !/^https:\/\/[^\s]+$/i.test(link))) return "El link tiene que empezar con https://";
   if (conFuente && cfg.fuente && !link) return "Pegá el link o elegí un archivo.";
   if (rompeReglas(titulo + " " + texto + " " + link)) return "El catálogo no publica contraseñas ni montos de dinero. Sacalos del texto y volvé a enviar.";

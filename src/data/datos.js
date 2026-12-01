@@ -8,6 +8,11 @@
 const GUIA_URL="";
 /* ========================== */
 const IC={
+insem:`<path d="M4 30h18M22 26v8l12-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="6" y="24" width="14" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 24V12M9 16l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 8c2 2 4 2 6 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
+ecg:`<rect x="4" y="7" width="32" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 21h6l2-6 3 12 3-9 2 3h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+autoclave:`<rect x="5" y="8" width="30" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="21" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 17c1.5 1.5 1.5 3 0 4.5M19 17c1.5 1.5 1.5 3 0 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M30 14v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+tono:`<path d="M3 20c5-8 11-12 17-12s12 4 17 12c-5 8-11 12-17 12S8 28 3 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="20" r="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="20" r="2.2" fill="currentColor"/>`,
+disc:`<rect x="5" y="10" width="30" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 18v14a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V18" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 24h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
 usurg:`<path d="M5 35l14-14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M19 21l6-6 4 4-6 6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M29 7a6 6 0 0 1 4 4M28 2a11 11 0 0 1 10 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
 co2:`<rect x="4" y="24" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 24V15l9-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 7l10 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 3"/><circle cx="34" cy="20" r="2.5" fill="currentColor"/>`,
 warm:`<rect x="4" y="23" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 19c-2-3 2-5 0-9M20 19c-2-3 2-5 0-9M28 19c-2-3 2-5 0-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
@@ -131,7 +136,7 @@ const TEC_ONLY=(id,marca,modelo,equipo,chips,nk)=>({id,line:"eq",st:"tec",comPen
   tec:{cap:[],man:[],mant:[],prob:[],err:"Pendiente: tabla de códigos de error del manual del proveedor (Drive).",rep:[]},
   src:[["FAQs Técnicos - Medify (Notion)",NOTION_DB]]});
 ITEMS.push(
-  TEC_ONLY("luna","iRay","Luna","Digitalizador",[],{marca:"IRAY",m:["luna"]}),
+  TEC_ONLY("luna","iRay","Luna 1013XE","Digitalizador",[],{marca:"IRAY",m:["luna"]}),
   TEC_ONLY("swortech","Swortech","Swortech (general)","Digitalizador",[],{marca:"SWORTECH",m:[""]}),
   TEC_ONLY("careray-cw750","Careray","CW750","Digitalizador (panel plano)",["Software PPACS"],{marca:"CARERAY",m:["750"]}),
   TEC_ONLY("careray-cw1500","Careray","CW1500","Digitalizador (panel plano)",[],{marca:"CARERAY",m:["1500"]}),
@@ -139,9 +144,12 @@ ITEMS.push(
   TEC_ONLY("carestream-vitaflex","Carestream","Vita Flex","Digitalizador CR (lector de placas)",["CR"],{marca:"CARESTREAM",m:["vita"]}),
   TEC_ONLY("pixxgen-pixx1417","Pixxgen","Pixx1417","Digitalizador (panel plano)",["Software Zview","Modo equino"],{marca:"PIXXGEN",m:["1417"]}),
   TEC_ONLY("rwd-ds1","RWD","DS1","Radiología dental",["Dental"],{marca:"RWD",m:["ds1"]}),
+  TEC_ONLY("iray-mars1013x","iRay","Mars 1013X","Digitalizador",[],{marca:"IRAY",m:["1013x"]}),
+  TEC_ONLY("iray-mars1417x","iRay","Mars 1417X","Digitalizador",[],{marca:"IRAY",m:["1417x"]}),
+  TEC_ONLY("fujifilm-primat2","Fujifilm","Prima T2","Digitalizador CR (lector de placas)",[],{marca:"FUJIFILM",m:["prima"]}),
   TEC_ONLY("agfa-cr","AGFA","CR 10/20/30","Digitalizador CR (lector de placas)",["CR"],{marca:"AGFA",m:["cr"]})
 );
-const GRP={detector:"Digitalizadores",xray:"Rayos X",carm:"Arcos en C",ct:"Tomógrafos",eco:"Ecógrafos",endo:"Endoscopía",motor:"Motores",prcl:"Set PRCL",tplo:"Set TPLO",instr:"Instrumental general",monitor:"Monitores multiparamétricos",anest:"Máquinas de anestesia",capno:"Capnógrafos",bomba:"Bombas de infusión",o2:"Concentradores de oxígeno",mask:"Máscaras",cage:"Jaulas de internación",camilla:"Camillas",mesa:"Mesas",lamp:"Lámparas cialíticas",dental:"Unidades dentales",dentrx:"Radiología dental",cav:"Cavitadores dentales",usurg:"Bisturí ultrasónico",co2:"Láser de CO₂",warm:"Colchones térmicos",laser:"Terapia láser",agit:"Agitadores",gas:"Analizadores de gases",hema:"Analizadores hematológicos",centri:"Centrífugas",micro:"Microscopios"};
+const GRP={detector:"Digitalizadores",xray:"Rayos X",carm:"Arcos en C",ct:"Tomógrafos",eco:"Ecógrafos",endo:"Endoscopía",motor:"Motores",prcl:"Set PRCL",tplo:"Set TPLO",instr:"Instrumental general",monitor:"Monitores multiparamétricos",anest:"Máquinas de anestesia",capno:"Capnógrafos",bomba:"Bombas de infusión",o2:"Concentradores de oxígeno",mask:"Máscaras",cage:"Jaulas de internación",camilla:"Camillas",mesa:"Mesas",lamp:"Lámparas cialíticas",dental:"Unidades dentales",dentrx:"Radiología dental",cav:"Cavitadores dentales",usurg:"Bisturíes",co2:"Láser de CO₂",warm:"Colchones térmicos",laser:"Terapia láser",agit:"Agitadores",gas:"Analizadores de gases",hema:"Analizadores hematológicos",centri:"Centrífugas",micro:"Microscopios",insem:"Pistolas de inseminación",ecg:"Electrocardiógrafos",autoclave:"Autoclaves",tono:"Tonómetros"};
 /* Rayos X: consultas del Notion (categoría Rayos X) */
 FAQ.push(
  {grp:"xray",marca:"POSKOM",modelo:"VET20-BT",t:"Aparece el número 32 en el display",s:["Indica que se activó la función DEADMAN.","Causa: se soltó el botón del hand switch antes de que terminara el tiempo de exposición, así que la salida real de rayos X fue menor a la programada."],url:NP("35971858642d81d6bb95d0bb1a26bc04")},
@@ -161,7 +169,10 @@ ITEMS.push(
   RX("dawei-rv32d","Dawei","RV32D","Equipo de rayos X",{marca:"DAWEI",m:["rv32d"]}),
   RX("canis-2","Canis","Canis 2","Equipo de rayos X",{marca:"IRAY",m:["canis 2"]}),
   RX("canis-5c","Canis","Canis 5C","Equipo de rayos X",{marca:"IRAY",m:["canis 5"]}),
-  RX("vetoo-rv5c","Vetoo","RV5C","Equipo de rayos X",{marca:"VETOO",m:[""]}),
+  RX("dawei-rv5c","Dawei","RV 5C","Equipo de rayos X",{marca:"DAWEI",m:["rv5c","rv 5c","rv-5c"]}),
+  RX("vetoo-rv5a","Vetoo","RV-5A","Equipo de rayos X",{marca:"VETOO",m:["5a"]}),
+  RX("vetoo-jkcb101","Vetoo","JK-CB101","Equipo de rayos X",{marca:"VETOO",m:["cb101","cb-101"]}),
+  RX("poskom-pxp50hf1","Poskom","PXP50HF1","Equipo de rayos X",{marca:"POSKOM",m:["pxp"]}),
   RX("dsj-portatil-dp","DSJ","Portátil DP","Equipo de rayos X",{marca:"DSJ",m:["dp"]}),
   RX("dsj-rodante-rx","DSJ","Rodante RX","Equipo de rayos X",{marca:"DSJ",m:["rodante"]})
 );
@@ -213,7 +224,21 @@ ITEMS.push(
   ECO("kaixin-rku10","Kaixin","RKU10 / BOVI10",{marca:"KAIXIN",m:["rku10","bovi10"]}),
   ECO("kaixin-v1","Kaixin","V1",{marca:"KAIXIN",m:["v1"]}),
   ECO("medisono","Medisono","Medisono (general)",{marca:"MEDISONO",m:[""]}),
-  ECO("sonoscape","SonoScape","SonoScape (general)",{marca:"SONOSCAPE",m:[""]})
+  ECO("sonoscape","SonoScape","SonoScape (general)",{marca:"SONOSCAPE",m:[""]}),
+  ECO("chison-qbit3","Chison","QBit 3",{marca:"CHISON",m:["qbit 3","qbit3"]}),
+  ECO("chison-qbit5","Chison","QBit 5",{marca:"CHISON",m:["qbit 5","qbit5"]}),
+  ECO("chison-qbit7","Chison","QBit 7",{marca:"CHISON",m:["qbit 7","qbit7"]}),
+  ECO("chison-qbit9","Chison","QBit 9",{marca:"CHISON",m:["qbit 9","qbit9"]}),
+  ECO("edan-ax3vet","Edan","AX3vet",{marca:"EDAN",m:["ax3"]}),
+  ECO("edan-ax9vet","Edan","AX9vet",{marca:"EDAN",m:["ax9"]}),
+  ECO("edan-dus60vet","Edan","DUS60vet",{marca:"EDAN",m:["dus60","dus 60"]}),
+  ECO("edan-lx3vet","Edan","LX3vet",{marca:"EDAN",m:["lx3"]}),
+  ECO("edan-lx6vet","Edan","LX6vet",{marca:"EDAN",m:["lx6"]}),
+  ECO("edan-lx9vet","Edan","LX9vet",{marca:"EDAN",m:["lx9"]}),
+  ECO("edan-u60vet","Edan","U60vet",{marca:"EDAN",m:["u60"]}),
+  ECO("medify-i1","Medify","i1",{marca:"MEDIFY",m:["i1"]}),
+  ECO("medify-i3","Medify","i3",{marca:"MEDIFY",m:["i3"]}),
+  ECO("medify-i10","Medify","i10",{marca:"MEDIFY",m:["i10"]})
 );
 /* Endoscopía: consultas del Notion (las contraseñas quedan solo en Notion) */
 FAQ.push(
@@ -229,7 +254,10 @@ ITEMS.push(
   ENDO("aohua-sondas","Aohua","Sondas","Sondas de endoscopía",{marca:"AOHUA",m:["sonda"]}),
   ENDO("aohua-rigido","Aohua","Endoscopio rígido","Endoscopio rígido",{marca:"AOHUA",m:["rígido","rigido"]}),
   ENDO("aohua-mve9215","Aohua","MVE 9215","Endoscopio portátil",{marca:"AOHUA",m:["mev","mve"]}),
-  ENDO("hugemed","Hugemed","Hugemed (general)","Endoscopio",{marca:"HUGEMED",m:[""]})
+  ENDO("hugemed","Hugemed","Hugemed (general)","Endoscopio",{marca:"HUGEMED",m:[""]}),
+  ENDO("aohua-vet1200","Aohua","VET1200","Endoscopio",{marca:"AOHUA",m:["vet1200","vet 1200"]}),
+  ENDO("aohua-6010q","Aohua","6010Q","Endoscopio",{marca:"AOHUA",m:["6010"]}),
+  ENDO("bmv-aniviz","BMV","Aniviz","Endoscopio",{marca:"BMV",m:["aniviz"]})
 );
 /* Arcos en C y tomógrafos (por ahora solo carpetas del Drive) */
 const G2=(id,ic,marca,modelo,equipo)=>{const i=TEC_ONLY(id,marca,modelo,equipo,[],{marca:"—",m:[]});i.ic=ic;return i};
@@ -238,7 +266,8 @@ ITEMS.push(
   G2("vct-905plus","ct","Marca a confirmar","vCT-905 Plus","Tomógrafo"),
   G2("vct-915","ct","Marca a confirmar","vCT-915","Tomógrafo"),
   G2("neusoft","ct","Neusoft","Neusoft (general)","Tomógrafo"),
-  G2("turbottom","ct","Marca a confirmar","Turbottom 1S / 3S","Tomógrafo")
+  G2("turbottom","ct","Marca a confirmar","Turbottom 1S / 3S","Tomógrafo"),
+  G2("bmv-aig","insem","BMV","AIG","Pistola de inseminación")
 );
 /* Soporte y monitoreo: consultas del Notion (las contraseñas quedan solo en Notion) */
 FAQ.push(
@@ -250,6 +279,7 @@ FAQ.push(
  {grp:"bomba",marca:"ENMIND",modelo:"V3",t:"Error de sistema 2",s:["Menú → System Information → System Maintenance (con la contraseña de mantenimiento) → Sensor Information.", "En la primera línea, poner la velocidad del motor en 5000 RPM, abrir la puerta de la bomba y encender el equipo.", "Ver si las aspas de la bomba giran.", "Si giran, mirar en la pantalla si la señal del motor cambia 1-0-1."],url:NP("36871858642d801aaf67c4a663147411"),pass:true},
  {grp:"bomba",marca:"ENMIND",modelo:"V3",t:"Cambiar el idioma",s:["Encender el equipo → Menú → Sistema → Idioma, y elegir el que se quiera."],url:NP("37a71858642d8000974be693bbadec53")},
  {grp:"bomba",marca:"ENMIND",modelo:"V3",t:"Velocidad mínima de infusión",s:["0,1 ml/h en modo general.", "Paso mínimo de ajuste: 0,01 ml/h por debajo de 100 ml/h; 0,1 ml/h entre 100 y 1000 ml/h; 1 ml/h desde 1000 ml/h."],url:NP("38971858642d80d6bb7fe9de5d04904a")},
+ {grp:"bomba",marca:"ENMIND",modelo:"S7P",t:"Cómo calibrar",s:[],url:NP("35971858642d8187b4e6dd6d9d89ee53"),vid:true,link:["Video en YouTube","https://www.youtube.com/watch?v=DAV_09dE7ok"]},
  {grp:"bomba",marca:"ENMIND",modelo:"S3, S7",t:"Modos de infusión: S3 y S7",s:["S3 · Modo ml/h: se configuran la velocidad, el volumen a infundir y el tiempo; al ingresar dos valores, la bomba calcula el tercero.", "S3 · Modo por peso corporal: calcula la velocidad y el tiempo de infusión según el peso del paciente, la concentración del medicamento y la dosis indicada.", "S3 · Modo de dosis de carga: administra primero una dosis a mayor velocidad durante un tiempo determinado y después sigue a velocidad de mantenimiento hasta completar el volumen programado.", "S7 · Tiene esos mismos tres modos y suma: TIVA (dosis inicial de carga y después pasa sola a una dosis de mantenimiento), Ramp Up/Down (sube y baja la velocidad de forma progresiva en los tiempos programados), secuencial (hasta cinco etapas, cada una con su velocidad y su tiempo), Relay (relevo entre varias bombas conectadas a una estación de infusión EN-D7), biblioteca de medicamentos (limita la infusión según los parámetros de seguridad del fármaco elegido) y TCI (ajusta la velocidad para alcanzar y mantener una concentración objetivo)."],url:NP("3ac71858642d80dc9b1de54070bc7a2d")},
  {grp:"anest",marca:"RWD",modelo:"R420",t:"Falla del sensor de presión (error en la lectura)",s:["Las piezas están insertadas demasiado profundo y la parte negra bloquea el tubo."],url:NP("36d71858642d80489790c9c7f390d42d"),img:true},
  {grp:"anest",marca:"RWD",modelo:"R420",t:"¿Se puede bajar la FiO₂ en el R420?",s:["El R420 es un ventilador con turbina eléctrica: no consume gas de accionamiento y el oxígeno no pasa por sus tuberías internas.", "La FiO₂ la define la máquina de anestesia conectada: se ajusta con su flujómetro y su vaporizador, no desde el ventilador (vale para R420, R420-Plus y R420-Pro)."],url:NP("37571858642d80629c77eef0c8be6b0f")},
@@ -274,19 +304,29 @@ ITEMS.push(
   SOP("enmind-s3","bomba","Enmind","S3","Bomba de infusión",{marca:"ENMIND",m:["s3"]}),
   SOP("canta-vh5","o2","Canta","VH5","Concentrador de oxígeno",{marca:"CANTA",m:["vh5"]}),
   SOP("rwd-roc5a","o2","RWD","ROC5A","Concentrador de oxígeno",{marca:"RWD",m:["roc5"]}),
-  SOP("mascaras","mask","Marca a confirmar","Máscaras (general)","Máscaras",{marca:"—",m:[]})
+  SOP("mascaras","mask","Marca a confirmar","Máscaras (general)","Máscaras",{marca:"—",m:[]}),
+  SOP("rwd-rsv","anest","RWD","RSV","Máquina de anestesia",{marca:"RWD",m:["rsv"]}),
+  SOP("rwd-640","anest","RWD","640","Máquina de anestesia",{marca:"RWD",m:["640"]}),
+  SOP("rwd-580s","anest","RWD","580S","Máquina de anestesia",{marca:"RWD",m:["580"]}),
+  SOP("enmind-s7p","bomba","Enmind","S7P","Bomba de infusión",{marca:"ENMIND",m:["s7p"]}),
+  SOP("dawei-aim100","bomba","Dawei","AIM-100","Bomba de infusión",{marca:"DAWEI",m:["aim-100","aim100"]}),
+  SOP("dawei-aip200","bomba","Dawei","AIP-200","Bomba de infusión",{marca:"DAWEI",m:["aip-200","aip200"]}),
+  SOP("contec-ecg100vet","ecg","Contec","ECG 100vet","Electrocardiógrafo",{marca:"CONTEC",m:["ecg100","ecg 100"]}),
+  SOP("contec-ecg300vet","ecg","Contec","ECG 300vet","Electrocardiógrafo",{marca:"CONTEC",m:["ecg300","ecg 300"]}),
+  SOP("edan-ve1200","ecg","Edan","VE-1200","Electrocardiógrafo",{marca:"EDAN",m:["ve-1200","ve1200"]})
 );
 /* Mobiliario: consultas del Notion */
 FAQ.push(
- {grp:"camilla",marca:"HAYEAPET",modelo:"HVOT 003",t:"Especificaciones técnicas",s:["Acero inoxidable 304. Peso: 167 kg. Paquete final: 1520 × 800 × 1040 mm.", "Mesa de 140 × 65 cm; altura de 76 a 106 cm.", "Superficie V-TOP: se pliega a lo largo, en el centro, hasta 45°. Trendelenburg hasta 15°. Todo se regula por control remoto.", "Trae bandeja porta-instrumental regulable, porta suero y dos barandas laterales para hasta 4 juegos de anclaje de correas. Tiene ruedas o topes de goma para dejarla fija.", "No tiene termorregulación. Ideal para cirugía de tejidos blandos, traumatología y procedimientos que requieren drenaje y estabilidad."],url:NP("39f71858642d808b83aacdcf55235d4d")},
- {grp:"camilla",marca:"HAYEAPET",modelo:"HVOT001 - HVOT003",t:"Altura mínima y máxima",s:["HVOT-001: de 450 a 1000 mm; carga máxima 90 kg; sin ruedas.", "HVOT-003: de 760 a 1060 mm; carga máxima 100 kg; con ruedas."],url:NP("3c371858642d801e9e87d7fe9e710cc3")}
+ {grp:"mesa",marca:"HAYEAPET",modelo:"HVOT 003",t:"Especificaciones técnicas",s:["Acero inoxidable 304. Peso: 167 kg. Paquete final: 1520 × 800 × 1040 mm.", "Mesa de 140 × 65 cm; altura de 76 a 106 cm.", "Superficie V-TOP: se pliega a lo largo, en el centro, hasta 45°. Trendelenburg hasta 15°. Todo se regula por control remoto.", "Trae bandeja porta-instrumental regulable, porta suero y dos barandas laterales para hasta 4 juegos de anclaje de correas. Tiene ruedas o topes de goma para dejarla fija.", "No tiene termorregulación. Ideal para cirugía de tejidos blandos, traumatología y procedimientos que requieren drenaje y estabilidad."],url:NP("39f71858642d808b83aacdcf55235d4d")},
+ {grp:"mesa",marca:"HAYEAPET",modelo:"HVOT001 - HVOT003",t:"Altura mínima y máxima",s:["HVOT-001: de 450 a 1000 mm; carga máxima 90 kg; sin ruedas.", "HVOT-003: de 760 a 1060 mm; carga máxima 100 kg; con ruedas."],url:NP("3c371858642d801e9e87d7fe9e710cc3")}
 );
 const MOB=(id,ic,marca,modelo,equipo,nk)=>{const i=TEC_ONLY(id,marca,modelo,equipo,[],nk);i.ic=ic;return i};
 ITEMS.push(
   MOB("hayeapet-jaulas","cage","Hayeapet","Jaulas Hayeapet (general)","Jaula de internación",{marca:"HAYEAPET",m:["jaula"]}),
   MOB("rwd-cu510","cage","RWD","CU510","Jaula de internación",{marca:"RWD",m:["cu510"]}),
   MOB("rwd-cu519","cage","RWD","CU519 / CU520","Jaula de internación",{marca:"RWD",m:["cu519","cu520"]}),
-  MOB("hayeapet-hvot003","camilla","Hayeapet","HVOT-003","Camilla quirúrgica",{marca:"HAYEAPET",m:["hvot 003","hvot003","hvot-003"]}),
+  MOB("hayeapet-hvot003","mesa","Hayeapet","HVOT-003","Mesa quirúrgica",{marca:"HAYEAPET",m:["hvot 003","hvot003","hvot-003"]}),
+  MOB("hayeapet-hvot001","mesa","Hayeapet","HVOT-001","Mesa quirúrgica",{marca:"HAYEAPET",m:["hvot001","hvot 001","hvot-001"]}),
   MOB("mesa-hwb101","mesa","Marca a confirmar","HWB-101","Mesa",{marca:"—",m:[]}),
   MOB("mesa-hdt001","mesa","Marca a confirmar","HDT-001","Mesa",{marca:"—",m:[]}),
   MOB("dawei-asl500","lamp","Dawei","ASL-500","Lámpara cialítica",{marca:"DAWEI",m:["asl"]})
@@ -299,7 +339,8 @@ ITEMS.push(
   ODO("rwd-ds","dental","RWD","D-S","Unidad dental",{marca:"RWD",m:["d-s "]}),
   ODO("rwd-x5000","dentrx","RWD","X5000 CMOS","Radiología dental",{marca:"RWD",m:["x5000"]}),
   ODO("rwd-dsw","cav","RWD","D-SW","Cavitador dental",{marca:"RWD",m:["d-sw"]}),
-  ODO("senmy-n101","cav","Senmy","N101","Cavitador dental",{marca:"SENMY",m:["n101"]})
+  ODO("senmy-n101","cav","Senmy","N101","Cavitador dental",{marca:"SENMY",m:["n101"]}),
+  ODO("rwd-dprime","cav","RWD","D-Prime","Cavitador dental",{marca:"RWD",m:["d-prime","dprime"]})
 );
 /* Cirugía y rehabilitación: consultas del Notion
    (la página "Sonido modo Standby" del WarmAir está vacía en el Notion: no se carga hasta que tenga contenido) */
@@ -312,7 +353,10 @@ ITEMS.push(
   CIR("lumsail-bscol1","co2","Lumsail","BS-COL1","Láser de CO₂",{marca:"LUMSAIL",m:["col1"]}),
   CIR("bluesao-warmair","warm","Bluesao","WarmAir Vet","Colchón térmico",{marca:"BLUESAO",m:["warmair"]}),
   CIR("rwd-rlt16","laser","RWD","RLT-16","Equipo de terapia láser",{marca:"RWD",m:["rlt-16","rlt16","rlt 16"]}),
-  CIR("rwd-rlt24","laser","RWD","RLT-24","Equipo de terapia láser",{marca:"RWD",m:["rlt-24","rlt24","rlt 24"]})
+  CIR("rwd-rlt24","laser","RWD","RLT-24","Equipo de terapia láser",{marca:"RWD",m:["rlt-24","rlt24","rlt 24"]}),
+  CIR("superstarmed-eco800bii","usurg","SuperStarMed","ECO-800-BII","Bisturí",{marca:"SUPERSTARMED",m:["eco-800","eco800"]}),
+  CIR("biobase-a18vet","autoclave","Biobase","A18vet","Autoclave",{marca:"BIOBASE",m:["a18"]}),
+  CIR("biobase-a23vet","autoclave","Biobase","A23vet","Autoclave",{marca:"BIOBASE",m:["a23"]})
 );
 /* Laboratorio clínico: por ahora hay una carpeta del Drive por tipo de equipo (sin modelos separados) */
 const LAB=(id,ic,marca,modelo,equipo)=>{const i=TEC_ONLY(id,marca,modelo,equipo,[],{marca:"—",m:[]});i.ic=ic;return i};
@@ -331,6 +375,12 @@ ITEMS.push(
   TRA("tra-set-tplo","tplo","Set TPLO","Set quirúrgico"),
   TRA("tra-instrumental","instr","Instrumental general","Instrumental quirúrgico")
 );
+/* Oftalmología */
+const OFT=(id,ic,marca,modelo,equipo,nk)=>{const i=TEC_ONLY(id,marca,modelo,equipo,[],nk);i.ic=ic;return i};
+ITEMS.push(
+  OFT("tonometro-fa800","tono","Marca a confirmar","FA-800","Tonómetro",{marca:"—",m:[]})
+);
+/* Productos discontinuados: para pasar un modelo a esa línea, agregarle disc:true (ver src/lib/catalogo.js) */
 /* iRay: qué consultas del Notion le corresponden a cada ficha */
 const setNk=(id,nk)=>{const i=ITEMS.find(x=>x.id===id);if(i)i.nk=nk};
 setNk("mars-1417v",{marca:"IRAY",m:["mars"]});setNk("mars-1717v",{marca:"IRAY",m:["mars"]});setNk("venu-1717xv",{marca:"IRAY",m:["venu"]});
@@ -360,7 +410,7 @@ const SDL={
  "dawei-rv32d":[["inst","Instalación","https://drive.google.com/drive/folders/1QMTtzC95o4QhLJpPDW5Zj6R5LCIEjDPS"],["man","Manual","https://drive.google.com/drive/folders/1j3tOXq9FLWq_F93ywNFUxLe2DYqN7j5H"]],
  "canis-2":[["inst","Instalación","https://drive.google.com/drive/folders/1f7TOmNiEMHul3Wa6T4oEblm-kSiQOQuZ"],["man","Manual","https://drive.google.com/drive/folders/1D2FgdNL5OKEHyb2Eot7GXiPBuADrRm_N"],["med","Medidas del pie","https://drive.google.com/drive/folders/1v61U14ENmZ110DZEJ4NFW2Ww_lUqyLPL"]],
  "canis-5c":[["man","Manual","https://drive.google.com/drive/folders/1d40oJZzTyDRZwiuE5YX35a9IyOcv_ws2"],["sw","Software","https://drive.google.com/drive/folders/1-V-Co-rHz_4bith6X-GPhNhNFENq13hr"]],
- "vetoo-rv5c":[["inst","Instalación","https://drive.google.com/drive/folders/1Gqq0QA6AFn7Y-DVDKZ94mFqhJvc1C3NB"]],
+ "dawei-rv5c":[["inst","Instalación","https://drive.google.com/drive/folders/1Gqq0QA6AFn7Y-DVDKZ94mFqhJvc1C3NB"]],
  "dsj-portatil-dp":[["cap","Capacitación","https://drive.google.com/drive/folders/1GXRVYDBZaaQEp5Our0kUJSvoDIPyY8z2"]],
  "dsj-rodante-rx":"none","enmind-v7":"none",
  "rwd-du2000":[["man","Manual","https://drive.google.com/drive/folders/1JKsMnDU7MWa4x685KZZuVDw-fObe8WX1"],["gen","Carpeta general","https://drive.google.com/drive/folders/1FvceRbZkuPZsvwtoIT7Pnhy538y8RuYh"]],

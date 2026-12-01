@@ -63,7 +63,8 @@ export function AppProvider({ children }) {
     [go],
   );
 
-  const setRoleHome = useCallback((role) => go({ role, tab: 0, view: "home" }), [go]);
+  /* Cambia de área y se queda en la misma pantalla (mismo equipo, misma línea); la pestaña vuelve a la primera */
+  const setRole = useCallback((role) => set({ role, tab: 0 }), [set]);
 
   const addRecent = useCallback((id) => setRecent((r) => (r[0] === id ? r : [id, ...r.filter((x) => x !== id)].slice(0, 4))), []);
 
@@ -89,7 +90,7 @@ export function AppProvider({ children }) {
   );
 
   const value = {
-    S, set, go, openItem, setRoleHome,
+    S, set, go, openItem, setRole,
     recent, addRecent,
     toast, toastMsg,
     gloss, glRx, userTerms, addTerm, removeTerm, glOpen, setGlOpen,
