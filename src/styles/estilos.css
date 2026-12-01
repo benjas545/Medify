@@ -580,7 +580,6 @@ html[data-theme="dark"] .warnbox{background:#2E2412;color:#F2CF8E}
 .sp-f a{color:var(--tt);font-weight:600;font-size:13.5px}
 .sp-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .sp-links a.chip{text-decoration:none;color:var(--tt)}
-.sp-next ol{margin:0;padding-left:20px}.sp-next li{margin:6px 0}
 .box+.box,.two+.box,.box+.two,.two+.two{margin-top:16px}
 
 .two>.box+.box,.two>.box{margin-top:0}

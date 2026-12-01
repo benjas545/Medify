@@ -136,19 +136,6 @@ export function SalesTab({ i }) {
           </ul>
         </div>
       </div>
-      <div className="box sp-next">
-        <h3>Próximo paso</h3>
-        <ol>
-          <li>Ofrecé una demostración (presencial o por videollamada) enfocada en lo que el cliente respondió en el punto 1.</li>
-          {sd.length > 0 && <li>Mandale la información del equipo: está en la pestaña Documentos.</li>}
-          <li>Armá la propuesta con el equipo y lo que surgió en «Antes de cerrar» (accesorios, insumos, requisitos).</li>
-          <li>
-            {has("inst") || has("cap")
-              ? "Si cierra: coordiná la instalación y la capacitación con servicio técnico."
-              : "Si cierra: coordiná la entrega y la puesta en marcha con servicio técnico."}
-          </li>
-        </ol>
-      </div>
     </>
   );
 }

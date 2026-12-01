@@ -16,7 +16,6 @@ Cada sección corresponde a una práctica de venta consultiva documentada:
 | **3. Si el cliente dice o pregunta…** | Manejo de objeciones con respuestas preparadas (*talk tracks*) | Salesforce, componente "Common customer objections and talk tracks"; modelo LAER de Carew International |
 | **Antes de cerrar, confirmá** | Calificación de la oportunidad: criterios y requisitos de decisión | MEDDIC (criterios de decisión), creado en PTC en los años noventa |
 | **Respaldo de Medify** | Pruebas de credibilidad (*proof points*) | Salesforce, componente "Success stories and relevant case studies" |
-| **Próximo paso** | "Avance": un compromiso concreto que hace avanzar la venta | Neil Rackham, *SPIN Selling* |
 | **Pitch y material de venta** | Contenido de *sales enablement* listo para usar | Guías de battlecards de Salesforce y Highspot |
 
 ## Detalle por sección
@@ -45,12 +44,10 @@ Las battlecards incluyen **pruebas de credibilidad**: casos de éxito, testimoni
 
 *Una mejora posible es sumar casos reales de clínicas que ya usan cada equipo, que es lo que recomienda Salesforce.*
 
-### Próximo paso
-Sigue el concepto de **avance** (*advance*) de Rackham: toda reunión de venta debería terminar con un compromiso concreto que haga avanzar la venta, como una demostración, una reunión con quien decide o una propuesta. Por eso el catálogo propone siempre una demostración y la propuesta como próximos pasos.
-
 ## Qué no se incluyó, a propósito
 - **Precios y comparación de costos**, que sí suelen aparecer en las battlecards: el catálogo no publica precios (regla del proyecto).
 - **Comparación con competidores**: hoy no hay información confirmada de la competencia. Se puede sumar cuando Comercial la tenga.
+- **Próximo paso**: la página llegó a tener esta sección, basada en el concepto de "avance" de Rackham (terminar cada reunión con un compromiso concreto). Se sacó porque los pasos eran los mismos en todos los equipos y no aportaban: el próximo paso queda a criterio de cada vendedor según la reunión.
 
 ## Qué falta validar
 La **estructura** sigue estas metodologías reconocidas. El **contenido** de cada guía, en cambio, tiene distintos orígenes:

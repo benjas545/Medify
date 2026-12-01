@@ -61,7 +61,7 @@ El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-co
 ### Selector de área (Comercial / Servicio técnico)
 - Barra debajo del encabezado. Tocar un área lleva a la página principal en ese modo.
 - **Comercial**, pestañas de cada ficha:
-  1. **Para vender** — la conversación con el cliente, tipo *battlecard*: "En pocas palabras" (y para quién es ideal), **"Pitch y material de venta"** (audios, PDF, videos o imágenes guardados en el catálogo: se escuchan ahí mismo y se descargan para mandarlos), 1) preguntas para entender la necesidad, 2) qué destacar, 3) "Si el cliente dice o pregunta…" (objeciones de la guía + preguntas propias del modelo), qué confirmar antes de cerrar (con los accesorios para sumar a la propuesta), respaldo de Medify, próximo paso y el material que cargó el equipo. Un link lleva a los datos técnicos de Especificaciones.
+  1. **Para vender** — la conversación con el cliente, tipo *battlecard*: "En pocas palabras" (y para quién es ideal), **"Pitch y material de venta"** (audios, PDF, videos o imágenes guardados en el catálogo: se escuchan ahí mismo y se descargan para mandarlos), 1) preguntas para entender la necesidad, 2) qué destacar, 3) "Si el cliente dice o pregunta…" (objeciones de la guía + preguntas propias del modelo), qué confirmar antes de cerrar (con los accesorios para sumar a la propuesta), respaldo de Medify y el material que cargó el equipo. Un link lleva a los datos técnicos de Especificaciones.
   2. **Especificaciones** — los datos técnicos: especificaciones del modelo, "Datos que suele pedir el cliente" (respuestas del Notion: compatibilidades, capacidades) y botones a manual, datasheet o carpeta del proveedor.
   3. **Documentos** — las carpetas del Drive que se pueden abrir o mandar (sin las tarjetas grises de carpetas que faltan, que solo ve Servicio técnico).
 - **Servicio técnico**, pestañas de cada ficha:
@@ -418,6 +418,7 @@ Los colores se usan mediante variables CSS (`--card`, `--ink`, `--ink2`, `--tt`,
 - Se sacaron las 3 fichas de ejemplo de Traumatología (datos inventados) y se cargaron las 4 reales, todavía sin carpetas.
 - Revisión de la parte de venta: se sacaron duplicados (el pitch y las características se repetían en el encabezado, los datos del Notion aparecían en dos pestañas, los links del Drive en dos lugares), la cantidad de consultas resueltas del "Respaldo" y los avisos internos que figuraban como beneficios; se sumaron los accesorios a la propuesta y las preguntas propias del modelo a las objeciones. Documentos de Comercial ya no muestra carpetas faltantes.
 - Los archivos de venta (pitch en audio, folletos) se guardan dentro del catálogo (`public/media/`) en vez de enlazarse al Drive: se escuchan y descargan desde la ficha. Los carga quien mantiene el catálogo.
+- Se sacó la sección "Próximo paso" de "Para vender": eran los mismos pasos genéricos en todos los equipos y no aportaban.
 - El equipo carga material desde la página y se guarda en el Notion (no en una base de datos aparte): ya lo usan y se corrige sin tocar el código. Se publica sin revisión previa (decisión de Medify); por eso conviene usar la clave del equipo.
 - En Servicio técnico se muestra primero la pestaña de carpetas y después Problemas; en Comercial, primero "Para vender".
 
