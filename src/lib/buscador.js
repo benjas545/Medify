@@ -1,6 +1,6 @@
 /* Catálogo Medify · buscador: sinónimos, tolerancia a errores de tipeo e índice de texto por ficha */
 import { ITEMS, CATS, norm } from "./catalogo.js";
-import { comFacts } from "../data/ventas.js";
+import { comFacts, mediaDe } from "../data/ventas.js";
 
 /* Sinónimos: la palabra buscada también encuentra estas */
 const SYN = {
@@ -59,6 +59,7 @@ function fields(i) {
   c.req.forEach((d) => add("com", 0, "Antes de vender", d));
   c.acc.forEach((d) => add("com", 0, "Accesorios", d));
   c.faq.forEach((q) => add("com", 0, "Preguntas del cliente", q[0] + " " + q[1]));
+  mediaDe(i).forEach((m) => add("com", 0, "Material de venta", m.titulo + (m.nota ? " · " + m.nota : "")));
   t.prob.forEach((p, k) => {
     add("tec", 1, "Problemas", p.t ? p.t + " · " + p.s.join(" ") : p[0] + " · " + p[1] + " · " + p[2]);
     f[f.length - 1].k = k;

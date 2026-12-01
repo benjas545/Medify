@@ -2,7 +2,8 @@
    Para vender = la conversación con el cliente: qué preguntar, qué destacar, cómo responder y qué cerrar.
    Especificaciones = los datos técnicos: specs, datos que pide el cliente (Notion) y documentación completa. */
 import { useApp } from "../../store.jsx";
-import { SALES, comFacts, salesKey } from "../../data/ventas.js";
+import { SALES, comFacts, mediaDe, salesKey } from "../../data/ventas.js";
+import MediaVenta from "../../components/MediaVenta.jsx";
 import { Ext, Gl, NoteBox } from "../../components/ui.jsx";
 
 const Checks = ({ list, cls, mark }) =>
@@ -55,6 +56,7 @@ export function SalesTab({ i }) {
           </button>
         )}
       </div>
+      <MediaVenta list={mediaDe(i)} />
       <div className="two">
         <div className="box">
           <h3>

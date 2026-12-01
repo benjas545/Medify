@@ -403,6 +403,19 @@ main{padding-top:24px}
 .mati .mf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
 .mati .mf .note{margin:0;font-size:12.5px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+/* archivos de venta (pitch en audio, folletos…) */
+.mediabox{display:grid;gap:12px}
+.mediabox h3{margin:0}
+.medl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.medi{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--tint2);display:grid;gap:8px;align-content:start}
+.medi .mt{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal-t)}
+.medi b{font-weight:600;color:var(--ink)}
+.medi p{margin:0;color:var(--ink2);font-size:14.5px;line-height:1.5}
+.medi audio,.medi video{width:100%}
+.medi video,.medi img{border-radius:6px;max-height:260px;object-fit:contain;background:var(--card)}
+.medi .mf{display:flex;gap:8px;flex-wrap:wrap}
+.medi .mf a{text-decoration:none}
+html[data-theme="dark"] .medi audio{color-scheme:dark}
 .glshare{display:flex;justify-content:space-between;align-items:center;gap:16px;border:1px dashed var(--primary);border-radius:8px;padding:12px 16px;margin-bottom:12px;max-width:720px}
 .glexp{max-width:720px;margin-bottom:16px}
 .glexp textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:6px;padding:10px;font:13px ui-monospace,Menlo,monospace;margin-bottom:8px}

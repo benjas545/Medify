@@ -176,4 +176,13 @@ const COMF=new Set(["3d071858642d8066ba04c3c7723f80f2","39771858642d80a7a08bca6c
 const comFacts=i=>(i.tec.prob||[]).filter(f=>f.url&&COMF.has(f.url.split("/p/")[1]));
 const salesKey=i=>i.ic==="detector"&&/CR/.test(i.equipo)?"detector_cr":i.ic;
 
-export { SALES, COMF, comFacts, salesKey };
+/* ===== Archivos de venta (pitch en audio, folletos, presentaciones…) =====
+   Los archivos van en public/media/<id de la ficha>/ (o public/media/tipo-<tipo>/) y se listan acá.
+   Clave: el id de la ficha ("mars-1417v") o "tipo:<tipo de equipo>" ("tipo:eco") para todos los modelos de ese tipo.
+   Cada archivo: { titulo, archivo: "/media/…", nota? }. El tipo (audio, video, PDF, imagen) sale de la extensión.
+   Ojo: lo que está en public/ lo puede abrir cualquiera que tenga el link exacto. Nada de contraseñas ni montos. */
+const MEDIA={
+};
+const mediaDe=i=>[...(MEDIA["tipo:"+i.ic]||[]),...(MEDIA[i.id]||[])];
+
+export { SALES, COMF, comFacts, salesKey, MEDIA, mediaDe };

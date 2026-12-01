@@ -60,7 +60,7 @@ El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-co
 ### Selector de área (Comercial / Servicio técnico)
 - Barra debajo del encabezado. Tocar un área lleva a la página principal en ese modo.
 - **Comercial**, pestañas de cada ficha:
-  1. **Para vender** — la conversación con el cliente, tipo *battlecard*: "En pocas palabras" (y para quién es ideal), 1) preguntas para entender la necesidad, 2) qué destacar, 3) "Si el cliente dice o pregunta…" (objeciones de la guía + preguntas propias del modelo), qué confirmar antes de cerrar (con los accesorios para sumar a la propuesta), respaldo de Medify, próximo paso y el material que cargó el equipo. Un link lleva a los datos técnicos de Especificaciones.
+  1. **Para vender** — la conversación con el cliente, tipo *battlecard*: "En pocas palabras" (y para quién es ideal), **"Pitch y material de venta"** (audios, PDF, videos o imágenes guardados en el catálogo: se escuchan ahí mismo y se descargan para mandarlos), 1) preguntas para entender la necesidad, 2) qué destacar, 3) "Si el cliente dice o pregunta…" (objeciones de la guía + preguntas propias del modelo), qué confirmar antes de cerrar (con los accesorios para sumar a la propuesta), respaldo de Medify, próximo paso y el material que cargó el equipo. Un link lleva a los datos técnicos de Especificaciones.
   2. **Especificaciones** — los datos técnicos: especificaciones del modelo, "Datos que suele pedir el cliente" (respuestas del Notion: compatibilidades, capacidades) y botones a manual, datasheet o carpeta del proveedor.
   3. **Documentos** — las carpetas del Drive que se pueden abrir o mandar (sin las tarjetas grises de carpetas que faltan, que solo ve Servicio técnico).
 - **Servicio técnico**, pestañas de cada ficha:
@@ -113,7 +113,7 @@ MedifyWeb/
 │   ├── views/                  Una vista por pantalla: Home, Category, Item, Glossary
 │   │   └── tabs/               Pestañas de la ficha: Para vender, Especificaciones, Drive, Problemas
 │   └── styles/estilos.css      Todos los estilos; modo oscuro al final (html[data-theme="dark"])
-├── public/                     Se copia tal cual al sitio: favicon.svg y robots.txt
+├── public/                     Se copia tal cual al sitio: favicon.svg, robots.txt y media/ (archivos de venta)
 ├── api/
 │   ├── material.js             Función de Vercel: lee y guarda el material del equipo en el Notion
 │   └── _reglas.js              Reglas de contenido (sin contraseñas ni montos), compartidas con npm run check
@@ -224,6 +224,13 @@ Una entrada por tipo de equipo: `p` (presentación), `d` (preguntas de descubrim
 1. En el `ITEMS.push(...)` de su línea, sumar `ECO("bmv-s12","eco","BMV","S12","Ecógrafo",{marca:"BMV",m:["s12"]})` (o el atajo que corresponda).
 2. En `SDL`, sumar sus carpetas: `"bmv-s12":[["cap","Capacitación","https://drive.google.com/drive/folders/…"]]`.
 3. Si no hay nada en el Drive: `"bmv-s12":"none"`.
+
+**Agregar un archivo de venta** (pitch en audio .ogg, folleto PDF, video corto, imagen)
+1. Guardar el archivo en `public/media/<id de la ficha>/` (por ejemplo `public/media/mars-1417v/pitch.ogg`). Para algo que sirve a todos los modelos de un tipo: `public/media/tipo-<tipo>/`. Nombres en minúsculas, sin espacios ni tildes.
+2. Listarlo en `MEDIA` (`src/data/ventas.js`): `"mars-1417v": [{ titulo: "Pitch de 1 minuto", archivo: "/media/mars-1417v/pitch.ogg", nota: "Para mandar por WhatsApp" }]`, o con la clave `"tipo:eco"` para todos los ecógrafos.
+3. Aparece en "Para vender" › "Pitch y material de venta", con reproductor y botón Descargar. El tipo (audio, video, PDF, imagen) sale de la extensión.
+
+Tamaño: hasta unos 20 MB por archivo; los videos largos conviene dejarlos en el Drive. Lo que está en `public/` lo puede abrir cualquiera que tenga el link exacto (el Drive, en cambio, pide cuenta de Medify): no subir nada confidencial. Los audios .ogg se reproducen en Chrome, Edge y Firefox; si algún navegador no los reproduce, igual se pueden descargar.
 
 **Agregar una consulta del Notion**
 1. Copiar el título y la solución (sin contraseñas, ver sección 6).
@@ -406,6 +413,7 @@ Los colores se usan mediante variables CSS (`--card`, `--ink`, `--ink2`, `--tt`,
 - Se sacó el comparador de modelos: no aportaba para el trabajo de Comercial ni de Servicio técnico.
 - Se sacaron las 3 fichas de ejemplo de Traumatología (datos inventados) y se cargaron las 4 reales, todavía sin carpetas.
 - Revisión de la parte de venta: se sacaron duplicados (el pitch y las características se repetían en el encabezado, los datos del Notion aparecían en dos pestañas, los links del Drive en dos lugares), la cantidad de consultas resueltas del "Respaldo" y los avisos internos que figuraban como beneficios; se sumaron los accesorios a la propuesta y las preguntas propias del modelo a las objeciones. Documentos de Comercial ya no muestra carpetas faltantes.
+- Los archivos de venta (pitch en audio, folletos) se guardan dentro del catálogo (`public/media/`) en vez de enlazarse al Drive: se escuchan y descargan desde la ficha. Los carga quien mantiene el catálogo.
 - El equipo carga material desde la página y se guarda en el Notion (no en una base de datos aparte): ya lo usan, permite revisar antes de publicar y corregir sin tocar el código.
 - En Servicio técnico se muestra primero la pestaña de carpetas y después Problemas; en Comercial, primero "Para vender".
 
