@@ -208,6 +208,8 @@ Las fichas básicas se crean con `TEC_ONLY(id, marca, modelo, equipo, chips, nk)
 El nombre visible es el segundo elemento (se puede personalizar, por ejemplo "Instalación (2)"). Las carpetas comunes a una marca se agregan con un `ITEMS.filter(...).forEach(...)` (hoy: Chison → cambio de clave y medidas obstétricas; máquinas de anestesia RWD → kit de instrumentación).
 
 ### 4.5 Guía "Para vender" (`SALES`, ventas.js)
+La estructura sigue el formato de *battlecard* y metodologías de venta reconocidas (SPIN Selling, FAB, manejo de objeciones, MEDDIC). El detalle, con fuentes y lo que falta validar, está en [docs/fundamentos-para-vender.md](docs/fundamentos-para-vender.md).
+
 Una entrada por tipo de equipo: `p` (presentación), `d` (preguntas de descubrimiento), `v` (qué destacar: solo beneficios para el cliente, no avisos internos), `o` (objeciones `[dice, cómo responder]`), `r` (qué confirmar antes de cerrar). Los datos propios del modelo (`com.pitch`, `com.para`, `com.dif`, `com.req`) se muestran **antes** que los generales; `com.faq` se suma a "Si el cliente dice o pregunta…" y `com.acc` aparece como "Accesorios para sumar a la propuesta". `COMF` lista los ids de páginas del Notion que sirven para responderle al cliente (specs, compatibilidades); esas aparecen en Especificaciones › "Datos que suele pedir el cliente".
 
 ### 4.6 Estado y almacenamiento
