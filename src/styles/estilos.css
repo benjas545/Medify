@@ -96,7 +96,6 @@ h1,h2,h3,h4{margin:0;font-family:var(--display);letter-spacing:-.01em;text-wrap:
 .frow{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
 .fl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);min-width:120px}
 .frow .filters{margin:0}
-.feats button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary)}
 .toast{position:fixed;left:50%;top:84px;transform:translate(-50%,-20px);opacity:0;background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font-weight:600;font-size:14px;z-index:60;transition:all .2s ease;pointer-events:none}
 .toast.open{opacity:1;transform:translate(-50%,0)}
 .na{color:#A0ABBC;font-style:italic}
@@ -340,7 +339,7 @@ main{padding-top:24px}
 .hsearch input::placeholder{color:#8A9A9C}
 .hsearch input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--tint3)}
 .lchips button,.filters button{background:var(--card);border:1px solid var(--teal-l);color:var(--ink2);border-radius:6px;font-family:var(--display);font-weight:500}
-.lchips button[aria-pressed="true"],.filters button[aria-pressed="true"],.feats button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
+.lchips button[aria-pressed="true"],.filters button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
 .lchips button i{display:none}
 /* tarjetas planas, títulos en mayúscula como los productos */
 .cat,.mcard,.box,.phead,.cathead,.tbl,.gitem,.recent button,.rec{box-shadow:none;border:1px solid var(--line);border-radius:8px}

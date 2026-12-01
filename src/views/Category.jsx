@@ -8,7 +8,7 @@ import { Ico } from "../components/ui.jsx";
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 export default function Category() {
-  const { S, go, set } = useApp();
+  const { S, go } = useApp();
   const c = CATS[S.cat];
   const all = ITEMS.filter((i) => i.cat === S.cat);
   const grps = GORD.filter((g) => all.some((i) => i.ic === g));
@@ -32,7 +32,7 @@ export default function Category() {
             const real = all.filter((i) => i.ic === g && i.st !== "pend");
             const brands = [...new Set(real.map((i) => i.marca).filter((m) => m !== "Marca a confirmar"))];
             return (
-              <button className="grpcard" key={g} onClick={() => go({ grp: g, filter: "all", feats: [] })}>
+              <button className="grpcard" key={g} onClick={() => go({ grp: g, filter: "all" })}>
                 <Ico k={g} color={c.color} />
                 <span className="gn">{GRP[g]}</span>
                 <span className="gc">{real.length ? plural(real.length, "modelo", "modelos") : "Modelos por cargar"}</span>
@@ -48,11 +48,7 @@ export default function Category() {
   const gi = all.filter((i) => i.ic === grp);
   const real = gi.filter((i) => i.st !== "pend");
   const brands = [...new Set(real.map((i) => i.marca))];
-  const feats = [...new Set(real.flatMap((i) => i.chips))];
-  const list = gi
-    .filter((i) => (S.filter === "all" || i.marca === S.filter) && S.feats.every((f) => i.chips.includes(f)))
-    .sort(byCatalogOrder);
-  const toggleFeat = (f) => set((s) => ({ feats: s.feats.includes(f) ? s.feats.filter((x) => x !== f) : [...s.feats, f] }));
+  const list = gi.filter((i) => S.filter === "all" || i.marca === S.filter).sort(byCatalogOrder);
 
   const nav =
     grps.length > 1 ? (
@@ -89,23 +85,6 @@ export default function Category() {
             </div>
           </div>
         )}
-        {feats.length > 0 && (
-          <div className="frow">
-            <span className="fl">Características</span>
-            <div className="filters feats">
-              {feats.map((f) => (
-                <button key={f} aria-pressed={S.feats.includes(f)} onClick={() => toggleFeat(f)}>
-                  {f}
-                </button>
-              ))}
-              {S.feats.length > 0 && (
-                <button className="lnk" onClick={() => set({ feats: [] })}>
-                  Quitar filtros
-                </button>
-              )}
-            </div>
-          </div>
-        )}
       </div>
       {list.length ? (
         <div className="row">
@@ -116,7 +95,7 @@ export default function Category() {
       ) : (
         <div className="box">
           <p className="note" style={{ margin: 0 }}>
-            Ningún modelo cumple todos los filtros. Probá quitando alguno.
+            Ningún modelo de esa marca. Elegí "Todas".
           </p>
         </div>
       )}

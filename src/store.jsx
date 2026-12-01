@@ -15,7 +15,6 @@ const INITIAL = {
   id: null,
   tab: 0,
   filter: "all",
-  feats: [],
   homeTab: "lines",
   hq: "",
   hline: "all",

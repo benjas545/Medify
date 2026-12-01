@@ -59,7 +59,7 @@ export const byCatalogOrder = (a, b) => (a.st === "pend") - (b.st === "pend") ||
 
 /* Destinos de navegación frecuentes */
 export const HOME = { view: "home" };
-export const toCat = (cat) => ({ view: "cat", cat, grp: null, filter: "all", feats: [] });
-export const toGrp = (cat, grp) => ({ view: "cat", cat, grp, filter: "all", feats: [] });
+export const toCat = (cat) => ({ view: "cat", cat, grp: null, filter: "all" });
+export const toGrp = (cat, grp) => ({ view: "cat", cat, grp, filter: "all" });
 
 export { ITEMS, GRP };

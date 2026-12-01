@@ -52,7 +52,7 @@ El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-co
 
 ### Navegación
 - **Inicio** con dos pestañas: "Elegí la línea de producto" (tarjetas de las 5 líneas) y "Todos los equipos" (tabla con todas las fichas, filtro por línea y buscador).
-- **Línea → tipo de equipo → modelo.** Cada línea muestra sus tipos de equipo como tarjetas (subpáginas); cada tipo lista sus modelos con filtro por marca y por características.
+- **Línea → tipo de equipo → modelo.** Cada línea muestra sus tipos de equipo como tarjetas (subpáginas); cada tipo lista sus modelos con filtro por marca.
 - **Barra de navegación de cada página:** botón grande "Volver a …" que dice adónde vuelve, y a la derecha la ruta (Inicio / Línea / Tipo / Modelo), donde cada parte se puede tocar.
 - **Orden de los modelos** dentro de cada tipo: primero los de la lista `PRIMEROS` (`src/lib/catalogo.js`; hoy: Mars 1417V, Mars 1717V-VSI y Venu 1717XV), después el resto por marca y modelo. Es el mismo orden en la lista, en el índice lateral y en "Modelo anterior / siguiente".
 - **Modelo anterior / siguiente** al pie de cada ficha ("7 de 19 en Ecógrafos"). Mantiene la pestaña abierta.
@@ -163,7 +163,7 @@ Cada modelo es un objeto:
   equipo: "Ecógrafo",          // tipo, en texto
   marca: "BMV", modelo: "S5 Plus",
   ic: "eco",                   // clave del tipo de equipo (GRP) → define línea, ícono y guía de venta
-  chips: [],                   // características cortas (filtros por característica)
+  chips: [],                   // características cortas (se muestran en la tarjeta y la ficha)
   nk: {marca:"BMV", m:["s5"]}, // qué consultas del Notion le corresponden
   com: { pitch, specs:[[k,v]], para, dif:[], req:[], acc:[], faq:[[q,a]], docs:[] },  // datos comerciales propios
   tec: { sd:[...], sdNone, prob:[...], ... },  // sd y prob se completan solos (ver abajo)
@@ -422,6 +422,7 @@ Los colores se usan mediante variables CSS (`--card`, `--ink`, `--ink2`, `--tt`,
 - Revisión de la parte de venta: se sacaron duplicados (el pitch y las características se repetían en el encabezado, los datos del Notion aparecían en dos pestañas, los links del Drive en dos lugares), la cantidad de consultas resueltas del "Respaldo" y los avisos internos que figuraban como beneficios; se sumaron los accesorios a la propuesta y las preguntas propias del modelo a las objeciones. Documentos de Comercial ya no muestra carpetas faltantes.
 - Los archivos de venta (pitch en audio, folletos) se guardan dentro del catálogo (`public/media/`) en vez de enlazarse al Drive: se escuchan y descargan desde la ficha. Los carga quien mantiene el catálogo.
 - Las fichas de Mars 1417V, Mars 1717V-VSI y Venu 1717XV pasaron de "Datos reales" a "Ficha básica" como las demás: sus datos comerciales salen de fuentes públicas y no están confirmados por Medify. Siguen primeras en Digitalizadores por la lista `PRIMEROS`.
+- Se sacó el filtro por características en la lista de cada tipo de equipo: queda solo el filtro por marca.
 - Se sacó la sección "Próximo paso" de "Para vender": eran los mismos pasos genéricos en todos los equipos y no aportaban.
 - El equipo carga material desde la página y se guarda en el Notion (no en una base de datos aparte): ya lo usan y se corrige sin tocar el código. Se publica sin revisión previa (decisión de Medify); por eso conviene usar la clave del equipo.
 - En Servicio técnico se muestra primero la pestaña de carpetas y después Problemas; en Comercial, primero "Para vender".
