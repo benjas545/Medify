@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { GUIA_URL, NOTION_DB } from "../../data/datos.js";
 import { norm } from "../../lib/catalogo.js";
 import { Ext, Gl, NoteBox } from "../../components/ui.jsx";
+import { Agregar, Editable, useSeccion } from "../../components/Aportes.jsx";
 
 function CopyCode({ code }) {
   const [label, setLabel] = useState("Copiar");
@@ -103,33 +104,42 @@ function FaqBlock({ list, openK }) {
   );
 }
 
-export default function ProblemsTab({ tec, openK }) {
-  const p = tec.prob;
+/* Problemas resueltos que agregó el equipo desde la ficha (editables) */
+function DelEquipo({ i }) {
+  const { lista } = useSeccion("problemas", i, []);
   return (
     <>
-      {!p.length ? (
-        <NoteBox>Sin registros todavía.</NoteBox>
-      ) : p[0].t ? (
-        <FaqBlock list={p} openK={openK} />
-      ) : (
-        /* Fichas de ejemplo: [problema, causa, solución] */
-        p.map((x, k) => (
-          <div className="prob box" style={{ padding: 0 }} key={k}>
-            <div className="ph">{x[0]}</div>
-            <div className="pb">
-              <div>
-                <div className="lb">Causa</div>
-                <Gl text={x[1]} />
+      {lista.length > 0 && (
+        <div className="faqs">
+          {lista.map((e) => (
+            <details className="faq box" key={e.clave}>
+              <summary>
+                <span className="q">{e.titulo}</span>
+                <span className="ap">Cargado por el equipo</span>
+              </summary>
+              <div className="fb">
+                <Editable seccion="problemas" i={i} e={e}>
+                  <p>
+                    <Gl text={e.texto} />
+                  </p>
+                </Editable>
               </div>
-              <div>
-                <div className="lb">Solución</div>
-                <Gl text={x[2]} />
-              </div>
-            </div>
-            <div className="tag">Ejemplo · todavía no hay registros en Notion para este equipo</div>
-          </div>
-        ))
+            </details>
+          ))}
+        </div>
       )}
+      <Agregar seccion="problemas" i={i} texto="+ Agregar problema resuelto" />
+    </>
+  );
+}
+
+export default function ProblemsTab({ i, openK }) {
+  const p = i.tec.prob;
+  const { lista } = useSeccion("problemas", i, []);
+  return (
+    <>
+      {p.length > 0 ? <FaqBlock list={p} openK={openK} /> : !lista.length && <NoteBox>Sin registros todavía.</NoteBox>}
+      <DelEquipo i={i} />
       <p className="note" style={{ margin: 0 }}>
         Para diagnosticar paso a paso por síntoma usá la{" "}
         {GUIA_URL ? (

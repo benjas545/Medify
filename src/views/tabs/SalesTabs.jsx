@@ -1,24 +1,41 @@
 /* Catálogo Medify · pestañas comerciales: "Para vender" (battlecard) y "Especificaciones"
    Para vender = la conversación con el cliente: qué preguntar, qué destacar, cómo responder y qué cerrar.
+   Cada sección se puede completar o corregir desde la página (ver src/components/Aportes.jsx).
    Especificaciones = los datos técnicos: specs, datos que pide el cliente (Notion) y documentación completa. */
 import { useApp } from "../../store.jsx";
-import { SALES, comFacts, mediaDe, salesKey } from "../../data/ventas.js";
+import { SALES, comFacts, salesKey } from "../../data/ventas.js";
 import MediaVenta from "../../components/MediaVenta.jsx";
+import { Agregar, Editable, useSeccion } from "../../components/Aportes.jsx";
 import { Ext, Gl, NoteBox } from "../../components/ui.jsx";
 
-const Checks = ({ list, cls, mark }) =>
-  list.length ? (
-    <ul className={"checks " + cls}>
-      {list.map((x, k) => (
-        <li key={k}>
-          <i>{mark}</i>
-          <span>
-            <Gl text={x} />
-          </span>
-        </li>
-      ))}
-    </ul>
-  ) : null;
+/* Ítems base de una lista: de la guía del tipo de equipo ("tipo") o propios del modelo ("modelo") */
+const deTipo = (list) => (list || []).map((x) => ({ clave: x, titulo: x, fuente: "tipo" }));
+const deModelo = (list) => (list || []).map((x) => ({ clave: x, titulo: x, fuente: "modelo" }));
+const paresDe = (list, fuente) => (list || []).map((o) => ({ clave: o[0], titulo: o[0], texto: o[1], fuente }));
+
+/* Lista con tilde (preguntas, qué destacar, antes de cerrar), editable ítem por ítem */
+function Lista({ seccion, i, base, cls, mark }) {
+  const { lista } = useSeccion(seccion, i, base);
+  return (
+    <>
+      {lista.length > 0 && (
+        <ul className={"checks " + cls}>
+          {lista.map((e) => (
+            <li key={e.clave}>
+              <i>{mark}</i>
+              <span>
+                <Editable seccion={seccion} i={i} e={e}>
+                  <Gl text={e.titulo} />
+                </Editable>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Agregar seccion={seccion} i={i} />
+    </>
+  );
+}
 
 const N = ({ n }) => <span className="sp-n">{n}</span>;
 
@@ -28,21 +45,25 @@ export function SalesTab({ i }) {
   const c = i.com;
   const sd = i.tec.sd || [];
   const has = (k) => sd.some((x) => x[0] === k);
-  const pitch = c.pitch || P.p;
-  const val = [...(c.dif || []), ...P.v];
-  const req = [...(c.req || []), ...P.r];
-  /* Lo que dice o pregunta el cliente: objeciones de la guía + preguntas propias del modelo */
-  const talk = [...P.o, ...(c.faq || [])];
   const facts = comFacts(i).length;
   const specs = c.specs.length;
+
+  const resumen = useSeccion("resumen", i, [{ clave: c.pitch || P.p, titulo: c.pitch || P.p, fuente: c.pitch ? "modelo" : "tipo" }]);
+  /* Lo que dice o pregunta el cliente: objeciones de la guía + preguntas propias del modelo */
+  const objeciones = useSeccion("objeciones", i, [...paresDe(P.o, "tipo"), ...paresDe(c.faq, "modelo")]);
+  const accesorios = useSeccion("accesorios", i, deModelo(c.acc));
 
   return (
     <>
       <div className="sp-hero box">
         <div className="sp-k">En pocas palabras</div>
-        <p className="sp-pitch">
-          <Gl text={pitch} />
-        </p>
+        {resumen.lista.map((e) => (
+          <p className="sp-pitch" key="pitch">
+            <Editable seccion="resumen" i={i} e={e}>
+              <Gl text={e.titulo} />
+            </Editable>
+          </p>
+        ))}
         {c.para && (
           <p className="sp-para">
             <b>Ideal para:</b> <Gl text={c.para} />
@@ -50,61 +71,67 @@ export function SalesTab({ i }) {
         )}
         {(facts > 0 || specs > 0) && (
           <button className="lnk sp-go" onClick={() => set({ tab: 1 })}>
-            {facts > 0
-              ? `Ver los datos técnicos que suele pedir el cliente (${facts}) →`
-              : "Ver las especificaciones →"}
+            {facts > 0 ? `Ver los datos técnicos que suele pedir el cliente (${facts}) →` : "Ver las especificaciones →"}
           </button>
         )}
       </div>
-      <MediaVenta list={mediaDe(i)} />
+      <MediaVenta i={i} />
       <div className="two">
         <div className="box">
           <h3>
             <N n={1} />
             Preguntá para entender la necesidad
           </h3>
-          <Checks list={P.d} cls="sp-q" mark="?" />
+          <Lista seccion="preguntas" i={i} base={deTipo(P.d)} cls="sp-q" mark="?" />
         </div>
         <div className="box">
           <h3>
             <N n={2} />
             Qué destacar
           </h3>
-          <Checks list={val} cls="ck" mark="✓" />
+          <Lista seccion="destacar" i={i} base={[...deModelo(c.dif), ...deTipo(P.v)]} cls="ck" mark="✓" />
         </div>
       </div>
-      {talk.length > 0 && (
+      {(objeciones.lista.length > 0 || objeciones.activo) && (
         <div className="box">
           <h3>
             <N n={3} />
             Si el cliente dice o pregunta…
           </h3>
           <div className="sp-obj">
-            {talk.map((o, k) => (
-              <div className="sp-o" key={k}>
-                <div className="sp-oq">«{o[0]}»</div>
-                <div className="sp-oa">
-                  <Gl text={o[1]} />
-                </div>
+            {objeciones.lista.map((e) => (
+              <div className="sp-o" key={e.clave}>
+                <Editable seccion="objeciones" i={i} e={e}>
+                  <div className="sp-oq">«{e.titulo}»</div>
+                  <div className="sp-oa">
+                    <Gl text={e.texto} />
+                  </div>
+                </Editable>
               </div>
             ))}
           </div>
+          <Agregar seccion="objeciones" i={i} />
         </div>
       )}
       <div className="two">
         <div className="box">
           <h3>Antes de cerrar, confirmá</h3>
-          <Checks list={req} cls="al" mark="!" />
-          {c.acc && c.acc.length > 0 && (
+          <Lista seccion="cerrar" i={i} base={[...deModelo(c.req), ...deTipo(P.r)]} cls="al" mark="!" />
+          {(accesorios.lista.length > 0 || accesorios.activo) && (
             <>
               <p className="sp-sub">Accesorios para sumar a la propuesta</p>
-              <div className="chips">
-                {c.acc.map((x) => (
-                  <span className="chip" key={x}>
-                    {x}
-                  </span>
-                ))}
-              </div>
+              {accesorios.lista.length > 0 && (
+                <div className="chips">
+                  {accesorios.lista.map((e) => (
+                    <span className="chip" key={e.clave}>
+                      <Editable seccion="accesorios" i={i} e={e}>
+                        {e.titulo}
+                      </Editable>
+                    </span>
+                  ))}
+                </div>
+              )}
+              <Agregar seccion="accesorios" i={i} texto="+ Agregar accesorio" />
             </>
           )}
         </div>

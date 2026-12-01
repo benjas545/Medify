@@ -1,5 +1,9 @@
-/* Catálogo Medify · archivos de venta guardados en el catálogo (public/media/): pitch en audio, folletos, videos…
-   Se escuchan o se ven ahí mismo, y se pueden descargar para mandárselos al cliente. Lista en MEDIA (src/data/ventas.js). */
+/* Catálogo Medify · "Pitch y material de venta": audios, folletos, videos y links para vender.
+   Base: archivos guardados en el catálogo (public/media/, lista MEDIA en src/data/ventas.js).
+   El equipo puede sumar links o archivos (se guardan en el Notion) y editar o sacar cualquiera desde la ficha.
+   Se escuchan o se ven ahí mismo, y los del catálogo se pueden descargar para mandárselos al cliente. */
+import { MEDIA, mediaDe } from "../data/ventas.js";
+import { Agregar, Editable, useSeccion } from "./Aportes.jsx";
 import { Ext } from "./ui.jsx";
 
 const TIPO = [
@@ -19,41 +23,60 @@ export function Vista({ url, tipo, titulo }) {
   return null;
 }
 
-function Pieza({ m }) {
-  const [, tipo, etiqueta] = tipoDe(m.archivo);
+/* Un ítem: archivo del catálogo (archivoLocal), archivo subido al Notion (archivo) o link */
+function Pieza({ e, i }) {
+  const local = e.archivoLocal || null;
+  const subido = e.archivo && e.archivo.url ? e.archivo : null;
+  const url = local || subido?.url || "";
+  const [, tipo, etiqueta] = url ? tipoDe(local || subido.nombre) : [null, "link", "Link"];
   return (
     <div className={"medi medi-" + tipo}>
-      <div className="mt">{etiqueta}</div>
-      <b>{m.titulo}</b>
-      {m.nota && <p>{m.nota}</p>}
-      <Vista url={m.archivo} tipo={tipo} titulo={m.titulo} />
-      <div className="mf">
-        {(tipo === "pdf" || tipo === "img") && (
-          <Ext className="btn2 drv" href={m.archivo}>
-            Abrir
-          </Ext>
-        )}
-        <a className="btn2" href={m.archivo} download={nombre(m.archivo)}>
-          Descargar
-        </a>
-      </div>
+      <Editable seccion="media" i={i} e={e}>
+        <div className="mt">{etiqueta}</div>
+        <b>{e.titulo}</b>
+        {e.texto && <p>{e.texto}</p>}
+        {url && <Vista url={url} tipo={tipo} titulo={e.titulo} />}
+        <div className="mf">
+          {(tipo === "pdf" || tipo === "img" || (subido && tipo === "otro")) && (
+            <Ext className="btn2 drv" href={url}>
+              Abrir
+            </Ext>
+          )}
+          {local && (
+            <a className="btn2" href={local} download={nombre(local)}>
+              Descargar
+            </a>
+          )}
+          {!url && e.link && (
+            <Ext className="btn2 drv" href={e.link}>
+              Abrir
+            </Ext>
+          )}
+        </div>
+      </Editable>
     </div>
   );
 }
 
-export default function MediaVenta({ list }) {
-  if (!list.length) return null;
+export default function MediaVenta({ i }) {
+  const deTipo = new Set((MEDIA["tipo:" + i.ic] || []).map((m) => m.archivo));
+  const base = mediaDe(i).map((m) => ({ clave: m.archivo, titulo: m.titulo, texto: m.nota || "", archivoLocal: m.archivo, fuente: deTipo.has(m.archivo) ? "tipo" : "modelo" }));
+  const { lista, activo } = useSeccion("media", i, base);
+  if (!lista.length && !activo) return null;
   return (
     <div className="box mediabox">
       <h3>Pitch y material de venta</h3>
       <p className="note" style={{ margin: 0 }}>
-        Escuchalo antes de la reunión o descargalo para mandárselo al cliente.
+        {lista.length ? "Escuchalo antes de la reunión o mandáselo al cliente." : "Todavía no hay material para este equipo: sumá links del Drive, audios o folletos."}
       </p>
-      <div className="medl">
-        {list.map((m) => (
-          <Pieza key={m.archivo} m={m} />
-        ))}
-      </div>
+      {lista.length > 0 && (
+        <div className="medl">
+          {lista.map((e) => (
+            <Pieza key={e.clave} e={e} i={i} />
+          ))}
+        </div>
+      )}
+      <Agregar seccion="media" i={i} texto="+ Agregar link o archivo" />
     </div>
   );
 }

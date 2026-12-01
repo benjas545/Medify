@@ -1,5 +1,8 @@
-/* Catálogo Medify · pestaña "Servicio técnico" (y "Documentos" en Comercial): carpetas del Drive */
+/* Catálogo Medify · pestaña "Servicio técnico" (y "Documentos" en Comercial): carpetas del Drive,
+   más los links y archivos que agregó el equipo desde la ficha */
 import { Ext, NoteBox } from "../../components/ui.jsx";
+import { Agregar, Editable, useSeccion } from "../../components/Aportes.jsx";
+import { Vista, tipoDe } from "../../components/MediaVenta.jsx";
 
 /* Tipo de carpeta → [descripción, ícono SVG]. Orden de las tarjetas = orden de ORDER. */
 const SDK = {
@@ -42,43 +45,85 @@ const SDK = {
 };
 const ORDER = "inst cap man guide ds mant cal trb st med sw wifi gen key obs kit".split(" ");
 
+/* Tarjeta de algo que agregó el equipo (link o archivo), editable desde la ficha */
+function TarjetaEquipo({ e, i }) {
+  const arch = e.archivo && e.archivo.url ? e.archivo : null;
+  const [, tipo] = arch ? tipoDe(arch.nombre) : [null, "link"];
+  return (
+    <div className="box sdcard">
+      <Editable seccion="carpetas" i={i} e={e}>
+        <div className="sdh">
+          <span className="sdi">
+            <svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true">
+              {SDK.gen[1]}
+            </svg>
+          </span>
+          <h3>{e.titulo}</h3>
+        </div>
+        <p className="note">{e.texto || (arch ? "Archivo cargado por el equipo." : "Link cargado por el equipo.")}</p>
+        {arch && <Vista url={arch.url} tipo={tipo} titulo={e.titulo} />}
+        <div className="sdf">
+          <Ext className="btn2 drv" href={arch ? arch.url : e.link}>
+            {arch ? "Abrir" : "Abrir link"}
+          </Ext>
+        </div>
+      </Editable>
+    </div>
+  );
+}
+
 /* comercial: en la pestaña Documentos de Comercial no se muestran las carpetas que faltan (solo lo que se puede abrir o mandar) */
-export default function DriveTab({ tec, comercial = false }) {
-  if (tec.sdNone) return <NoteBox title="Sin información en el Drive">Por ahora no hay carpetas de instalación, capacitación ni manual para este modelo.</NoteBox>;
-  const L = tec.sd || [];
-  if (!L.length) return <NoteBox title="Links pendientes">Todavía no se cargaron las carpetas del Drive de este equipo.</NoteBox>;
+export default function DriveTab({ i, comercial = false }) {
+  const tec = i.tec;
+  const { lista } = useSeccion("carpetas", i, []);
+  const L = tec.sdNone ? [] : tec.sd || [];
   const has = (k) => L.some((x) => x[0] === k);
   /* Las carpetas estándar que faltan se muestran en gris, salvo que haya una carpeta general o de servicio técnico */
-  const miss = comercial || has("gen") || has("st") ? [] : [["inst", "Instalación"], ["cap", "Capacitación"], ["man", "Manual"]].filter((x) => !has(x[0]));
+  const miss = comercial || !L.length || has("gen") || has("st") ? [] : [["inst", "Instalación"], ["cap", "Capacitación"], ["man", "Manual"]].filter((x) => !has(x[0]));
   const all = [...L.map((x) => [...x, true]), ...miss.map((x) => [x[0], x[1], "", false])].sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]));
+  const total = all.length + lista.length;
   return (
-    <div className={"sdgrid n" + Math.min(all.length, 3)}>
-      {all.map(([k, n, u, ok], idx) => {
-        let [d, svg] = SDK[k] || SDK.gen;
-        if (k === "gen" && all.length > 1) d = "Información general del equipo.";
-        return (
-          <div className={"box sdcard" + (ok ? "" : " off")} key={idx}>
-            <div className="sdh">
-              <span className="sdi">
-                <svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true">
-                  {svg}
-                </svg>
-              </span>
-              <h3>{n}</h3>
-            </div>
-            <p className="note">{ok ? d : "No hay carpeta de este tipo en el Drive."}</p>
-            <div className="sdf">
-              {ok ? (
-                <Ext className="btn2 drv" href={u}>
-                  Abrir en el Drive
-                </Ext>
-              ) : (
-                <span className="noinfo">Sin información</span>
-              )}
-            </div>
-          </div>
-        );
-      })}
-    </div>
+    <>
+      {!total &&
+        (tec.sdNone ? (
+          <NoteBox title="Sin información en el Drive">Por ahora no hay carpetas de instalación, capacitación ni manual para este modelo.</NoteBox>
+        ) : (
+          <NoteBox title="Links pendientes">Todavía no se cargaron las carpetas del Drive de este equipo.</NoteBox>
+        ))}
+      {total > 0 && (
+        <div className={"sdgrid n" + Math.min(total, 3)}>
+          {all.map(([k, n, u, ok], idx) => {
+            let [d, svg] = SDK[k] || SDK.gen;
+            if (k === "gen" && all.length > 1) d = "Información general del equipo.";
+            return (
+              <div className={"box sdcard" + (ok ? "" : " off")} key={idx}>
+                <div className="sdh">
+                  <span className="sdi">
+                    <svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true">
+                      {svg}
+                    </svg>
+                  </span>
+                  <h3>{n}</h3>
+                </div>
+                <p className="note">{ok ? d : "No hay carpeta de este tipo en el Drive."}</p>
+                <div className="sdf">
+                  {ok ? (
+                    <Ext className="btn2 drv" href={u}>
+                      Abrir en el Drive
+                    </Ext>
+                  ) : (
+                    <span className="noinfo">Sin información</span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+          {lista.map((e) => (
+            <TarjetaEquipo key={e.clave} e={e} i={i} />
+          ))}
+        </div>
+      )}
+      <Agregar seccion="carpetas" i={i} texto="+ Agregar carpeta, link o archivo" />
+    </>
   );
 }

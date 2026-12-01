@@ -1,15 +1,19 @@
-/* Catálogo Medify · función de Vercel: material cargado desde la página, guardado en el Notion.
-   GET  /api/material  → lista del material "Publicado" (todas las fichas)
-   POST /api/material  → guarda un envío nuevo ya "Publicado": aparece en el catálogo sin revisión.
-                         Para corregirlo se edita en el Notion; para sacarlo, se pasa a "Rechazado" o se borra.
-                         Con Content-Type application/octet-stream, el cuerpo es un archivo (audio, PDF, imagen
-                         o video corto, hasta 4 MB) y los datos van en el encabezado x-material (JSON codificado).
+/* Catálogo Medify · función de Vercel: lo que el equipo agrega o edita desde la página, guardado en el Notion.
+   GET   /api/material          → todo lo "Publicado" (agregados y ediciones de todas las fichas)
+   POST  /api/material          → acción nueva sobre una sección de la ficha, publicada al instante:
+                                  agregar (ítem nuevo) · editar / borrar (cambia o esconde un texto que ya estaba).
+                                  Con Content-Type application/octet-stream, el cuerpo es un archivo (audio, PDF,
+                                  imagen o video corto, hasta 4 MB) y los datos van en el encabezado x-material.
+   PATCH /api/material?id=…     → edita o saca algo que agregó el equipo (la fila del Notion).
+   Las secciones y sus campos están en src/lib/secciones.js. Para deshacer cualquier cosa desde el Notion:
+   Estado → Rechazado (o borrar la fila).
 
    Variables de entorno (Vercel → Settings → Environment Variables, o .env.local para probar):
    NOTION_TOKEN        clave de la integración del Notion (secreta)
    NOTION_MATERIAL_DB  id de la base "Material del catálogo - Medify"
-   MATERIAL_CLAVE      opcional: clave del equipo que se pide para enviar material */
-import { ITEMS } from "../src/data/datos.js";
+   MATERIAL_CLAVE      opcional: clave del equipo que se pide para enviar */
+import { ITEMS, GRP } from "../src/data/datos.js";
+import { SECCIONES, accionesDe, claveAlcance, seccionDeTipo, seccionPorNombre } from "../src/lib/secciones.js";
 import { rompeReglas } from "./_reglas.js";
 
 /* NOTION_API_URL solo se usa en pruebas, para apuntar a un Notion falso */
@@ -28,12 +32,10 @@ const MIME = {
 };
 
 export const AREAS = { com: "Comercial", tec: "Servicio técnico" };
-export const TIPOS = {
-  com: ["Link", "Archivo", "Dato para vender", "Objeción"],
-  tec: ["Link", "Archivo", "Consulta resuelta"],
-};
-const LIM = { titulo: 140, texto: 1500, link: 500, autor: 60 };
-const LIM_TEXTO_ARCHIVO = 500; // con archivo, los datos viajan en un encabezado: el detalle es más corto
+const ACCION = { agregar: "Agregar", editar: "Editar", borrar: "Borrar" };
+const LIM_AUTOR = 60;
+const LIM_ORIGINAL = 2000;
+const LIM_LINK = 500;
 
 const notion = async (path, body, { method = "POST", version = VERSION } = {}) => {
   const r = await fetch(notionUrl() + path, {
@@ -43,7 +45,7 @@ const notion = async (path, body, { method = "POST", version = VERSION } = {}) =
       "Notion-Version": version,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(body),
+    ...(body ? { body: JSON.stringify(body) } : {}),
   });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`Notion ${r.status}: ${data.message || "error"}`);
@@ -52,17 +54,21 @@ const notion = async (path, body, { method = "POST", version = VERSION } = {}) =
 
 const txt = (p) => (p?.title || p?.rich_text || []).map((t) => t.plain_text).join("");
 const rich = (s) => (s ? [{ type: "text", text: { content: s } }] : []);
+const sinGuiones = (id) => String(id || "").replace(/-/g, "").toLowerCase();
 
 /* Una página del Notion → lo que necesita la página del catálogo */
 const aItem = (pg) => {
   const p = pg.properties;
-  const area = Object.keys(AREAS).find((k) => AREAS[k] === p["Área"]?.select?.name);
+  const area = Object.keys(AREAS).find((k) => AREAS[k] === p["Área"]?.select?.name) || "com";
   const f = p["Archivo"]?.files?.[0];
+  const accion = Object.keys(ACCION).find((k) => ACCION[k] === p["Acción"]?.select?.name) || "agregar";
   return {
     id: pg.id,
     equipo: txt(p["Equipo"]),
-    area: area || "com",
-    tipo: p["Tipo"]?.select?.name || "Link",
+    area,
+    seccion: seccionPorNombre(p["Sección"]?.select?.name) || seccionDeTipo(p["Tipo"]?.select?.name, area),
+    accion,
+    original: txt(p["Original"]),
     titulo: txt(p["Título"]),
     texto: txt(p["Texto"]),
     link: p["Link"]?.url || "",
@@ -83,39 +89,62 @@ async function listar() {
       page_size: 100,
       ...(cursor ? { start_cursor: cursor } : {}),
     });
-    out.push(...r.results.map(aItem));
+    out.push(...r.results.map(aItem).filter((x) => x.seccion));
     cursor = r.has_more ? r.next_cursor : null;
   } while (cursor);
   return out;
 }
 
-/* Revisa un envío. Devuelve [error, datosLimpios] */
-export function validar(b) {
+/* Revisa el contenido de una sección (título, texto y link). Devuelve un mensaje de error o null. */
+function revisarContenido(sec, { titulo, texto, link }, { conFuente = false } = {}) {
+  const cfg = SECCIONES[sec];
+  if (titulo.length < 3) return `Completá «${cfg.titulo.label}» (al menos 3 letras).`;
+  if (titulo.length > cfg.titulo.max) return `«${cfg.titulo.label}» es demasiado largo (máximo ${cfg.titulo.max} caracteres).`;
+  if (cfg.texto) {
+    if (!cfg.texto.opcional && !texto) return `Completá «${cfg.texto.label}».`;
+    if (texto.length > cfg.texto.max) return `«${cfg.texto.label}» es demasiado largo (máximo ${cfg.texto.max} caracteres).`;
+  } else if (texto) return "Esta sección no lleva un segundo texto.";
+  if (link && !cfg.fuente) return "Esta sección no lleva link.";
+  if (link && (link.length > LIM_LINK || !/^https:\/\/[^\s]+$/i.test(link))) return "El link tiene que empezar con https://";
+  if (conFuente && cfg.fuente && !link) return "Pegá el link o elegí un archivo.";
+  if (rompeReglas(titulo + " " + texto + " " + link)) return "El catálogo no publica contraseñas ni montos de dinero. Sacalos del texto y volvé a enviar.";
+  return null;
+}
+
+/* Revisa una acción nueva (POST). Devuelve [error, datosLimpios] */
+export function validar(b, { conArchivo = false } = {}) {
   const s = (v, max) => String(v ?? "").trim().slice(0, max + 1);
+  const ficha = ITEMS.find((i) => i.id === s(b.equipo, 80));
+  if (!ficha) return ["El equipo no existe en el catálogo."];
+  const seccion = s(b.seccion, 20);
+  const cfg = SECCIONES[seccion];
+  if (!cfg) return ["Sección no válida."];
+  const accion = s(b.accion || "agregar", 10);
+  if (!accionesDe(seccion).includes(accion)) return ["Esa acción no se puede hacer en esta sección."];
+  const alcance = s(b.alcance || "modelo", 10);
+  if (!["modelo", "tipo"].includes(alcance)) return ["Alcance no válido."];
   const d = {
-    equipo: s(b.equipo, 80),
-    area: s(b.area, 5),
-    tipo: s(b.tipo, 40),
-    titulo: s(b.titulo, LIM.titulo),
-    texto: s(b.texto, LIM.texto),
-    link: s(b.link, LIM.link),
-    autor: s(b.autor, LIM.autor),
+    ficha,
+    seccion,
+    accion,
+    alcance,
+    original: s(b.original, LIM_ORIGINAL),
+    titulo: s(b.titulo, 700),
+    texto: s(b.texto, 1600),
+    link: s(b.link, LIM_LINK),
+    autor: s(b.autor, LIM_AUTOR),
   };
-  const item = ITEMS.find((i) => i.id === d.equipo);
-  if (!item) return ["El equipo no existe en el catálogo."];
-  if (!AREAS[d.area]) return ["Área no válida."];
-  if (!TIPOS[d.area].includes(d.tipo)) return ["Tipo de material no válido."];
-  if (d.titulo.length < 3) return ["Escribí un título (al menos 3 letras)."];
   if (!d.autor) return ["Escribí tu nombre."];
-  for (const k of ["titulo", "texto", "link", "autor"]) if (d[k].length > LIM[k]) return [`El campo es demasiado largo (máximo ${LIM[k]} caracteres).`];
-  if (d.tipo === "Link" && !d.link) return ["Pegá el link."];
-  if (d.tipo === "Archivo" && d.link) return ["Un archivo no lleva link."];
-  if (d.tipo === "Archivo" && d.texto.length > LIM_TEXTO_ARCHIVO) return [`El detalle es demasiado largo (máximo ${LIM_TEXTO_ARCHIVO} caracteres).`];
-  if (d.link && !/^https:\/\/[^\s]+$/i.test(d.link)) return ["El link tiene que empezar con https://"];
-  if (d.tipo !== "Link" && d.tipo !== "Archivo" && !d.texto) return ["Completá el texto."];
-  if (rompeReglas(d.titulo + " " + d.texto + " " + d.link))
-    return ["El catálogo no publica contraseñas ni montos de dinero. Sacalos del texto y volvé a enviar."];
-  return [null, { ...d, modelo: `${item.marca} ${item.modelo}` }];
+  if (d.autor.length > LIM_AUTOR) return ["El nombre es demasiado largo."];
+  if (accion === "agregar" && d.original) return ["Para agregar no hace falta el texto original."];
+  if (accion !== "agregar" && !d.original) return ["Falta el texto original que se edita o se borra."];
+  if (d.original.length > LIM_ORIGINAL) return ["El texto original es demasiado largo."];
+  if (conArchivo && (accion !== "agregar" || !cfg.fuente)) return ["Los archivos solo se agregan en las secciones de material o carpetas."];
+  if (accion === "borrar") return [null, { ...d, titulo: "", texto: "", link: "" }];
+  const error = revisarContenido(seccion, d, { conFuente: accion === "agregar" && !conArchivo });
+  if (error) return [error];
+  if (conArchivo && d.link) return ["Un archivo no lleva link."];
+  return [null, d];
 }
 
 /* Sube el archivo al Notion (crear la subida + enviar el contenido). Devuelve el id de la subida. */
@@ -134,21 +163,24 @@ async function subirArchivo(buf, nombre, mime) {
 }
 
 async function guardar(d) {
-  let pg = await notion("/pages", {
-    parent: { database_id: process.env.NOTION_MATERIAL_DB },
-    properties: {
-      "Título": { title: rich(d.titulo) },
-      Equipo: { rich_text: rich(d.equipo) },
-      Modelo: { rich_text: rich(d.modelo) },
-      "Área": { select: { name: AREAS[d.area] } },
-      Tipo: { select: { name: d.tipo } },
-      Link: { url: d.link || null },
-      Texto: { rich_text: rich(d.texto) },
-      "Cargado por": { rich_text: rich(d.autor) },
-      /* Con archivo, la fila queda oculta hasta que el archivo esté adjunto: si algo falla, no aparece rota */
-      Estado: { select: { name: d.archivoId ? "Pendiente" : "Publicado" } },
-    },
-  });
+  const cfg = SECCIONES[d.seccion];
+  const { ficha } = d;
+  const props = {
+    "Título": { title: rich(d.accion === "borrar" ? "Borrar: " + d.original.slice(0, 120) : d.titulo) },
+    Equipo: { rich_text: rich(claveAlcance(ficha, d.alcance)) },
+    Modelo: { rich_text: rich(d.alcance === "tipo" ? `Todos: ${GRP[ficha.ic]}` : `${ficha.marca} ${ficha.modelo}`) },
+    "Área": { select: { name: AREAS[cfg.area] } },
+    "Sección": { select: { name: cfg.nombre } },
+    "Acción": { select: { name: ACCION[d.accion] } },
+    Original: { rich_text: rich(d.original) },
+    Link: { url: d.link || null },
+    Texto: { rich_text: rich(d.texto) },
+    "Cargado por": { rich_text: rich(d.autor) },
+    /* Con archivo, la fila queda oculta hasta que el archivo esté adjunto: si algo falla, no aparece rota */
+    Estado: { select: { name: d.archivoId ? "Pendiente" : "Publicado" } },
+  };
+  if (cfg.fuente && d.accion === "agregar") props.Tipo = { select: { name: d.archivoId ? "Archivo" : "Link" } };
+  let pg = await notion("/pages", { parent: { database_id: process.env.NOTION_MATERIAL_DB }, properties: props });
   if (d.archivoId) {
     pg = await notion(
       `/pages/${pg.id}`,
@@ -162,6 +194,31 @@ async function guardar(d) {
     );
   }
   return pg;
+}
+
+/* Edita o saca algo que agregó el equipo (una fila de la base del material) */
+async function modificar(id, b) {
+  const pg = await notion(`/pages/${id}`, null, { method: "GET" });
+  if (sinGuiones(pg.parent?.database_id) !== sinGuiones(process.env.NOTION_MATERIAL_DB)) return [404, { error: "No se encontró ese material." }];
+  const item = aItem(pg);
+  if (item.accion !== "agregar" || !item.seccion) return [400, { error: "Solo se puede modificar lo que agregó el equipo." }];
+  const accion = String(b.accion || "");
+  if (accion === "borrar") {
+    await notion(`/pages/${id}`, { properties: { Estado: { select: { name: "Rechazado" } } } }, { method: "PATCH" });
+    return [200, { ok: true }];
+  }
+  if (accion !== "editar") return [400, { error: "Acción no válida." }];
+  const s = (v, max) => String(v ?? "").trim().slice(0, max + 1);
+  const d = { titulo: s(b.titulo, 700), texto: s(b.texto, 1600), link: s(b.link, LIM_LINK) };
+  /* Un ítem con archivo conserva su archivo: no hace falta link */
+  const error = revisarContenido(item.seccion, d, { conFuente: !item.archivo });
+  if (error) return [400, { error }];
+  const nuevo = await notion(
+    `/pages/${id}`,
+    { properties: { "Título": { title: rich(d.titulo) }, Texto: { rich_text: rich(d.texto) }, Link: { url: d.link || null } } },
+    { method: "PATCH" },
+  );
+  return [200, { ok: true, item: aItem(nuevo) }];
 }
 
 /* Cuerpo binario del pedido (Vercel ya lo entrega como Buffer; en local se lee del stream) */
@@ -184,16 +241,29 @@ const limpiarNombre = (n) =>
     .trim()
     .slice(-120) || "archivo";
 
+const cuerpoJson = (req) => (typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {});
+
 export default async function handler(req, res) {
   const configurado = Boolean(process.env.NOTION_TOKEN && process.env.NOTION_MATERIAL_DB);
   const requiereClave = Boolean(process.env.MATERIAL_CLAVE);
   if (!configurado) return res.status(503).json({ error: "no-configurado" });
+  const claveMal = (b) => requiereClave && b.clave !== process.env.MATERIAL_CLAVE;
 
   try {
     if (req.method === "GET") {
       res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
       return res.status(200).json({ items: await listar(), requiereClave });
     }
+
+    if (req.method === "PATCH") {
+      const id = String(req.query?.id || "");
+      if (!/^[0-9a-f-]{32,36}$/i.test(id)) return res.status(400).json({ error: "Falta el material a modificar." });
+      const b = cuerpoJson(req);
+      if (claveMal(b)) return res.status(401).json({ error: "La clave del equipo no es correcta." });
+      const [code, out] = await modificar(id, b);
+      return res.status(code).json(out);
+    }
+
     if (req.method === "POST") {
       const esArchivo = String(req.headers?.["content-type"] || "").startsWith("application/octet-stream");
       let b;
@@ -205,12 +275,12 @@ export default async function handler(req, res) {
           return res.status(400).json({ error: "Faltan los datos del archivo." });
         }
         buf = await cuerpoBinario(req);
-      } else b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+      } else b = cuerpoJson(req);
       if (b.web) return res.status(200).json({ ok: true }); // campo trampa: lo completan solo los robots
-      if (requiereClave && b.clave !== process.env.MATERIAL_CLAVE) return res.status(401).json({ error: "La clave del equipo no es correcta." });
-      const [error, d] = validar(b);
+      if (claveMal(b)) return res.status(401).json({ error: "La clave del equipo no es correcta." });
+      const [error, d] = validar(b, { conArchivo: esArchivo });
       if (error) return res.status(400).json({ error });
-      if (d.tipo === "Archivo") {
+      if (esArchivo) {
         if (!buf || !buf.length) return res.status(400).json({ error: "Elegí un archivo." });
         if (buf.length > MAX_ARCHIVO) return res.status(413).json({ error: "El archivo pesa más de 4 MB. Subilo al Drive y cargá el link." });
         const nombre = limpiarNombre(b.archivoNombre);
@@ -219,11 +289,12 @@ export default async function handler(req, res) {
           return res.status(400).json({ error: "Ese tipo de archivo no se puede subir. Usá audio (.ogg, .mp3, .m4a), PDF, imagen o video corto (.mp4)." });
         d.archivoId = await subirArchivo(buf, nombre, MIME[ext]);
         d.archivoNombre = nombre;
-      } else if (buf) return res.status(400).json({ error: "Para subir un archivo, elegí el tipo Archivo." });
+      }
       const pg = await guardar(d);
       return res.status(201).json({ ok: true, item: aItem(pg) });
     }
-    res.setHeader("Allow", "GET, POST");
+
+    res.setHeader("Allow", "GET, POST, PATCH");
     return res.status(405).json({ error: "Método no permitido." });
   } catch (e) {
     console.error(e);
@@ -231,6 +302,7 @@ export default async function handler(req, res) {
       return res.status(502).json({
         error: "El Notion no dio permiso. Revisá que la integración tenga «Leer», «Insertar» y «Actualizar contenido», y acceso a la base del material.",
       });
+    if (/Notion 404/.test(e.message)) return res.status(404).json({ error: "No se encontró ese material en el Notion." });
     return res.status(502).json({ error: "No se pudo conectar con el Notion. Probá de nuevo en un rato." });
   }
 }

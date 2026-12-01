@@ -391,18 +391,22 @@ main{padding-top:24px}
 /* material cargado desde la página */
 .gf select{border:1px solid var(--line2);border-radius:6px;padding:10px 12px;font:15px var(--body);background:var(--card);color:var(--ink)}
 .gf select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--tint3)}
-.matbox{display:grid;gap:14px}
-.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
-.mhead h3{margin:0 0 4px}
-.matform{margin:0;max-width:none}
-.matl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-.mati{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--card);display:grid;gap:6px;align-content:start}
-.mati .mt{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal-t)}
-.mati b{font-weight:600;color:var(--ink)}
-.mati p{margin:0;color:var(--ink2);font-size:14.5px;line-height:1.5}
-.mati .mf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
-.mati .mf .note{margin:0;font-size:12.5px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+/* agregar, editar y borrar desde la ficha */
+.addb{border:1px dashed var(--line2);background:transparent;color:var(--tt);border-radius:8px;padding:7px 12px;font:600 13.5px var(--body);margin-top:10px;cursor:pointer}
+.addb:hover{border-color:var(--primary);background:var(--tint2)}
+.acts{display:inline-flex;gap:2px;margin-left:6px;vertical-align:1px;opacity:0;transition:opacity .15s}
+li:hover .acts,.sp-o:hover .acts,.sp-pitch:hover .acts,.chip:hover .acts,.medi:hover .acts,.sdcard:hover .acts,.fb:hover .acts,.acts:focus-within{opacity:1}
+.act{border:0;background:transparent;color:var(--muted);border-radius:5px;width:22px;height:22px;font-size:13px;line-height:1;cursor:pointer;padding:0}
+.act:hover{background:var(--tint3);color:var(--tt)}
+.por{font-size:11.5px;color:var(--muted);margin-left:6px;white-space:nowrap}
+.aform{margin:10px 0 4px;max-width:none;padding:14px 16px;gap:10px}
+.aform-t{font:600 14px var(--display);color:var(--tt)}
+.aform-q{margin:0;color:var(--ink2)}
+.aopts{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+.aopts label{display:flex;gap:6px;align-items:center;font-weight:400}
+.arow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.btn1.danger{background:var(--crit)}
 /* archivos de venta (pitch en audio, folletos…) */
 .mediabox{display:grid;gap:12px}
 .mediabox h3{margin:0}
@@ -411,8 +415,7 @@ main{padding-top:24px}
 .medi .mt{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal-t)}
 .medi b{font-weight:600;color:var(--ink)}
 .medi p{margin:0;color:var(--ink2);font-size:14.5px;line-height:1.5}
-.medi audio,.medi video,.mati audio,.mati video{width:100%}
-.mati video,.mati img{border-radius:6px;max-height:240px;max-width:100%;object-fit:contain;background:var(--card)}
+.medi audio,.medi video,.sdcard audio,.sdcard video{width:100%}
 .medi video,.medi img{border-radius:6px;max-height:260px;object-fit:contain;background:var(--card)}
 .medi .mf{display:flex;gap:8px;flex-wrap:wrap}
 .medi .mf a{text-decoration:none}

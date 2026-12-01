@@ -1,19 +1,5 @@
-/* Catálogo Medify · material cargado desde la página (se guarda en el Notion a través de /api/material) */
-
-/* Tipos de material por área, con los textos del formulario */
-export const TIPOS = {
-  com: [
-    { v: "Link", label: "Link (carpeta del Drive, folleto, video…)", titulo: "Qué es", ph: "Ej.: Folleto 2026 en PDF", texto: "Detalle (opcional)", link: true },
-    { v: "Archivo", label: "Archivo (audio, PDF, imagen o video corto)", titulo: "Qué es", ph: "Ej.: Pitch de 1 minuto", texto: "Detalle (opcional)", archivo: true },
-    { v: "Dato para vender", label: "Dato para vender", titulo: "Título", ph: "Ej.: Ventaja frente a la competencia", texto: "El dato" },
-    { v: "Objeción", label: "Objeción y cómo responder", titulo: "Qué dice el cliente", ph: "Ej.: Es muy caro para mi clínica", texto: "Cómo responder" },
-  ],
-  tec: [
-    { v: "Link", label: "Link (carpeta del Drive, manual, video…)", titulo: "Qué es", ph: "Ej.: Video de calibración", texto: "Detalle (opcional)", link: true },
-    { v: "Archivo", label: "Archivo (audio, PDF, imagen o video corto)", titulo: "Qué es", ph: "Ej.: Pitch de 1 minuto", texto: "Detalle (opcional)", archivo: true },
-    { v: "Consulta resuelta", label: "Consulta resuelta", titulo: "Problema o consulta", ph: "Ej.: No enciende después de un corte de luz", texto: "Solución" },
-  ],
-};
+/* Catálogo Medify · lo que el equipo agrega o edita desde la página (se guarda en el Notion vía /api/material) */
+import { SECCIONES } from "./secciones.js";
 
 const API = "/api/material";
 
@@ -21,6 +7,43 @@ const API = "/api/material";
 export const MAX_ARCHIVO = 4 * 1024 * 1024;
 export const ACEPTA = ".ogg,.oga,.opus,.mp3,.m4a,.aac,.wav,.mp4,.webm,.mov,.pdf,.png,.jpg,.jpeg,.gif,.webp";
 export const pesoLegible = (b) => (b >= 1024 * 1024 ? (b / 1024 / 1024).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
+
+/* Arma una sección de la ficha: contenido base + ediciones y borrados + lo que agregó el equipo.
+   base: [{ clave, titulo, texto?, link?, archivo?, fuente: "tipo" | "modelo", ... }]
+   Se aplica primero lo que vale para todo el tipo de equipo y después lo de este modelo (que tiene prioridad). */
+export function armar(items, { seccion, ficha, base }) {
+  const mios = items.filter((m) => m.seccion === seccion && (m.equipo === ficha.id || m.equipo === "tipo:" + ficha.ic));
+  const orden = [...mios.filter((m) => m.equipo.startsWith("tipo:")), ...mios.filter((m) => !m.equipo.startsWith("tipo:"))];
+  const lista = base.map((b) => ({ ...b, origen: "base" }));
+  for (const m of orden) {
+    if (m.accion === "agregar") {
+      lista.push({
+        clave: m.id,
+        id: m.id,
+        titulo: m.titulo,
+        texto: m.texto,
+        link: m.link,
+        archivo: m.archivo,
+        origen: "equipo",
+        autor: m.autor,
+        alcance: m.equipo.startsWith("tipo:") ? "tipo" : "modelo",
+      });
+      continue;
+    }
+    const k = lista.findIndex((x) => x.origen === "base" && x.clave === m.original);
+    if (k < 0) continue; // el texto original ya no está en la ficha: la edición no aplica
+    if (m.accion === "borrar") lista.splice(k, 1);
+    else if (m.accion === "editar")
+      lista[k] = {
+        ...lista[k],
+        titulo: m.titulo,
+        texto: SECCIONES[seccion].texto ? m.texto : lista[k].texto,
+        link: m.link || lista[k].link,
+        editado: m.autor || "equipo",
+      };
+  }
+  return lista;
+}
 
 /* Devuelve { estado: "ok" | "off" | "error", items, requiereClave } */
 export async function cargarMaterial() {
@@ -35,31 +58,41 @@ export async function cargarMaterial() {
   }
 }
 
-/* Devuelve { ok, item } (el material ya publicado) o { error } */
-export async function enviarMaterial(datos) {
+const respuesta = async (r, porDefecto) => {
+  if (r.status === 413) return { error: "El archivo pesa más de 4 MB. Subilo al Drive y cargá el link." };
+  const d = await r.json().catch(() => ({}));
+  return r.ok ? { ok: true, item: d.item } : { error: d.error || porDefecto };
+};
+
+/* Acción nueva (agregar, o editar/borrar un texto base). Devuelve { ok, item } o { error } */
+export async function enviar(datos) {
   try {
     const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos) });
-    const d = await r.json().catch(() => ({}));
-    return r.ok ? { ok: true, item: d.item } : { error: d.error || "No se pudo enviar. Probá de nuevo." };
+    return await respuesta(r, "No se pudo guardar. Probá de nuevo.");
   } catch {
     return { error: "No hay conexión. Probá de nuevo." };
   }
 }
 
-/* Sube un archivo con sus datos. Devuelve { ok, item } o { error } */
+/* Agrega un archivo (audio, PDF, imagen o video corto) en una sección de material o carpetas */
 export async function enviarArchivo(datos, file) {
   try {
     const r = await fetch(API, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/octet-stream",
-        "x-material": encodeURIComponent(JSON.stringify({ ...datos, archivoNombre: file.name })),
-      },
+      headers: { "Content-Type": "application/octet-stream", "x-material": encodeURIComponent(JSON.stringify({ ...datos, archivoNombre: file.name })) },
       body: file,
     });
-    if (r.status === 413) return { error: "El archivo pesa más de 4 MB. Subilo al Drive y cargá el link." };
-    const d = await r.json().catch(() => ({}));
-    return r.ok ? { ok: true, item: d.item } : { error: d.error || "No se pudo subir el archivo. Probá de nuevo." };
+    return await respuesta(r, "No se pudo subir el archivo. Probá de nuevo.");
+  } catch {
+    return { error: "No hay conexión. Probá de nuevo." };
+  }
+}
+
+/* Edita o saca algo que agregó el equipo (accion: "editar" | "borrar") */
+export async function modificar(id, datos) {
+  try {
+    const r = await fetch(`${API}?id=${encodeURIComponent(id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos) });
+    return await respuesta(r, "No se pudo guardar. Probá de nuevo.");
   } catch {
     return { error: "No hay conexión. Probá de nuevo." };
   }

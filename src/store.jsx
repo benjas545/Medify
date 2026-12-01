@@ -36,6 +36,8 @@ export function AppProvider({ children }) {
   }, []);
   /* Lo que se acaba de enviar se muestra al instante, sin esperar a que el Notion lo devuelva */
   const sumarMaterial = useCallback((item) => setMaterial((m) => ({ ...m, items: [...m.items, item] })), []);
+  const cambiarMaterial = useCallback((item) => setMaterial((m) => ({ ...m, items: m.items.map((x) => (x.id === item.id ? item : x)) })), []);
+  const quitarMaterial = useCallback((id) => setMaterial((m) => ({ ...m, items: m.items.filter((x) => x.id !== id) })), []);
 
   const toast = useCallback((text) => {
     setToastMsg({ text, open: true });
@@ -92,7 +94,7 @@ export function AppProvider({ children }) {
     recent, addRecent,
     toast, toastMsg,
     gloss, glRx, userTerms, addTerm, removeTerm, glOpen, setGlOpen,
-    material, sumarMaterial,
+    material, sumarMaterial, cambiarMaterial, quitarMaterial,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -5,7 +5,7 @@ Catálogo web interno de **equipamiento veterinario** de Medify. Reúne en un so
 - **Comercial** (objetivo: cerrar ventas): guía "Para vender" por equipo, especificaciones y documentos.
 - **Servicio técnico** (objetivo: resolver problemas rápido): carpetas del Drive (instalación, capacitación, manual, etc.) y el registro de problemas resueltos del Notion.
 
-Es una app web hecha con **React + Vite**. El resultado del build es un sitio **estático** (HTML, CSS y JS) que se publica en Vercel. La única parte con servidor es una función de Vercel que guarda en el Notion el material que carga el equipo desde la página (ver "Material del equipo").
+Es una app web hecha con **React + Vite**. El resultado del build es un sitio **estático** (HTML, CSS y JS) que se publica en Vercel. La única parte con servidor es una función de Vercel que guarda en el Notion lo que el equipo agrega o edita desde la página (ver "Editar la ficha desde la página").
 
 > Proyecto armado durante la pasantía en Medify. Prioridad de diseño: **computadora de escritorio**; el uso en celular no es prioridad por ahora.
 
@@ -77,13 +77,17 @@ El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-co
 - Términos técnicos explicados en palabras simples. En las fichas aparecen subrayados con puntos y se pueden tocar.
 - Se pueden **agregar términos** desde la página del glosario (se guardan en el navegador de cada usuario, clave `medify-glosario`) y exportarlos para sumarlos al código.
 
-### Material del equipo (carga desde la página)
-- Al pie de "Para vender" (Comercial) y de "Servicio técnico" hay un cuadro **"Material del equipo"** con lo que cargó el equipo para ese modelo y un botón **"+ Agregar material"**.
-- Comercial puede cargar: links (carpeta del Drive, folleto, video), **archivos** (audio, PDF, imagen o video corto, hasta 4 MB), datos para vender y objeciones con su respuesta. Servicio técnico: links, archivos y consultas resueltas.
-- Los **archivos** se suben desde la página y quedan adjuntos en la columna **Archivo** de la base del Notion. En la ficha, los audios y videos se reproducen ahí mismo, y los PDF e imágenes se abren con un botón. El límite de 4 MB lo pone Vercel (no deja pasar archivos más grandes por la función): alcanza para audios y PDF; los videos largos van como link del Drive. Los links a archivos del Notion son temporales (duran 1 hora): si un audio deja de reproducirse en una pestaña abierta hace mucho, alcanza con recargar.
-- Lo cargado se guarda en la base del Notion **"Material del catálogo - Medify"** ya como **Publicado**, sin revisión: quien lo envía lo ve al instante y el resto del equipo en menos de un minuto. Para corregirlo se edita en el Notion; para sacarlo de la página, se pasa a **Rechazado** (o se borra).
-- La función rechaza textos con contraseñas o montos de dinero, links que no empiecen con `https://`, archivos de más de 4 MB o de formatos no permitidos (solo audio, video, PDF e imagen) y envíos de robots. Opcionalmente pide una **clave del equipo** (`MATERIAL_CLAVE`).
-- Si la función no está configurada (sección 10.1), el cuadro no aparece y el resto del sitio funciona igual.
+### Editar la ficha desde la página
+- Cada sección tiene un botón **"+ Agregar"** al pie, y cada ítem tiene **✎** (editar) y **✕** (sacar), que aparecen al pasar el mouse.
+- Secciones de **Para vender**: En pocas palabras (solo editar), Pitch y material de venta (links o archivos), Preguntá para entender la necesidad, Qué destacar, Si el cliente dice o pregunta, Antes de cerrar y Accesorios. En **Servicio técnico**: carpetas del Drive (links o archivos) y Problemas.
+- Al agregar, editar o sacar un texto de la guía se elige el alcance: **solo este modelo** o **todos los modelos del tipo** (por ejemplo, todos los digitalizadores). Lo de un modelo tiene prioridad sobre lo de todo el tipo.
+- **Agregar** suma un ítem nuevo. **Editar o sacar un texto de la guía** no cambia el código: guarda en el Notion "este texto se reemplaza por este otro" (o "se oculta"). **Editar o sacar algo que agregó el equipo** modifica directamente esa fila del Notion (sacar = Estado "Rechazado").
+- Lo agregado se marca con "· Nombre" y lo editado con "editado · Nombre", para distinguirlo del contenido base.
+- Los **archivos** (audio, PDF, imagen o video corto, hasta 4 MB) quedan adjuntos en la columna **Archivo** de la base del Notion. Los audios y videos se reproducen en la ficha; los PDF e imágenes se abren con un botón. El límite lo pone Vercel; los videos largos van como link del Drive. Los links a archivos del Notion duran 1 hora: si un audio deja de reproducirse en una pestaña abierta hace mucho, alcanza con recargar.
+- Todo se guarda en la base del Notion **"Material del catálogo - Medify"** (columnas Sección, Acción, Original, Equipo) ya **Publicado**, sin revisión: quien lo hace lo ve al instante y el resto del equipo en menos de un minuto. Para deshacer cualquier cosa desde el Notion: pasar el Estado a **Rechazado** o borrar la fila.
+- La función rechaza textos con contraseñas o montos de dinero, links que no empiecen con `https://`, archivos de más de 4 MB o de formatos no permitidos y envíos de robots, y pide la **clave del equipo** (`MATERIAL_CLAVE`) si está configurada.
+- No se editan desde la página: las carpetas del Drive y las consultas del Notion que ya estaban (se cambian en el código o en el Notion de FAQs), "Ideal para", "Respaldo de Medify" y Especificaciones. Lo que se agrega o edita desde la página tampoco entra en el buscador.
+- Si la función no está configurada (sección 10.1), la ficha se ve igual que antes y no aparecen los botones.
 
 ### Modo oscuro
 - Interruptor "Modo oscuro" en el encabezado. Se recuerda por navegador (clave `localStorage` `medify-tema`).
