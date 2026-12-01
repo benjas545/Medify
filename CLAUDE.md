@@ -20,7 +20,7 @@ Prioridad: computadora de escritorio; el celular no es prioridad.
 - `src/views/` — una vista por pantalla (`Home`, `Category`, `Item`, `Glossary`); `views/tabs/` tiene las pestañas de la ficha.
 - `src/styles/estilos.css` — estilos. El modo oscuro se define con variables CSS al final (`html[data-theme="dark"]`).
 - `public/` — archivos que se copian tal cual (favicon, robots.txt).
-- `api/material.js` — única función de servidor (Vercel): lee el material "Publicado" y guarda envíos como "Pendiente" en la base del Notion "Material del catálogo - Medify". Variables: `NOTION_TOKEN`, `NOTION_MATERIAL_DB`, `MATERIAL_CLAVE` (opcional); ver `.env.example`. `vite.config.js` la atiende también en `npm run dev`.
+- `api/material.js` — única función de servidor (Vercel): lee el material "Publicado" y guarda los envíos ya como "Publicado" (sin revisión; "Rechazado" lo saca de la página) en la base del Notion "Material del catálogo - Medify". Variables: `NOTION_TOKEN`, `NOTION_MATERIAL_DB`, `MATERIAL_CLAVE` (opcional); ver `.env.example`. `vite.config.js` la atiende también en `npm run dev`.
 - `api/_reglas.js` — patrones prohibidos (contraseñas, montos); los usan la función y `npm run check`. Si se cambian, correr el check: `pass:true` de los datos es válido.
 - `src/lib/material.js` + `src/components/Material.jsx` — cuadro "Material del equipo" y formulario, al pie de la primera pestaña de cada área.
 

@@ -80,7 +80,7 @@ El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-co
 ### Material del equipo (carga desde la página)
 - Al pie de "Para vender" (Comercial) y de "Servicio técnico" hay un cuadro **"Material del equipo"** con lo que cargó el equipo para ese modelo y un botón **"+ Agregar material"**.
 - Comercial puede cargar: links (carpeta del Drive, folleto, video), datos para vender y objeciones con su respuesta. Servicio técnico: links y consultas resueltas.
-- Lo cargado va a la base del Notion **"Material del catálogo - Medify"** como **Pendiente**. Se muestra en el catálogo recién cuando alguien lo pasa a **Publicado** en el Notion (tarda hasta un minuto en verse). **Rechazado** lo descarta. Los textos se pueden corregir directamente en el Notion.
+- Lo cargado se guarda en la base del Notion **"Material del catálogo - Medify"** ya como **Publicado**, sin revisión: quien lo envía lo ve al instante y el resto del equipo en menos de un minuto. Para corregirlo se edita en el Notion; para sacarlo de la página, se pasa a **Rechazado** (o se borra).
 - La función rechaza textos con contraseñas o montos de dinero, links que no empiecen con `https://` y envíos de robots. Opcionalmente pide una **clave del equipo** (`MATERIAL_CLAVE`).
 - Si la función no está configurada (sección 10.1), el cuadro no aparece y el resto del sitio funciona igual.
 
@@ -335,7 +335,7 @@ Requiere conexión a internet solo para las tipografías (Google Fonts) y para a
 3. **Cargar las variables en Vercel.** *Settings → Environment Variables*:
    - `NOTION_TOKEN`: la clave secreta del paso 1.
    - `NOTION_MATERIAL_DB`: `42871858642d81b1949cfabea6933a5b`.
-   - `MATERIAL_CLAVE` (recomendado): una clave para el equipo; la página la pide al enviar y la recuerda en cada navegador.
+   - `MATERIAL_CLAVE` (muy recomendado, porque lo que se envía se publica sin revisión): una clave para el equipo; la página la pide al enviar y la recuerda en cada navegador. Sin clave, cualquiera que tenga el link del sitio podría publicar material.
 4. **Volver a publicar** (*Deployments → Redeploy*) para que tome las variables.
 
 La clave del Notion queda solo en Vercel: nunca llega al navegador ni se sube a GitHub (`.env.local` está en `.gitignore`).
@@ -417,7 +417,7 @@ Los colores se usan mediante variables CSS (`--card`, `--ink`, `--ink2`, `--tt`,
 - Se sacaron las 3 fichas de ejemplo de Traumatología (datos inventados) y se cargaron las 4 reales, todavía sin carpetas.
 - Revisión de la parte de venta: se sacaron duplicados (el pitch y las características se repetían en el encabezado, los datos del Notion aparecían en dos pestañas, los links del Drive en dos lugares), la cantidad de consultas resueltas del "Respaldo" y los avisos internos que figuraban como beneficios; se sumaron los accesorios a la propuesta y las preguntas propias del modelo a las objeciones. Documentos de Comercial ya no muestra carpetas faltantes.
 - Los archivos de venta (pitch en audio, folletos) se guardan dentro del catálogo (`public/media/`) en vez de enlazarse al Drive: se escuchan y descargan desde la ficha. Los carga quien mantiene el catálogo.
-- El equipo carga material desde la página y se guarda en el Notion (no en una base de datos aparte): ya lo usan, permite revisar antes de publicar y corregir sin tocar el código.
+- El equipo carga material desde la página y se guarda en el Notion (no en una base de datos aparte): ya lo usan y se corrige sin tocar el código. Se publica sin revisión previa (decisión de Medify); por eso conviene usar la clave del equipo.
 - En Servicio técnico se muestra primero la pestaña de carpetas y después Problemas; en Comercial, primero "Para vender".
 
 ---

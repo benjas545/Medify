@@ -1,6 +1,7 @@
 /* Catálogo Medify · función de Vercel: material cargado desde la página, guardado en el Notion.
    GET  /api/material  → lista del material "Publicado" (todas las fichas)
-   POST /api/material  → guarda un envío nuevo como "Pendiente" (alguien lo publica desde el Notion)
+   POST /api/material  → guarda un envío nuevo ya "Publicado": aparece en el catálogo sin revisión.
+                         Para corregirlo se edita en el Notion; para sacarlo, se pasa a "Rechazado" o se borra.
 
    Variables de entorno (Vercel → Settings → Environment Variables, o .env.local para probar):
    NOTION_TOKEN        clave de la integración del Notion (secreta)
@@ -99,7 +100,7 @@ export function validar(b) {
 }
 
 async function guardar(d) {
-  await notion("/pages", {
+  const pg = await notion("/pages", {
     parent: { database_id: process.env.NOTION_MATERIAL_DB },
     properties: {
       "Título": { title: rich(d.titulo) },
@@ -110,9 +111,10 @@ async function guardar(d) {
       Link: { url: d.link || null },
       Texto: { rich_text: rich(d.texto) },
       "Cargado por": { rich_text: rich(d.autor) },
-      Estado: { select: { name: "Pendiente" } },
+      Estado: { select: { name: "Publicado" } },
     },
   });
+  return pg.id;
 }
 
 export default async function handler(req, res) {
@@ -131,8 +133,8 @@ export default async function handler(req, res) {
       if (requiereClave && b.clave !== process.env.MATERIAL_CLAVE) return res.status(401).json({ error: "La clave del equipo no es correcta." });
       const [error, d] = validar(b);
       if (error) return res.status(400).json({ error });
-      await guardar(d);
-      return res.status(201).json({ ok: true });
+      const id = await guardar(d);
+      return res.status(201).json({ ok: true, item: { id, equipo: d.equipo, area: d.area, tipo: d.tipo, titulo: d.titulo, texto: d.texto, link: d.link, autor: d.autor, fecha: new Date().toISOString() } });
     }
     res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ error: "Método no permitido." });

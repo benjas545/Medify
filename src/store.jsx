@@ -34,6 +34,8 @@ export function AppProvider({ children }) {
   useEffect(() => {
     cargarMaterial().then(setMaterial);
   }, []);
+  /* Lo que se acaba de enviar se muestra al instante, sin esperar a que el Notion lo devuelva */
+  const sumarMaterial = useCallback((item) => setMaterial((m) => ({ ...m, items: [...m.items, item] })), []);
 
   const toast = useCallback((text) => {
     setToastMsg({ text, open: true });
@@ -90,7 +92,7 @@ export function AppProvider({ children }) {
     recent, addRecent,
     toast, toastMsg,
     gloss, glRx, userTerms, addTerm, removeTerm, glOpen, setGlOpen,
-    material,
+    material, sumarMaterial,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -28,12 +28,12 @@ export async function cargarMaterial() {
   }
 }
 
-/* Devuelve { ok } o { error } */
+/* Devuelve { ok, item } (el material ya publicado) o { error } */
 export async function enviarMaterial(datos) {
   try {
     const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos) });
     const d = await r.json().catch(() => ({}));
-    return r.ok ? { ok: true } : { error: d.error || "No se pudo enviar. Probá de nuevo." };
+    return r.ok ? { ok: true, item: d.item } : { error: d.error || "No se pudo enviar. Probá de nuevo." };
   } catch {
     return { error: "No hay conexión. Probá de nuevo." };
   }

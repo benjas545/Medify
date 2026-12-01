@@ -6,7 +6,7 @@ import { TIPOS, enviarMaterial, recordar } from "../lib/material.js";
 import { Ext, Gl } from "./ui.jsx";
 
 function Formulario({ i, area, onClose }) {
-  const { material, toast } = useApp();
+  const { material, sumarMaterial, toast } = useApp();
   const tipos = TIPOS[area];
   const [tipo, setTipo] = useState(tipos[0].v);
   const [f, setF] = useState({ titulo: "", texto: "", link: "", autor: recordar.get("nombre"), clave: recordar.get("clave"), web: "" });
@@ -28,8 +28,9 @@ function Formulario({ i, area, onClose }) {
     if (r.error) return setErr(r.error);
     recordar.set("nombre", f.autor.trim());
     if (f.clave) recordar.set("clave", f.clave);
+    if (r.item) sumarMaterial(r.item);
     onClose();
-    toast("Material enviado: aparece acá cuando lo publiquen en el Notion.");
+    toast("Material agregado: ya lo ve todo el equipo.");
   };
 
   return (
@@ -83,7 +84,7 @@ function Formulario({ i, area, onClose }) {
         </button>
       </div>
       <p className="note" style={{ margin: 0 }}>
-        Queda pendiente hasta que alguien lo revise y lo publique en el Notion. No incluyas contraseñas ni montos de dinero.
+        Se publica al instante para todo el equipo. Para corregirlo o sacarlo, se hace desde el Notion. No incluyas contraseñas ni montos de dinero.
       </p>
     </form>
   );
