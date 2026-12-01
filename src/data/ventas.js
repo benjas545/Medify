@@ -182,6 +182,10 @@ const salesKey=i=>i.ic==="detector"&&/CR/.test(i.equipo)?"detector_cr":i.ic;
    Cada archivo: { titulo, archivo: "/media/…", nota? }. El tipo (audio, video, PDF, imagen) sale de la extensión.
    Ojo: lo que está en public/ lo puede abrir cualquiera que tenga el link exacto. Nada de contraseñas ni montos. */
 const MEDIA={
+ "venu-1717xv":[
+  {titulo:"Pitch Venu 1717XV",archivo:"/media/venu-1717xv/pitch-venu-1717xv.ogg",nota:"Audio de 2:13."},
+  {titulo:"Pitch digitalizadores",archivo:"/media/venu-1717xv/pitch-digitalizadores.ogg",nota:"Audio de 3:17."}
+ ],
 };
 const mediaDe=i=>[...(MEDIA["tipo:"+i.ic]||[]),...(MEDIA[i.id]||[])];
 

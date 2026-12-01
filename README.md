@@ -42,6 +42,7 @@ Es una app web hecha con **React + Vite**. El resultado del build es un sitio **
 | Consultas del Notion cargadas | 77 (sin contraseñas) |
 | Modelos marcados "Sin info en el Drive" | 4 (Carestream DirectView CR y Vita Flex, DSJ Rodante RX, Enmind V7) |
 | Guías "Para vender" | 33 (una por tipo de equipo, más una variante para digitalizadores CR) |
+| Archivos de venta | 2 audios (pitch del Venu 1717XV y pitch de digitalizadores, en la ficha del Venu 1717XV) |
 
 El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-completo).
 
