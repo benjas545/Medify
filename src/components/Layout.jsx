@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useApp } from "../store.jsx";
 import { HOME } from "../lib/catalogo.js";
 import { BackIc, HomeIc } from "./ui.jsx";
+import SideIndex from "./SideIndex.jsx";
 
 function ThemeButton() {
   const [dark, setDark] = useState(() => document.documentElement.getAttribute("data-theme") === "dark");
@@ -25,8 +26,53 @@ function ThemeButton() {
   );
 }
 
-export function Header() {
+/* Secciones del encabezado (en computadora, en la barra; en celular, dentro del menú ☰) */
+function Secciones({ className }) {
   const { S, go } = useApp();
+  return (
+    <>
+      <button className={className} aria-current={S.view === "home" && S.homeTab === "lines"} onClick={() => go({ view: "home", homeTab: "lines" })}>
+        Inicio
+      </button>
+      <button className={className} aria-current={S.view === "home" && S.homeTab === "all"} onClick={() => go({ view: "home", homeTab: "all" })}>
+        Todos los equipos
+      </button>
+      <button className={className} aria-current={S.view === "gloss"} onClick={() => go({ view: "gloss" })}>
+        Glosario
+      </button>
+    </>
+  );
+}
+
+/* Menú para celular y tablet: secciones, modo oscuro e índice de productos.
+   Se cierra al tocar afuera, con ✕ o al ir a otra pantalla (no al abrir o cerrar ramas del índice). */
+function MenuCelular({ onClose }) {
+  const alTocar = (e) => {
+    const b = e.target.closest("button");
+    if (b && !b.classList.contains("stg") && !b.classList.contains("themebtn")) onClose();
+  };
+  return (
+    <div className="menucel" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="menucel-p" role="dialog" aria-label="Menú" onClick={alTocar}>
+        <div className="menucel-h">
+          <b>Menú</b>
+          <button className="menub" aria-label="Cerrar menú">
+            ✕
+          </button>
+        </div>
+        <Secciones className="mitem" />
+        <div className="menucel-t">
+          <ThemeButton />
+        </div>
+        <SideIndex />
+      </div>
+    </div>
+  );
+}
+
+export function Header() {
+  const { go } = useApp();
+  const [menu, setMenu] = useState(false);
   return (
     <header className="top">
       <div className="wrap">
@@ -38,19 +84,15 @@ export function Header() {
             <span className="sub">Catálogo interno</span>
           </button>
           <nav className="navl" aria-label="Secciones">
-            <button aria-current={S.view === "home" && S.homeTab === "lines"} onClick={() => go({ view: "home", homeTab: "lines" })}>
-              Inicio
-            </button>
-            <button aria-current={S.view === "home" && S.homeTab === "all"} onClick={() => go({ view: "home", homeTab: "all" })}>
-              Todos los equipos
-            </button>
-            <button aria-current={S.view === "gloss"} onClick={() => go({ view: "gloss" })}>
-              Glosario
-            </button>
+            <Secciones />
             <ThemeButton />
           </nav>
+          <button className="menub" aria-label="Abrir menú" aria-expanded={menu} onClick={() => setMenu(true)}>
+            ☰
+          </button>
         </div>
       </div>
+      {menu && <MenuCelular onClose={() => setMenu(false)} />}
     </header>
   );
 }

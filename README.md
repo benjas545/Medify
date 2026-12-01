@@ -7,7 +7,7 @@ Catálogo web interno de **equipamiento veterinario** de Medify. Reúne en un so
 
 Es una app web hecha con **React + Vite**. El resultado del build es un sitio **estático** (HTML, CSS y JS) que se publica en Vercel. La única parte con servidor es una función de Vercel que guarda en el Notion lo que el equipo agrega o edita desde la página (ver "Editar la ficha desde la página").
 
-> Proyecto armado durante la pasantía en Medify. Prioridad de diseño: **computadora de escritorio**; el uso en celular no es prioridad por ahora.
+> Proyecto armado durante la pasantía en Medify. Pensado para **computadora de escritorio**, con una versión adaptada para **celular y tablet** (debajo de 900 px de ancho): menú ☰ con las secciones y el índice, contenido en una columna y botones de edición siempre visibles en pantallas táctiles.
 
 ---
 
@@ -435,6 +435,7 @@ Los colores se usan mediante variables CSS (`--card`, `--ink`, `--ink2`, `--tt`,
 - Las fichas de Mars 1417V, Mars 1717V-VSI y Venu 1717XV pasaron de "Datos reales" a "Ficha básica" como las demás: sus datos comerciales salen de fuentes públicas y no están confirmados por Medify. Siguen primeras en Digitalizadores por la lista `PRIMEROS`.
 - Se sacó el filtro por características en la lista de cada tipo de equipo: queda solo el filtro por marca.
 - Cambiar entre Comercial y Servicio técnico mantiene el equipo (o la línea) que se está viendo.
+- Versión para celular y tablet: la página ya no es más ancha que la pantalla; el encabezado pasa a logo + menú ☰ (secciones, modo oscuro e índice); el inicio, "Todos los equipos" y la ficha se acomodan a una columna. Las reglas están al final de `estilos.css` y solo aplican debajo de 900 px, así que la computadora no cambia.
 - Nueva tanda de equipos: digitalizadores Mars 1013X, Mars 1417X y Prima T2 (el Luna pasa a Luna 1013XE); rayos X RV-5A, JK-CB101, PXP50HF1 (el RV 5C pasa a Dawei); ecógrafos Chison QBit, Edan y Medify; endoscopios VET1200, 6010Q y Aniviz; pistola de inseminación AIG; anestesia RSV, 640 y 580S; bombas S7P, AIM-100 y AIP-200; electrocardiógrafos (tipo nuevo); autoclaves (tipo nuevo); bisturí ECO-800-BII (el tipo pasa a llamarse "Bisturíes"); mesas HVOT-001 y HVOT-003 (antes en Camillas); cavitador D-Prime; líneas nuevas Oftalmología y Productos discontinuados. Accesorios por tipo de equipo: Chaleco (importante) para los digitalizadores y Transductores para los ecógrafos, con link opcional.
 - Se sacó la sección "Próximo paso" de "Para vender": eran los mismos pasos genéricos en todos los equipos y no aportaban.
 - El equipo carga material desde la página y se guarda en el Notion (no en una base de datos aparte): ya lo usan y se corrige sin tocar el código. Se publica sin revisión previa (decisión de Medify); por eso conviene usar la clave del equipo.

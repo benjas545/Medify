@@ -7,7 +7,7 @@ App web en **React + Vite** con el catálogo interno de equipamiento veterinario
 - **Comercial** — objetivo: cerrar ventas. Pestañas: Para vender · Especificaciones · Documentos.
 - **Servicio técnico** — objetivo: resolver problemas rápido. Pestañas: Servicio técnico (carpetas del Drive) · Problemas (registro del Notion).
 
-Prioridad: computadora de escritorio; el celular no es prioridad.
+Prioridad: computadora de escritorio, con versión adaptada para celular y tablet (reglas al final de `estilos.css`, debajo de 900 px, y menú ☰ en `Layout.jsx`). Al agregar pantallas o componentes, revisar que en 360 px de ancho la página no sea más ancha que la pantalla.
 
 ## Archivos
 - `src/data/datos.js` — TODO el contenido: íconos (`IC`), fichas (`ITEMS`), consultas del Notion (`FAQ`), tipos de equipo (`GRP`), carpetas del Drive (`SDL`). Exporta todo al final.
