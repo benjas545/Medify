@@ -45,21 +45,40 @@ export function armar(items, { seccion, ficha, base }) {
   return lista;
 }
 
-/* Devuelve { estado: "ok" | "off" | "error", items, requiereClave } */
+/* Devuelve { estado: "ok" | "off" | "error", items, requiereClave, editor }.
+   editor = este navegador puede agregar, editar y sacar (si la función pide clave, tiene que tenerla guardada). */
 export async function cargarMaterial() {
+  const sin = { items: [], requiereClave: false, editor: false };
   try {
     const r = await fetch(API);
-    if (r.status === 503 || r.status === 404) return { estado: "off", items: [], requiereClave: false };
+    if (r.status === 503 || r.status === 404) return { estado: "off", ...sin };
     const d = await r.json();
-    if (!r.ok) return { estado: "error", items: [], requiereClave: false };
-    return { estado: "ok", items: d.items || [], requiereClave: Boolean(d.requiereClave) };
+    if (!r.ok) return { estado: "error", ...sin };
+    const requiereClave = Boolean(d.requiereClave);
+    return { estado: "ok", items: d.items || [], requiereClave, editor: !requiereClave || Boolean(recordar.get("clave")) };
   } catch {
-    return { estado: "off", items: [], requiereClave: false };
+    return { estado: "off", ...sin };
+  }
+}
+
+/* Link privado para editar: https://medifyweb.vercel.app/#equipo=<clave del equipo>.
+   Al abrirlo, la clave queda guardada en este navegador y se saca de la barra de direcciones
+   (lo que va después de # no se manda al servidor). Devuelve true si encontró una clave en el link. */
+export function claveDelLink() {
+  try {
+    const m = window.location.hash.match(/^#equipo=(.+)$/);
+    if (!m) return false;
+    recordar.set("clave", decodeURIComponent(m[1]));
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    return true;
+  } catch {
+    return false; /* link mal armado o el navegador no permite guardar */
   }
 }
 
 const respuesta = async (r, porDefecto) => {
   if (r.status === 413) return { error: "El archivo pesa más de 4 MB. Subilo al Drive y cargá el link." };
+  if (r.status === 401) return { error: "El link para editar cambió. Pedí el link nuevo para seguir editando.", claveMal: true };
   const d = await r.json().catch(() => ({}));
   return r.ok ? { ok: true, item: d.item } : { error: d.error || porDefecto };
 };
@@ -110,6 +129,13 @@ export const recordar = {
   set: (k, v) => {
     try {
       localStorage.setItem("medify-" + k, v);
+    } catch {
+      /* el navegador no permite guardar */
+    }
+  },
+  quitar: (k) => {
+    try {
+      localStorage.removeItem("medify-" + k);
     } catch {
       /* el navegador no permite guardar */
     }

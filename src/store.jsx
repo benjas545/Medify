@@ -1,7 +1,7 @@
 /* Catálogo Medify · estado compartido de la app (navegación, recientes, glosario, avisos) */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildGloss, buildGlossRegex, loadUserTerms, saveUserTerms } from "./lib/glosario.js";
-import { cargarMaterial } from "./lib/material.js";
+import { cargarMaterial, claveDelLink, recordar } from "./lib/material.js";
 import { norm } from "./lib/catalogo.js";
 import { Ctx, useApp } from "./appContext.js";
 
@@ -28,10 +28,23 @@ export function AppProvider({ children }) {
   const toastT = useRef(null);
   const [userTerms, setUserTerms] = useState(loadUserTerms);
   const [glOpen, setGlOpen] = useState(null);
-  /* Material cargado desde la página (Notion). estado: "cargando" | "ok" | "off" | "error" */
-  const [material, setMaterial] = useState({ estado: "cargando", items: [], requiereClave: false });
+  /* Material cargado desde la página (Notion). estado: "cargando" | "ok" | "off" | "error".
+     editor: este navegador puede editar (abrió el link privado para editar, o la función no pide clave) */
+  const [material, setMaterial] = useState({ estado: "cargando", items: [], requiereClave: false, editor: false });
   useEffect(() => {
+    claveDelLink();
     cargarMaterial().then(setMaterial);
+    /* Si pegan el link privado en una pestaña donde el catálogo ya está abierto, la página no se recarga */
+    const alCambiarLink = () => {
+      if (claveDelLink()) setMaterial((m) => ({ ...m, editor: m.estado === "ok" }));
+    };
+    window.addEventListener("hashchange", alCambiarLink);
+    return () => window.removeEventListener("hashchange", alCambiarLink);
+  }, []);
+  /* La clave guardada ya no sirve (se cambió en Vercel): se borra y se ocultan los botones */
+  const perderClave = useCallback(() => {
+    recordar.quitar("clave");
+    setMaterial((m) => ({ ...m, editor: !m.requiereClave }));
   }, []);
   /* Lo que se acaba de enviar se muestra al instante, sin esperar a que el Notion lo devuelva */
   const sumarMaterial = useCallback((item) => setMaterial((m) => ({ ...m, items: [...m.items, item] })), []);
@@ -94,7 +107,7 @@ export function AppProvider({ children }) {
     recent, addRecent,
     toast, toastMsg,
     gloss, glRx, userTerms, addTerm, removeTerm, glOpen, setGlOpen,
-    material, sumarMaterial, cambiarMaterial, quitarMaterial,
+    material, sumarMaterial, cambiarMaterial, quitarMaterial, perderClave,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

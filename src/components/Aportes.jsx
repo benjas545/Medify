@@ -2,7 +2,9 @@
    - useSeccion: arma la lista de una sección (contenido base + lo que cambió o agregó el equipo).
    - <Agregar>: botón "+ Agregar" al pie de la sección.
    - <Editable>: muestra un ítem con sus botones ✎ (editar) y ✕ (borrar), y la marca de quién lo cargó.
-   Sin la integración del Notion configurada, todo se ve igual que antes y no aparecen los botones. */
+   Sin la integración del Notion configurada, todo se ve igual que antes y no aparecen los botones.
+   Si la función pide clave (MATERIAL_CLAVE), los botones solo aparecen en los navegadores que abrieron
+   el link privado para editar (…/#equipo=<clave>; ver claveDelLink en lib/material.js). */
 import { useState } from "react";
 import { useApp } from "../store.jsx";
 import { GRP } from "../lib/catalogo.js";
@@ -28,7 +30,7 @@ export function Marca({ e }) {
 export function Agregar({ seccion, i, texto = "+ Agregar" }) {
   const { material } = useApp();
   const [abierto, setAbierto] = useState(false);
-  if (material.estado !== "ok" || !accionesDe(seccion).includes("agregar")) return null;
+  if (!material.editor || !accionesDe(seccion).includes("agregar")) return null;
   if (abierto) return <FormAporte seccion={seccion} i={i} modo="agregar" onClose={() => setAbierto(false)} />;
   return (
     <button type="button" className="addb" onClick={() => setAbierto(true)}>
@@ -46,7 +48,7 @@ export function Editable({ seccion, i, e, children }) {
     <>
       {children}
       <Marca e={e} />
-      {material.estado === "ok" && (
+      {material.editor && (
         <span className="acts">
           {acciones.includes("editar") && (
             <button type="button" className="act" title="Editar" aria-label="Editar" onClick={() => setModo("editar")}>
@@ -66,7 +68,7 @@ export function Editable({ seccion, i, e, children }) {
 
 /* Formulario para agregar, editar o borrar. e = el ítem (para editar o borrar). */
 export function FormAporte({ seccion, i, modo, e, onClose }) {
-  const { material, sumarMaterial, cambiarMaterial, quitarMaterial, toast } = useApp();
+  const { sumarMaterial, cambiarMaterial, quitarMaterial, perderClave, toast } = useApp();
   const cfg = SECCIONES[seccion];
   const delEquipo = e && e.origen === "equipo";
   const [f, setF] = useState({
@@ -74,7 +76,6 @@ export function FormAporte({ seccion, i, modo, e, onClose }) {
     texto: e ? e.texto || "" : "",
     link: e ? e.link || "" : "",
     autor: recordar.get("nombre"),
-    clave: recordar.get("clave"),
     web: "",
   });
   const [alcance, setAlcance] = useState(e && e.fuente === "tipo" ? "tipo" : "modelo");
@@ -99,7 +100,7 @@ export function FormAporte({ seccion, i, modo, e, onClose }) {
       if (conArchivo && archivo.size > MAX_ARCHIVO) return setErr(`El archivo pesa ${pesoLegible(archivo.size)} y el máximo es 4 MB. Subilo al Drive y cargá el link.`);
     }
     setEnviando(true);
-    const comun = { autor: f.autor, clave: f.clave, web: f.web };
+    const comun = { autor: f.autor, clave: recordar.get("clave"), web: f.web };
     const contenido = { titulo: f.titulo, texto: cfg.texto ? f.texto : "", link: mostrarLink ? f.link : "" };
     let r;
     if (delEquipo) r = await modificar(e.id, { ...comun, accion: modo, ...(modo === "editar" ? contenido : {}) });
@@ -108,9 +109,13 @@ export function FormAporte({ seccion, i, modo, e, onClose }) {
       r = conArchivo ? await enviarArchivo(datos, archivo) : await enviar(datos);
     }
     setEnviando(false);
+    if (r.claveMal) {
+      perderClave();
+      onClose();
+      return toast(r.error);
+    }
     if (r.error) return setErr(r.error);
     recordar.set("nombre", f.autor.trim());
-    if (f.clave) recordar.set("clave", f.clave);
     if (delEquipo && modo === "borrar") quitarMaterial(e.id);
     else if (delEquipo) cambiarMaterial(r.item);
     else if (r.item) sumarMaterial(r.item);
@@ -193,12 +198,6 @@ export function FormAporte({ seccion, i, modo, e, onClose }) {
           <label>Tu nombre</label>
           <input maxLength={60} autoComplete="name" {...campo("autor")} />
         </div>
-        {material.requiereClave && (
-          <div className="gf">
-            <label>Clave del equipo</label>
-            <input type="password" autoComplete="off" {...campo("clave")} />
-          </div>
-        )}
       </div>
       {/* Campo trampa para robots: las personas no lo ven */}
       <input className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" {...campo("web")} />

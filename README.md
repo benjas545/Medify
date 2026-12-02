@@ -85,7 +85,8 @@ El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-co
 - Lo agregado se marca con "· Nombre" y lo editado con "editado · Nombre", para distinguirlo del contenido base.
 - Los **archivos** (audio, PDF, imagen o video corto, hasta 4 MB) quedan adjuntos en la columna **Archivo** de la base del Notion. Los audios y videos se reproducen en la ficha; los PDF e imágenes se abren con un botón. El límite lo pone Vercel; los videos largos van como link del Drive. Los links a archivos del Notion duran 1 hora: si un audio deja de reproducirse en una pestaña abierta hace mucho, alcanza con recargar.
 - Todo se guarda en la base del Notion **"Material del catálogo - Medify"** (columnas Sección, Acción, Original, Equipo) ya **Publicado**, sin revisión: quien lo hace lo ve al instante y el resto del equipo en menos de un minuto. Para deshacer cualquier cosa desde el Notion: pasar el Estado a **Rechazado** o borrar la fila.
-- La función rechaza textos con contraseñas o montos de dinero, links que no empiecen con `https://`, archivos de más de 4 MB o de formatos no permitidos y envíos de robots, y pide la **clave del equipo** (`MATERIAL_CLAVE`) si está configurada.
+- La función rechaza textos con contraseñas o montos de dinero, links que no empiecen con `https://`, archivos de más de 4 MB o de formatos no permitidos y envíos de robots.
+- **Quién puede editar:** si hay clave configurada (`MATERIAL_CLAVE`), los botones solo aparecen en los navegadores que abrieron el **link privado para editar** (`…/#equipo=<clave>`, ver 10.1). Nadie escribe la clave: va dentro del link, en la parte después de `#`, que no se manda al servidor. Con el link común se ve todo, pero sin botones.
 - No se editan desde la página: las carpetas del Drive y las consultas del Notion que ya estaban (se cambian en el código o en el Notion de FAQs), "Ideal para", "Respaldo de Medify" y Especificaciones. Lo que se agrega o edita desde la página tampoco entra en el buscador.
 - Si la función no está configurada (sección 10.1), la ficha se ve igual que antes y no aparecen los botones.
 
@@ -220,7 +221,7 @@ Una entrada por tipo de equipo: `p` (presentación), `d` (preguntas de descubrim
 
 ### 4.6 Estado y almacenamiento
 - Estado de la vista en memoria, en `src/store.jsx` (`S`: área, vista, línea, tipo, ficha, pestaña, filtros; además vistos recientemente).
-- `localStorage` (por navegador): `medify-tema` (modo oscuro) `medify-glosario` (términos agregados), `medify-nombre` y `medify-clave` (para no escribirlos en cada envío de material).
+- `localStorage` (por navegador): `medify-tema` (modo oscuro) `medify-glosario` (términos agregados), `medify-nombre` (para no escribirlo en cada envío) y `medify-clave` (la guarda el link privado para editar).
 - El material cargado desde la página se guarda en el Notion, no en el navegador (sección 10.1).
 
 ---
@@ -341,8 +342,10 @@ Requiere conexión a internet solo para las tipografías (Google Fonts) y para a
 3. **Cargar las variables en Vercel.** *Settings → Environment Variables*:
    - `NOTION_TOKEN`: la clave secreta del paso 1.
    - `NOTION_MATERIAL_DB`: `42871858642d81b1949cfabea6933a5b`.
-   - `MATERIAL_CLAVE` (muy recomendado, porque lo que se envía se publica sin revisión): una clave para el equipo; la página la pide al enviar y la recuerda en cada navegador. Sin clave, cualquiera que tenga el link del sitio podría publicar material.
+   - `MATERIAL_CLAVE` (muy recomendado, porque lo que se envía se publica sin revisión): la clave del **link privado para editar**. Usar solo letras, números y guiones (por ejemplo `medify-ventas-2026`). Sin clave, cualquiera que tenga el link del sitio puede editar.
 4. **Volver a publicar** (*Deployments → Redeploy*) para que tome las variables.
+5. **Armar el link privado para editar** y pasárselo solo a quienes van a cargar contenido: `https://medifyweb.vercel.app/#equipo=<MATERIAL_CLAVE>`. Al abrirlo una vez, ese navegador queda habilitado para editar (se guarda en `localStorage`, `medify-clave`) y la clave se saca sola de la barra de direcciones. Con el link común el sitio se ve igual, pero sin los botones de edición.
+   - Si el link privado se reenvía a quien no corresponde: cambiar `MATERIAL_CLAVE` en Vercel, volver a publicar y mandar el link nuevo. Los navegadores con la clave vieja, al intentar guardar, ven "El link para editar cambió" y dejan de mostrar los botones.
 
 La clave del Notion queda solo en Vercel: nunca llega al navegador ni se sube a GitHub (`.env.local` está en `.gitignore`).
 
@@ -439,6 +442,7 @@ Los colores se usan mediante variables CSS (`--card`, `--ink`, `--ink2`, `--tt`,
 - Nueva tanda de equipos: digitalizadores Mars 1013X, Mars 1417X y Prima T2 (el Luna pasa a Luna 1013XE); rayos X RV-5A, JK-CB101, PXP50HF1 (el RV 5C pasa a Dawei); ecógrafos Chison QBit, Edan y Medify; endoscopios VET1200, 6010Q y Aniviz; pistola de inseminación AIG; anestesia RSV, 640 y 580S; bombas S7P, AIM-100 y AIP-200; electrocardiógrafos (tipo nuevo); autoclaves (tipo nuevo); bisturí ECO-800-BII (el tipo pasa a llamarse "Bisturíes"); mesas HVOT-001 y HVOT-003 (antes en Camillas); cavitador D-Prime; líneas nuevas Oftalmología y Productos discontinuados. Accesorios por tipo de equipo: Chaleco (importante) para los digitalizadores y Transductores para los ecógrafos, con link opcional.
 - Se sacó la sección "Próximo paso" de "Para vender": eran los mismos pasos genéricos en todos los equipos y no aportaban.
 - El equipo carga material desde la página y se guarda en el Notion (no en una base de datos aparte): ya lo usan y se corrige sin tocar el código. Se publica sin revisión previa (decisión de Medify); por eso conviene usar la clave del equipo.
+- La clave del equipo dejó de escribirse en el formulario: va dentro de un **link privado para editar** (`…/#equipo=<clave>`). Con el link común el sitio se ve sin botones de edición.
 - En Servicio técnico se muestra primero la pestaña de carpetas y después Problemas; en Comercial, primero "Para vender".
 
 ---
