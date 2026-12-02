@@ -86,9 +86,16 @@ El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-co
 - Los **archivos** (audio, PDF, imagen o video corto, hasta 4 MB) quedan adjuntos en la columna **Archivo** de la base del Notion. Los audios y videos se reproducen en la ficha; los PDF e imágenes se abren con un botón. El límite lo pone Vercel; los videos largos van como link del Drive. Los links a archivos del Notion duran 1 hora: si un audio deja de reproducirse en una pestaña abierta hace mucho, alcanza con recargar.
 - Todo se guarda en la base del Notion **"Material del catálogo - Medify"** (columnas Sección, Acción, Original, Equipo) ya **Publicado**, sin revisión: quien lo hace lo ve al instante y el resto del equipo en menos de un minuto. Para deshacer cualquier cosa desde el Notion: pasar el Estado a **Rechazado** o borrar la fila.
 - La función rechaza textos con contraseñas o montos de dinero, links que no empiecen con `https://`, archivos de más de 4 MB o de formatos no permitidos y envíos de robots.
-- **Quién puede editar:** si hay clave configurada (`MATERIAL_CLAVE`), los botones solo aparecen en los navegadores que abrieron el **link privado para editar** (`…/#equipo=<clave>`, ver 10.1). Nadie escribe la clave: va dentro del link, en la parte después de `#`, que no se manda al servidor. Con el link común se ve todo, pero sin botones.
+- **Quién puede editar:** con el ingreso con usuario activado (ver "Ingreso con usuario y contraseña" y 10.2), solo el usuario **editor**; el usuario de **solo lectura** ve todo, pero sin botones, y la función rechaza sus envíos aunque los intente por fuera de la página. Sin el ingreso activado vale el sistema anterior: si hay clave configurada (`MATERIAL_CLAVE`), los botones solo aparecen en los navegadores que abrieron el **link privado para editar** (`…/#equipo=<clave>`, ver 10.1).
 - No se editan desde la página: las carpetas del Drive y las consultas del Notion que ya estaban (se cambian en el código o en el Notion de FAQs), "Ideal para", "Respaldo de Medify" y Especificaciones. Lo que se agrega o edita desde la página tampoco entra en el buscador.
 - Si la función no está configurada (sección 10.1), la ficha se ve igual que antes y no aparecen los botones.
+
+### Ingreso con usuario y contraseña
+- Todo el sitio pide usuario y contraseña (también las fichas, los archivos de `public/media/` y la función del Notion). Sin sesión, cualquier dirección muestra la página **Ingresar**.
+- Hay dos usuarios: **editor** (ve todo y puede agregar, editar y sacar) y **solo lectura** (ve todo, sin botones de edición). Los nombres y contraseñas se cargan en Vercel (sección 10.2): no hay una base de datos de usuarios, porque para dos usuarios no hace falta.
+- El encabezado muestra quién entró y el botón **Salir** (en celular, dentro del menú ☰). La sesión dura 30 días por navegador; después vuelve a pedir el ingreso.
+- Cambiar una contraseña en Vercel (y volver a publicar) cierra todas las sesiones abiertas: sirve si una contraseña se pasó a quien no corresponde.
+- Quedan libres solo `/favicon.svg`, `/robots.txt` y `/api/sesion` (el que hace el ingreso). Si un intento de ingreso falla, la respuesta tarda un poco a propósito, para frenar a quien pruebe contraseñas al azar.
 
 ### Modo oscuro
 - Interruptor "Modo oscuro" en el encabezado. Se recuerda por navegador (clave `localStorage` `medify-tema`).
@@ -120,8 +127,11 @@ MedifyWeb/
 │   │   └── tabs/               Pestañas de la ficha: Para vender, Especificaciones, Drive, Problemas
 │   └── styles/estilos.css      Todos los estilos; modo oscuro al final (html[data-theme="dark"])
 ├── public/                     Se copia tal cual al sitio: favicon.svg, robots.txt y media/ (archivos de venta)
+├── middleware.js               Se ejecuta en Vercel antes de cada pedido: sin sesión muestra la página Ingresar
 ├── api/
 │   ├── material.js             Función de Vercel: lee y guarda el material del equipo en el Notion
+│   ├── sesion.js               Función de Vercel: entrar (POST), ver quién entró (GET) y salir (DELETE)
+│   ├── _sesion.js              Usuarios, cookie de sesión firmada y página Ingresar (lo usan middleware.js y las funciones)
 │   └── _reglas.js              Reglas de contenido (sin contraseñas ni montos), compartidas con npm run check
 ├── scripts/check-content.js    Revisa que no haya contraseñas ni precios (npm run check)
 ├── .env.example                Variables de entorno de la función (copiar como .env.local para probar)
@@ -221,7 +231,8 @@ Una entrada por tipo de equipo: `p` (presentación), `d` (preguntas de descubrim
 
 ### 4.6 Estado y almacenamiento
 - Estado de la vista en memoria, en `src/store.jsx` (`S`: área, vista, línea, tipo, ficha, pestaña, filtros; además vistos recientemente).
-- `localStorage` (por navegador): `medify-tema` (modo oscuro) `medify-glosario` (términos agregados), `medify-nombre` (para no escribirlo en cada envío) y `medify-clave` (la guarda el link privado para editar).
+- `localStorage` (por navegador): `medify-tema` (modo oscuro) `medify-glosario` (términos agregados), `medify-nombre` (para no escribirlo en cada envío) y `medify-clave` (la guarda el link privado para editar; solo se usa si el ingreso con usuario no está activado).
+- Cookie `medify_sesion` (la pone el ingreso con usuario): dice quién entró y con qué rol, firmada por el servidor para que no se pueda falsificar. No se puede leer desde la página (HttpOnly) y dura 30 días.
 - El material cargado desde la página se guarda en el Notion, no en el navegador (sección 10.1).
 
 ---
@@ -330,10 +341,7 @@ Requiere conexión a internet solo para las tipografías (Google Fonts) y para a
 3. **Deploy.** Cada `git push` a `main` vuelve a publicar solo; las otras ramas generan vistas previas.
 4. `vercel.json` ya agrega: no indexar, `nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy` y caché larga para `assets/`: Vite les pone un código en el nombre que cambia con cada build, así que los cambios se ven apenas se publican.
 
-**Acceso restringido (recomendado).** En el proyecto de Vercel: *Settings → Deployment Protection*. Las opciones y su disponibilidad por plan cambian; revisar la documentación vigente antes de elegir: https://vercel.com/docs/deployment-protection
-- *Vercel Authentication* pide iniciar sesión en Vercel con permiso sobre el proyecto; en el plan gratuito (Hobby) hay límite de usuarios externos.
-- *Password Protection* (una contraseña compartida) no está en el plan gratuito.
-- Alternativa: dejar la URL sin difundir (el sitio no se indexa) y confiar en que Drive y Notion exigen cuenta de Medify.
+**Acceso restringido.** El sitio tiene su propio ingreso con usuario y contraseña (sección 10.2), que funciona en el plan gratuito. No hace falta activar *Deployment Protection* de Vercel.
 
 ### 10.1 Activar la carga de material (Notion)
 
@@ -342,12 +350,29 @@ Requiere conexión a internet solo para las tipografías (Google Fonts) y para a
 3. **Cargar las variables en Vercel.** *Settings → Environment Variables*:
    - `NOTION_TOKEN`: la clave secreta del paso 1.
    - `NOTION_MATERIAL_DB`: `42871858642d81b1949cfabea6933a5b`.
-   - `MATERIAL_CLAVE` (muy recomendado, porque lo que se envía se publica sin revisión): la clave del **link privado para editar**. Usar solo letras, números y guiones (por ejemplo `medify-ventas-2026`). Sin clave, cualquiera que tenga el link del sitio puede editar.
+   - Los usuarios del sitio (`EDITOR_USUARIO`, `EDITOR_CLAVE`, `LECTOR_USUARIO`, `LECTOR_CLAVE`): ver 10.2. Con ellos, los pasos de `MATERIAL_CLAVE` y del link privado no hacen falta.
+   - `MATERIAL_CLAVE` (solo si **no** se usa el ingreso con usuario): la clave del **link privado para editar**. Usar solo letras, números y guiones (por ejemplo `medify-ventas-2026`). Sin clave, cualquiera que tenga el link del sitio puede editar.
 4. **Volver a publicar** (*Deployments → Redeploy*) para que tome las variables.
 5. **Armar el link privado para editar** y pasárselo solo a quienes van a cargar contenido: `https://medifyweb.vercel.app/#equipo=<MATERIAL_CLAVE>`. Al abrirlo una vez, ese navegador queda habilitado para editar (se guarda en `localStorage`, `medify-clave`) y la clave se saca sola de la barra de direcciones. Con el link común el sitio se ve igual, pero sin los botones de edición.
    - Si el link privado se reenvía a quien no corresponde: cambiar `MATERIAL_CLAVE` en Vercel, volver a publicar y mandar el link nuevo. Los navegadores con la clave vieja, al intentar guardar, ven "El link para editar cambió" y dejan de mostrar los botones.
 
 La clave del Notion queda solo en Vercel: nunca llega al navegador ni se sube a GitHub (`.env.local` está en `.gitignore`).
+
+### 10.2 Usuarios: editor y solo lectura
+
+1. **Elegir los dos usuarios.** Un nombre de usuario corto para cada uno (por ejemplo `comercial` y `consulta`; no distingue mayúsculas) y una contraseña larga para cada uno (12 caracteres o más, distinta de cualquier otra cuenta de Medify). Guardarlas en un gestor de contraseñas: no van en el código, ni en el README, ni en el chat.
+2. **Cargarlas en Vercel.** *Settings → Environment Variables* (marcar Production y Preview):
+   - `EDITOR_USUARIO` y `EDITOR_CLAVE`: el usuario que puede agregar, editar y sacar.
+   - `LECTOR_USUARIO` y `LECTOR_CLAVE`: el usuario que solo ve.
+   - Se puede cargar uno solo de los dos. Apenas hay una contraseña cargada, todo el sitio pide ingreso.
+3. **Volver a publicar** (*Deployments → Redeploy*).
+4. **Probar en una ventana de incógnito:** tiene que aparecer la página Ingresar; con el usuario de solo lectura no aparecen los botones ✎ ✕ "+ Agregar"; con el editor sí.
+5. **Pasarle a cada persona su usuario y contraseña** por un canal privado.
+
+- **Cambiar una contraseña:** editar la variable en Vercel y volver a publicar. Todas las sesiones abiertas se cierran y cada uno vuelve a entrar con la contraseña nueva.
+- **Sacar el ingreso:** borrar las cuatro variables y volver a publicar; el sitio vuelve a quedar abierto con el link.
+- Para probar en la computadora (`npm run dev`), las mismas variables van en `.env.local`. Sin ellas, el sitio local se abre sin pedir ingreso.
+- La protección la hace `middleware.js` (Routing Middleware de Vercel, disponible en el plan gratuito) antes de servir cualquier archivo. La sesión es una cookie firmada con una clave que sale de `NOTION_TOKEN` y de las contraseñas: por eso no hay que cargar otra variable secreta.
 
 **Dominio propio** (opcional): *Settings → Domains* (por ejemplo `catalogo.medifyargentina.com`, configurando el DNS que indique Vercel).
 
@@ -444,6 +469,7 @@ Los colores se usan mediante variables CSS (`--card`, `--ink`, `--ink2`, `--tt`,
 - El equipo carga material desde la página y se guarda en el Notion (no en una base de datos aparte): ya lo usan y se corrige sin tocar el código. Se publica sin revisión previa (decisión de Medify); por eso conviene usar la clave del equipo.
 - La clave del equipo dejó de escribirse en el formulario: va dentro de un **link privado para editar** (`…/#equipo=<clave>`). Con el link común el sitio se ve sin botones de edición.
 - En Servicio técnico se muestra primero la pestaña de carpetas y después Problemas; en Comercial, primero "Para vender".
+- Todo el sitio pasó a pedir **usuario y contraseña**, con dos usuarios: editor (ve y edita) y solo lectura (solo ve). Los usuarios se cargan como variables de Vercel en lugar de una base de datos, porque son dos y no cambian seguido. Reemplaza al link privado para editar, que queda solo como alternativa si no se configura el ingreso.
 
 ---
 

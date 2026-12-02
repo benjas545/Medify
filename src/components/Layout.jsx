@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useApp } from "../store.jsx";
 import { HOME } from "../lib/catalogo.js";
+import { salir } from "../lib/material.js";
 import { BackIc, HomeIc } from "./ui.jsx";
 import SideIndex from "./SideIndex.jsx";
 
@@ -44,6 +45,22 @@ function Secciones({ className }) {
   );
 }
 
+/* Quién entró y botón para salir (solo con el ingreso con usuario configurado) */
+function Cuenta() {
+  const { sesion } = useApp();
+  if (!sesion.activo || !sesion.usuario) return null;
+  return (
+    <span className="cuenta">
+      <span className="cuenta-u" title={sesion.rol === "editor" ? "Puede agregar y editar" : "Solo puede ver"}>
+        {sesion.usuario} · {sesion.rol === "editor" ? "editor" : "solo lectura"}
+      </span>
+      <button type="button" className="cuenta-s" title={`Cerrar la sesión de ${sesion.usuario}`} onClick={salir}>
+        Salir
+      </button>
+    </span>
+  );
+}
+
 /* Menú para celular y tablet: secciones, modo oscuro e índice de productos.
    Se cierra al tocar afuera, con ✕ o al ir a otra pantalla (no al abrir o cerrar ramas del índice). */
 function MenuCelular({ onClose }) {
@@ -63,6 +80,7 @@ function MenuCelular({ onClose }) {
         <Secciones className="mitem" />
         <div className="menucel-t">
           <ThemeButton />
+          <Cuenta />
         </div>
         <SideIndex />
       </div>
@@ -86,6 +104,7 @@ export function Header() {
           <nav className="navl" aria-label="Secciones">
             <Secciones />
             <ThemeButton />
+            <Cuenta />
           </nav>
           <button className="menub" aria-label="Abrir menú" aria-expanded={menu} onClick={() => setMenu(true)}>
             ☰

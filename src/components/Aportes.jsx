@@ -3,7 +3,8 @@
    - <Agregar>: botón "+ Agregar" al pie de la sección.
    - <Editable>: muestra un ítem con sus botones ✎ (editar) y ✕ (borrar), y la marca de quién lo cargó.
    Sin la integración del Notion configurada, todo se ve igual que antes y no aparecen los botones.
-   Si la función pide clave (MATERIAL_CLAVE), los botones solo aparecen en los navegadores que abrieron
+   Con el ingreso con usuario activo, los botones solo los ve el usuario editor (material.editor, en store.jsx).
+   Sin ingreso, si la función pide clave (MATERIAL_CLAVE), solo aparecen en los navegadores que abrieron
    el link privado para editar (…/#equipo=<clave>; ver claveDelLink en lib/material.js). */
 import { useState } from "react";
 import { useApp } from "../store.jsx";
@@ -113,6 +114,10 @@ export function FormAporte({ seccion, i, modo, e, onClose }) {
       perderClave();
       onClose();
       return toast(r.error);
+    }
+    if (r.sesionVencida) {
+      toast(r.error);
+      return setTimeout(() => window.location.reload(), 1500); // vuelve a la página de ingreso
     }
     if (r.error) return setErr(r.error);
     recordar.set("nombre", f.autor.trim());

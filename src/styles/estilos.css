@@ -559,6 +559,13 @@ html[data-theme="dark"] .themebtn .sw2::after{transform:translateX(12px)}
 
 html[data-theme="dark"] .navl button{color:var(--ink2)}
 html[data-theme="dark"] .navl button:hover{color:var(--tt)}
+/* Usuario que entró y botón Salir (ingreso con usuario) */
+.cuenta{display:inline-flex;align-items:center;gap:8px;margin-left:10px;font-size:14px;color:var(--muted);white-space:nowrap}
+.cuenta .cuenta-u{max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.top .cuenta .cuenta-s{font:500 14px var(--body);color:var(--tt);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.top .cuenta .cuenta-s:hover{border-color:var(--tt)}
+.menucel-t .cuenta{display:flex;margin:12px 0 0;justify-content:space-between;white-space:normal}
+@media (max-width:1180px){.navl .cuenta-u{display:none}}
 html[data-theme="dark"] .infobox{background:#16283A;color:#B9D3F0}
 html[data-theme="dark"] .warnbox{background:#2E2412;color:#F2CF8E}
 

@@ -76,10 +76,31 @@ export function claveDelLink() {
   }
 }
 
+/* Quién entró al catálogo. activo = el ingreso con usuario está configurado; rol: "editor" | "lector" | "" */
+export async function cargarSesion() {
+  try {
+    const r = await fetch("/api/sesion");
+    if (!r.ok) return { activo: false, usuario: "", rol: "" };
+    return await r.json();
+  } catch {
+    return { activo: false, usuario: "", rol: "" };
+  }
+}
+
+/* Cierra la sesión y vuelve a la página de ingreso */
+export async function salir() {
+  try {
+    await fetch("/api/sesion", { method: "DELETE" });
+  } finally {
+    window.location.reload();
+  }
+}
+
 const respuesta = async (r, porDefecto) => {
   if (r.status === 413) return { error: "El archivo pesa más de 4 MB. Subilo al Drive y cargá el link." };
-  if (r.status === 401) return { error: "El link para editar cambió. Pedí el link nuevo para seguir editando.", claveMal: true };
   const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && d.motivo === "sesion") return { error: d.error, sesionVencida: true };
+  if (r.status === 401) return { error: "El link para editar cambió. Pedí el link nuevo para seguir editando.", claveMal: true };
   return r.ok ? { ok: true, item: d.item } : { error: d.error || porDefecto };
 };
 

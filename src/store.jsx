@@ -1,7 +1,7 @@
 /* Catálogo Medify · estado compartido de la app (navegación, recientes, glosario, avisos) */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildGloss, buildGlossRegex, loadUserTerms, saveUserTerms } from "./lib/glosario.js";
-import { cargarMaterial, claveDelLink, recordar } from "./lib/material.js";
+import { cargarMaterial, cargarSesion, claveDelLink, recordar } from "./lib/material.js";
 import { norm } from "./lib/catalogo.js";
 import { Ctx, useApp } from "./appContext.js";
 
@@ -31,12 +31,18 @@ export function AppProvider({ children }) {
   /* Material cargado desde la página (Notion). estado: "cargando" | "ok" | "off" | "error".
      editor: este navegador puede editar (abrió el link privado para editar, o la función no pide clave) */
   const [material, setMaterial] = useState({ estado: "cargando", items: [], requiereClave: false, editor: false });
+  /* Quién entró (ingreso con usuario y contraseña). Con el ingreso activo, solo el usuario editor edita. */
+  const [sesion, setSesion] = useState({ activo: false, usuario: "", rol: "" });
   useEffect(() => {
     claveDelLink();
-    cargarMaterial().then(setMaterial);
+    Promise.all([cargarMaterial(), cargarSesion()]).then(([m, s]) => {
+      setSesion(s);
+      /* login: el ingreso con usuario manda; el link privado (#equipo=…) solo vale si no está configurado */
+      setMaterial(s.activo ? { ...m, login: true, editor: m.estado === "ok" && s.rol === "editor" } : m);
+    });
     /* Si pegan el link privado en una pestaña donde el catálogo ya está abierto, la página no se recarga */
     const alCambiarLink = () => {
-      if (claveDelLink()) setMaterial((m) => ({ ...m, editor: m.estado === "ok" }));
+      if (claveDelLink()) setMaterial((m) => (m.login ? m : { ...m, editor: m.estado === "ok" }));
     };
     window.addEventListener("hashchange", alCambiarLink);
     return () => window.removeEventListener("hashchange", alCambiarLink);
@@ -44,7 +50,7 @@ export function AppProvider({ children }) {
   /* La clave guardada ya no sirve (se cambió en Vercel): se borra y se ocultan los botones */
   const perderClave = useCallback(() => {
     recordar.quitar("clave");
-    setMaterial((m) => ({ ...m, editor: !m.requiereClave }));
+    setMaterial((m) => ({ ...m, editor: !m.login && !m.requiereClave }));
   }, []);
   /* Lo que se acaba de enviar se muestra al instante, sin esperar a que el Notion lo devuelva */
   const sumarMaterial = useCallback((item) => setMaterial((m) => ({ ...m, items: [...m.items, item] })), []);
@@ -108,6 +114,7 @@ export function AppProvider({ children }) {
     toast, toastMsg,
     gloss, glRx, userTerms, addTerm, removeTerm, glOpen, setGlOpen,
     material, sumarMaterial, cambiarMaterial, quitarMaterial, perderClave,
+    sesion,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

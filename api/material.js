@@ -11,8 +11,10 @@
    Variables de entorno (Vercel → Settings → Environment Variables, o .env.local para probar):
    NOTION_TOKEN        clave de la integración del Notion (secreta)
    NOTION_MATERIAL_DB  id de la base "Material del catálogo - Medify"
-   MATERIAL_CLAVE      opcional: clave del equipo que se pide para enviar */
+   EDITOR_* / LECTOR_* usuarios del catálogo (ver api/_sesion.js): con el ingreso activo, solo el editor puede enviar
+   MATERIAL_CLAVE      solo si el ingreso no está configurado: clave del link privado para editar */
 import { ITEMS, GRP } from "../src/data/datos.js";
+import { leerSesion, loginActivo } from "./_sesion.js";
 import { SECCIONES, accionesDe, claveAlcance, seccionDeTipo, seccionPorNombre } from "../src/lib/secciones.js";
 import { rompeReglas } from "./_reglas.js";
 
@@ -247,19 +249,32 @@ export default async function handler(req, res) {
   const configurado = Boolean(process.env.NOTION_TOKEN && process.env.NOTION_MATERIAL_DB);
   const requiereClave = Boolean(process.env.MATERIAL_CLAVE);
   if (!configurado) return res.status(503).json({ error: "no-configurado" });
-  const claveMal = (b) => requiereClave && b.clave !== process.env.MATERIAL_CLAVE;
+  const login = loginActivo();
+  const sesion = login ? await leerSesion(req.headers?.cookie) : null;
+  /* Quién puede agregar, editar o sacar. Devuelve [código, respuesta] si no puede, o null. */
+  const sinPermiso = (b) => {
+    if (login) {
+      if (!sesion) return [401, { error: "Tu sesión terminó. Volvé a entrar.", motivo: "sesion" }];
+      if (sesion.rol !== "editor") return [403, { error: "Tu usuario solo puede ver el catálogo." }];
+      return null;
+    }
+    if (requiereClave && b.clave !== process.env.MATERIAL_CLAVE) return [401, { error: "La clave del equipo no es correcta.", motivo: "clave" }];
+    return null;
+  };
 
   try {
+    if (login && !sesion) return res.status(401).json({ error: "Tu sesión terminó. Volvé a entrar.", motivo: "sesion" });
     if (req.method === "GET") {
       res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
-      return res.status(200).json({ items: await listar(), requiereClave });
+      return res.status(200).json({ items: await listar(), requiereClave: !login && requiereClave });
     }
 
     if (req.method === "PATCH") {
       const id = String(req.query?.id || "");
       if (!/^[0-9a-f-]{32,36}$/i.test(id)) return res.status(400).json({ error: "Falta el material a modificar." });
       const b = cuerpoJson(req);
-      if (claveMal(b)) return res.status(401).json({ error: "La clave del equipo no es correcta." });
+      const no = sinPermiso(b);
+      if (no) return res.status(no[0]).json(no[1]);
       const [code, out] = await modificar(id, b);
       return res.status(code).json(out);
     }
@@ -277,7 +292,8 @@ export default async function handler(req, res) {
         buf = await cuerpoBinario(req);
       } else b = cuerpoJson(req);
       if (b.web) return res.status(200).json({ ok: true }); // campo trampa: lo completan solo los robots
-      if (claveMal(b)) return res.status(401).json({ error: "La clave del equipo no es correcta." });
+      const no = sinPermiso(b);
+      if (no) return res.status(no[0]).json(no[1]);
       const [error, d] = validar(b, { conArchivo: esArchivo });
       if (error) return res.status(400).json({ error });
       if (esArchivo) {
