@@ -73,6 +73,14 @@ El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-co
 - Sinónimos (por ejemplo wifi / wi-fi, exportar / guardar), tolerancia a errores de tipeo (palabras de 6 letras o más con la misma inicial) y palabras vacías ignoradas.
 - Cada resultado muestra dónde se encontró ("Encontrado en Problemas: …") y abre la ficha en la pestaña y el área correctas, priorizando el área elegida.
 
+### Comparar modelos
+- Se eligen **de 2 a 4 modelos** (de cualquier tipo de equipo) con la casilla **"Comparar"** de las tarjetas, la columna "Comparar" de "Todos los equipos", el botón **"+ Comparar"** de la ficha o el selector **"Sumar un modelo"** de la propia pantalla de comparación (que ofrece primero los del mismo tipo). En los tipos de equipo con 2 a 4 modelos hay un botón **"Comparar los N modelos"**.
+- Mientras hay modelos elegidos, una **bandeja abajo** los muestra con "Comparar ahora" y "Vaciar". La selección se recuerda en el navegador (`medify-comparar`).
+- **Qué comparar:** Todo, o una sola sección: **Documentos del Drive** (una fila por tipo de carpeta: instalación, capacitación, manual… con el link para abrirla, "No hay", "Pendiente" si todavía no se cargaron los links, o "Sin info en el Drive"), **Problemas del Notion** (cuántos y cuáles; cada uno abre la ficha de Servicio técnico con esa consulta desplegada), **Especificaciones y datos** (las especificaciones alineadas por dato y los datos que suele pedir el cliente) y **Para vender** (en pocas palabras, qué destacar, antes de cerrar, accesorios y material de venta). El orden de las secciones sigue al área: Comercial empieza por Para vender y Servicio técnico por el Drive.
+- Muestra lo mismo que la ficha, incluido lo que el equipo agregó o editó desde la página (y las carpetas o problemas que cargó).
+- **"Mostrar solo diferencias"** oculta las filas iguales; las que cambian entre modelos se marcan con un punto naranja.
+- Pensado para lo que hay cargado hoy: la mayoría de las fichas tiene carpetas del Drive y problemas del Notion, pocas tienen especificaciones. Cuando no hay especificaciones, la fila lo dice y remite al manual del Drive.
+
 ### Glosario
 - Términos técnicos explicados en palabras simples. En las fichas aparecen subrayados con puntos y se pueden tocar.
 - Se pueden **agregar términos** desde la página del glosario (se guardan en el navegador de cada usuario, clave `medify-glosario`) y exportarlos para sumarlos al código.
@@ -114,16 +122,18 @@ MedifyWeb/
 ├── src/
 │   ├── main.jsx                Punto de entrada (monta <App/> dentro de <AppProvider/>)
 │   ├── App.jsx                 Estructura de la página y elección de la vista actual
-│   ├── store.jsx               Estado compartido: navegación, recientes, glosario, avisos
+│   ├── store.jsx               Estado compartido: navegación, comparador, recientes, glosario, avisos
 │   ├── data/
 │   │   ├── datos.js            CONTENIDO: íconos, fichas, consultas del Notion, carpetas del Drive, tipos de equipo
 │   │   └── ventas.js           Guías "Para vender" (SALES) y consultas útiles para el cliente (COMF)
 │   ├── lib/
 │   │   ├── catalogo.js         Líneas (CATS), tipo → línea (CAT_OF), estados, orden y utilidades
 │   │   ├── buscador.js         Buscador: sinónimos, errores de tipeo e índice de texto por ficha
+│   │   ├── bases.js            Contenido base de cada sección editable (lo comparten la ficha y el comparador)
+│   │   ├── carpetas.js         Tipos de carpeta del Drive: orden y nombre corto
 │   │   └── glosario.js         Glosario base y términos guardados en el navegador
 │   ├── components/             Piezas reutilizables: encabezado, índice lateral, tarjeta de modelo, glosario…
-│   ├── views/                  Una vista por pantalla: Home, Category, Item, Glossary
+│   ├── views/                  Una vista por pantalla: Home, Category, Item, Compare (comparador), Glossary
 │   │   └── tabs/               Pestañas de la ficha: Para vender, Especificaciones, Drive, Problemas
 │   └── styles/estilos.css      Todos los estilos; modo oscuro al final (html[data-theme="dark"])
 ├── public/                     Se copia tal cual al sitio: favicon.svg, robots.txt y media/ (archivos de venta)
@@ -231,7 +241,7 @@ Una entrada por tipo de equipo: `p` (presentación), `d` (preguntas de descubrim
 
 ### 4.6 Estado y almacenamiento
 - Estado de la vista en memoria, en `src/store.jsx` (`S`: área, vista, línea, tipo, ficha, pestaña, filtros; además vistos recientemente).
-- `localStorage` (por navegador): `medify-tema` (modo oscuro) `medify-glosario` (términos agregados), `medify-nombre` (para no escribirlo en cada envío) y `medify-clave` (la guarda el link privado para editar; solo se usa si el ingreso con usuario no está activado).
+- `localStorage` (por navegador): `medify-tema` (modo oscuro) `medify-glosario` (términos agregados), `medify-nombre` (para no escribirlo en cada envío), `medify-comparar` (modelos elegidos para comparar) y `medify-clave` (la guarda el link privado para editar; solo se usa si el ingreso con usuario no está activado).
 - Cookie `medify_sesion` (la pone el ingreso con usuario): dice quién entró y con qué rol, firmada por el servidor para que no se pueda falsificar. No se puede leer desde la página (HttpOnly) y dura 30 días.
 - El material cargado desde la página se guarda en el Notion, no en el navegador (sección 10.1).
 
@@ -469,6 +479,7 @@ Los colores se usan mediante variables CSS (`--card`, `--ink`, `--ink2`, `--tt`,
 - El equipo carga material desde la página y se guarda en el Notion (no en una base de datos aparte): ya lo usan y se corrige sin tocar el código. Se publica sin revisión previa (decisión de Medify); por eso conviene usar la clave del equipo.
 - La clave del equipo dejó de escribirse en el formulario: va dentro de un **link privado para editar** (`…/#equipo=<clave>`). Con el link común el sitio se ve sin botones de edición.
 - En Servicio técnico se muestra primero la pestaña de carpetas y después Problemas; en Comercial, primero "Para vender".
+- **Volvió el comparador**, rehecho sobre lo que realmente tienen las fichas: compara sobre todo los documentos del Drive y los problemas del Notion (las especificaciones están en pocas fichas), permite comparar una sola sección, suma modelos desde la propia pantalla, hasta 4 a la vez, incluye lo cargado por el equipo y se recuerda en el navegador.
 - Todo el sitio pasó a pedir **usuario y contraseña**, con dos usuarios: editor (ve y edita) y solo lectura (solo ve). Los usuarios se cargan como variables de Vercel en lugar de una base de datos, porque son dos y no cambian seguido. Reemplaza al link privado para editar, que queda solo como alternativa si no se configura el ingreso.
 
 ---

@@ -1,7 +1,7 @@
-/* Catálogo Medify · encabezado, selector de área, navegación de página, avisos */
+/* Catálogo Medify · encabezado, selector de área, navegación de página, bandeja de comparación, avisos */
 import { useEffect, useState } from "react";
 import { useApp } from "../store.jsx";
-import { HOME } from "../lib/catalogo.js";
+import { HOME, byId } from "../lib/catalogo.js";
 import { salir } from "../lib/material.js";
 import { BackIc, HomeIc } from "./ui.jsx";
 import SideIndex from "./SideIndex.jsx";
@@ -159,6 +159,41 @@ export function PageNav({ back, trail }) {
         ))}
       </ol>
     </nav>
+  );
+}
+
+/* Bandeja fija abajo con los modelos elegidos para comparar (no se muestra en la pantalla de comparación) */
+export function CompareTray() {
+  const { S, cmp, setCmp, toggleCmp, go } = useApp();
+  const open = cmp.length > 0 && S.view !== "cmp";
+  return (
+    <>
+      {open && <div className="tray-sp" aria-hidden="true"></div>}
+      <div className={"tray" + (open ? " open" : "")} aria-live="polite" hidden={!open}>
+        {open && (
+          <>
+            <span className="tl">Comparar ({cmp.length})</span>
+            {cmp.map((id) => {
+              const i = byId(id);
+              return (
+                <span className="tc" key={id}>
+                  {i.modelo}
+                  <button aria-label={"Quitar " + i.modelo} onClick={() => toggleCmp(id)}>
+                    ×
+                  </button>
+                </span>
+              );
+            })}
+            <button className="btn1" disabled={cmp.length < 2} onClick={() => go({ view: "cmp" })}>
+              {cmp.length < 2 ? "Elegí otro modelo" : "Comparar ahora"}
+            </button>
+            <button className="lnk" onClick={() => setCmp([])}>
+              Vaciar
+            </button>
+          </>
+        )}
+      </div>
+    </>
   );
 }
 

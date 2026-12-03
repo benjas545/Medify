@@ -3,8 +3,9 @@
 import { Ext, NoteBox } from "../../components/ui.jsx";
 import { Agregar, Editable, useSeccion } from "../../components/Aportes.jsx";
 import { Vista, tipoDe } from "../../components/MediaVenta.jsx";
+import { ORDEN_CARPETAS as ORDER } from "../../lib/carpetas.js";
 
-/* Tipo de carpeta → [descripción, ícono SVG]. Orden de las tarjetas = orden de ORDER. */
+/* Tipo de carpeta → [descripción, ícono SVG]. Orden y nombre corto de cada tipo: src/lib/carpetas.js */
 const SDK = {
   inst: ["Carpeta de instalación del equipo.", <path d="M4 17h12M10 3v10m-4-4 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />],
   cap: ["Material de capacitación del equipo.", <path d="M2 7l8-4 8 4-8 4-8-4zm3 2v4c0 1.5 2.2 3 5 3s5-1.5 5-3V9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />],
@@ -43,7 +44,6 @@ const SDK = {
   kit: ["Kit de instrumentación de las máquinas de anestesia RWD.", <path d="M3 7h14v9H3zM7 7V4h6v3M3 11h14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />],
   gen: ["Toda la información de este equipo está en una sola carpeta.", <path d="M2 5a1 1 0 0 1 1-1h4.5l1.8 2H17a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />],
 };
-const ORDER = "inst cap man guide ds mant cal trb st med sw wifi gen key obs kit".split(" ");
 
 /* Tarjeta de algo que agregó el equipo (link o archivo), editable desde la ficha */
 function TarjetaEquipo({ e, i }) {

@@ -1,15 +1,15 @@
-/* Catálogo Medify · estado compartido de la app (navegación, recientes, glosario, avisos) */
+/* Catálogo Medify · estado compartido de la app (navegación, comparador, recientes, glosario, avisos) */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildGloss, buildGlossRegex, loadUserTerms, saveUserTerms } from "./lib/glosario.js";
 import { cargarMaterial, cargarSesion, claveDelLink, recordar } from "./lib/material.js";
-import { norm } from "./lib/catalogo.js";
+import { MAX_CMP, byId, norm } from "./lib/catalogo.js";
 import { Ctx, useApp } from "./appContext.js";
 
 export { useApp };
 
 const INITIAL = {
   role: "com", // "com" = Comercial · "tec" = Servicio técnico
-  view: "home", // home · cat · item · gloss
+  view: "home", // home · cat · item · cmp · gloss
   cat: null,
   grp: null,
   id: null,
@@ -21,8 +21,27 @@ const INITIAL = {
   faqK: null, // consulta del Notion que se abre sola al llegar desde el buscador
 };
 
+/* Modelos elegidos para comparar: se recuerdan en este navegador (medify-comparar) */
+const CMP_KEY = "medify-comparar";
+function cargarCmp() {
+  try {
+    const l = JSON.parse(localStorage.getItem(CMP_KEY) || "[]");
+    return Array.isArray(l) ? l.filter((id) => byId(id)).slice(0, MAX_CMP) : [];
+  } catch {
+    return [];
+  }
+}
+
 export function AppProvider({ children }) {
   const [S, setS] = useState(INITIAL);
+  const [cmp, setCmp] = useState(cargarCmp);
+  useEffect(() => {
+    try {
+      localStorage.setItem(CMP_KEY, JSON.stringify(cmp));
+    } catch {
+      /* el navegador no permite guardar */
+    }
+  }, [cmp]);
   const [recent, setRecent] = useState([]);
   const [toastMsg, setToastMsg] = useState({ text: "", open: false });
   const toastT = useRef(null);
@@ -85,6 +104,16 @@ export function AppProvider({ children }) {
   /* Cambia de área y se queda en la misma pantalla (mismo equipo, misma línea); la pestaña vuelve a la primera */
   const setRole = useCallback((role) => set({ role, tab: 0 }), [set]);
 
+  /* Suma o saca un modelo de la comparación (hasta MAX_CMP) */
+  const toggleCmp = useCallback(
+    (id) => {
+      if (cmp.includes(id)) return setCmp(cmp.filter((x) => x !== id));
+      if (cmp.length >= MAX_CMP) return toast(`Podés comparar hasta ${MAX_CMP} modelos a la vez. Sacá uno para sumar otro.`);
+      setCmp([...cmp, id]);
+    },
+    [cmp, toast],
+  );
+
   const addRecent = useCallback((id) => setRecent((r) => (r[0] === id ? r : [id, ...r.filter((x) => x !== id)].slice(0, 4))), []);
 
   /* Glosario */
@@ -110,6 +139,7 @@ export function AppProvider({ children }) {
 
   const value = {
     S, set, go, openItem, setRole,
+    cmp, setCmp, toggleCmp,
     recent, addRecent,
     toast, toastMsg,
     gloss, glRx, userTerms, addTerm, removeTerm, glOpen, setGlOpen,

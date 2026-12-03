@@ -1,6 +1,6 @@
 /* Catálogo Medify · línea de producto → tipos de equipo → modelos (con filtro por marca y características) */
 import { useApp } from "../store.jsx";
-import { CATS, GORD, GRP, HOME, ITEMS, byCatalogOrder } from "../lib/catalogo.js";
+import { CATS, GORD, GRP, HOME, ITEMS, MAX_CMP, byCatalogOrder } from "../lib/catalogo.js";
 import { PageNav } from "../components/Layout.jsx";
 import ModelCard from "../components/ModelCard.jsx";
 import { Ico } from "../components/ui.jsx";
@@ -8,7 +8,7 @@ import { Ico } from "../components/ui.jsx";
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 export default function Category() {
-  const { S, go } = useApp();
+  const { S, go, setCmp } = useApp();
   const c = CATS[S.cat];
   const all = ITEMS.filter((i) => i.cat === S.cat);
   const grps = GORD.filter((g) => all.some((i) => i.ic === g));
@@ -76,6 +76,19 @@ export default function Category() {
           </p>
         </div>
       </section>
+      {real.length >= 2 && real.length <= MAX_CMP && (
+        <div className="cmp-todos">
+          <button
+            className="btn2"
+            onClick={() => {
+              setCmp([...real].sort(byCatalogOrder).map((i) => i.id));
+              go({ view: "cmp" });
+            }}
+          >
+            Comparar {real.length === 2 ? "los 2 modelos" : `los ${real.length} modelos`}
+          </button>
+        </div>
+      )}
       <div className="fbox">
         {brands.length > 1 && (
           <div className="frow">

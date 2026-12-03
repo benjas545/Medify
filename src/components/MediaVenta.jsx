@@ -2,7 +2,7 @@
    Base: archivos guardados en el catálogo (public/media/, lista MEDIA en src/data/ventas.js).
    El equipo puede sumar links o archivos (se guardan en el Notion) y editar o sacar cualquiera desde la ficha.
    Se escuchan o se ven ahí mismo, y los del catálogo se pueden descargar para mandárselos al cliente. */
-import { MEDIA, mediaDe } from "../data/ventas.js";
+import { baseDe } from "../lib/bases.js";
 import { Agregar, Editable, useSeccion } from "./Aportes.jsx";
 import { Ext } from "./ui.jsx";
 
@@ -59,9 +59,7 @@ function Pieza({ e, i }) {
 }
 
 export default function MediaVenta({ i }) {
-  const deTipo = new Set((MEDIA["tipo:" + i.ic] || []).map((m) => m.archivo));
-  const base = mediaDe(i).map((m) => ({ clave: m.archivo, titulo: m.titulo, texto: m.nota || "", archivoLocal: m.archivo, fuente: deTipo.has(m.archivo) ? "tipo" : "modelo" }));
-  const { lista, activo } = useSeccion("media", i, base);
+  const { lista, activo } = useSeccion("media", i, baseDe("media", i));
   if (!lista.length && !activo) return null;
   return (
     <div className="box mediabox">

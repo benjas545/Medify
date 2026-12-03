@@ -47,7 +47,7 @@ function PendingBox({ i, role }) {
 }
 
 export default function Item() {
-  const { S, set, go, addRecent } = useApp();
+  const { S, set, go, addRecent, cmp, toggleCmp } = useApp();
   const i = byId(S.id);
   const c = CATS[i.cat];
   const T = TABS[S.role];
@@ -94,14 +94,19 @@ export default function Item() {
               ))}
             </div>
           )}
-          {i.drive && (
-            <div className="hact">
+          <div className="hact">
+            {i.drive && (
               <Ext className="btn2 drv" href={i.drive}>
                 <FolderIc />
                 Carpeta en el Drive
               </Ext>
-            </div>
-          )}
+            )}
+            {i.st !== "pend" && (
+              <button className={"btn2 cmpb" + (cmp.includes(i.id) ? " on" : "")} aria-pressed={cmp.includes(i.id)} onClick={() => toggleCmp(i.id)}>
+                {cmp.includes(i.id) ? "✓ En la comparación" : "+ Comparar"}
+              </button>
+            )}
+          </div>
         </div>
       </section>
 

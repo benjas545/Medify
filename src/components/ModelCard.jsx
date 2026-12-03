@@ -1,7 +1,18 @@
-/* Catálogo Medify · tarjeta de un modelo en la lista de su tipo de equipo */
+/* Catálogo Medify · tarjeta de un modelo en la lista de su tipo de equipo, y casilla "Comparar" */
 import { useApp } from "../store.jsx";
 import { CATS } from "../lib/catalogo.js";
 import { Badge, Chips, Ico, NoInfo } from "./ui.jsx";
+
+/* Casilla para sumar o sacar el modelo de la comparación. label=false: sin texto visible (tabla "Todos los equipos") */
+export function CmpCheck({ i, label }) {
+  const { cmp, toggleCmp } = useApp();
+  return (
+    <label className="cmpl">
+      <input type="checkbox" checked={cmp.includes(i.id)} onChange={() => toggleCmp(i.id)} />
+      {label === false ? <span className="vh">Comparar {i.modelo}</span> : "Comparar"}
+    </label>
+  );
+}
 
 export default function ModelCard({ i }) {
   const { openItem } = useApp();
@@ -26,7 +37,7 @@ export default function ModelCard({ i }) {
       </button>
       <div className="ft">
         <Badge st={i.st} />
-        {pend && <span className="pendt">Ver qué falta</span>}
+        {pend ? <span className="pendt">Ver qué falta</span> : <CmpCheck i={i} />}
       </div>
     </div>
   );

@@ -3,15 +3,11 @@
    Cada sección se puede completar o corregir desde la página (ver src/components/Aportes.jsx).
    Especificaciones = los datos técnicos: specs, datos que pide el cliente (Notion) y documentación completa. */
 import { useApp } from "../../store.jsx";
-import { ACC_TIPO, SALES, comFacts, salesKey } from "../../data/ventas.js";
+import { comFacts } from "../../data/ventas.js";
+import { baseDe } from "../../lib/bases.js";
 import MediaVenta from "../../components/MediaVenta.jsx";
 import { Agregar, Editable, useSeccion } from "../../components/Aportes.jsx";
 import { Ext, Gl, NoteBox } from "../../components/ui.jsx";
-
-/* Ítems base de una lista: de la guía del tipo de equipo ("tipo") o propios del modelo ("modelo") */
-const deTipo = (list) => (list || []).map((x) => ({ clave: x, titulo: x, fuente: "tipo" }));
-const deModelo = (list) => (list || []).map((x) => ({ clave: x, titulo: x, fuente: "modelo" }));
-const paresDe = (list, fuente) => (list || []).map((o) => ({ clave: o[0], titulo: o[0], texto: o[1], fuente }));
 
 /* Lista con tilde (preguntas, qué destacar, antes de cerrar), editable ítem por ítem */
 function Lista({ seccion, i, base, cls, mark }) {
@@ -41,21 +37,16 @@ const N = ({ n }) => <span className="sp-n">{n}</span>;
 
 export function SalesTab({ i }) {
   const { set } = useApp();
-  const P = SALES[salesKey(i)] || { p: "", d: [], v: [], o: [], r: [] };
   const c = i.com;
   const sd = i.tec.sd || [];
   const has = (k) => sd.some((x) => x[0] === k);
   const facts = comFacts(i).length;
   const specs = c.specs.length;
 
-  const resumen = useSeccion("resumen", i, [{ clave: c.pitch || P.p, titulo: c.pitch || P.p, fuente: c.pitch ? "modelo" : "tipo" }]);
-  /* Lo que dice o pregunta el cliente: objeciones de la guía + preguntas propias del modelo */
-  const objeciones = useSeccion("objeciones", i, [...paresDe(P.o, "tipo"), ...paresDe(c.faq, "modelo")]);
-  /* Accesorios: los que valen para todo el tipo de equipo (ACC_TIPO, ej. el chaleco) y los propios del modelo */
-  const accesorios = useSeccion("accesorios", i, [
-    ...(ACC_TIPO[i.ic] || []).map((a) => ({ clave: a.t, titulo: a.t, importante: Boolean(a.importante), link: a.link || "", fuente: "tipo" })),
-    ...deModelo(c.acc),
-  ]);
+  /* Contenido base de cada sección: src/lib/bases.js (lo comparte con el comparador) */
+  const resumen = useSeccion("resumen", i, baseDe("resumen", i));
+  const objeciones = useSeccion("objeciones", i, baseDe("objeciones", i));
+  const accesorios = useSeccion("accesorios", i, baseDe("accesorios", i));
 
   return (
     <>
@@ -86,14 +77,14 @@ export function SalesTab({ i }) {
             <N n={1} />
             Preguntá para entender la necesidad
           </h3>
-          <Lista seccion="preguntas" i={i} base={deTipo(P.d)} cls="sp-q" mark="?" />
+          <Lista seccion="preguntas" i={i} base={baseDe("preguntas", i)} cls="sp-q" mark="?" />
         </div>
         <div className="box">
           <h3>
             <N n={2} />
             Qué destacar
           </h3>
-          <Lista seccion="destacar" i={i} base={[...deModelo(c.dif), ...deTipo(P.v)]} cls="ck" mark="✓" />
+          <Lista seccion="destacar" i={i} base={baseDe("destacar", i)} cls="ck" mark="✓" />
         </div>
       </div>
       {(objeciones.lista.length > 0 || objeciones.activo) && (
@@ -120,7 +111,7 @@ export function SalesTab({ i }) {
       <div className="two">
         <div className="box">
           <h3>Antes de cerrar, confirmá</h3>
-          <Lista seccion="cerrar" i={i} base={[...deModelo(c.req), ...deTipo(P.r)]} cls="al" mark="!" />
+          <Lista seccion="cerrar" i={i} base={baseDe("cerrar", i)} cls="al" mark="!" />
           {(accesorios.lista.length > 0 || accesorios.activo) && (
             <>
               <p className="sp-sub">Accesorios para sumar a la propuesta</p>

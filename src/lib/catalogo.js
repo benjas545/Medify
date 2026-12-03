@@ -44,6 +44,9 @@ export const ST = {
   tec: ["b-tec", "Ficha básica"],
 };
 
+/* Comparador: cuántos modelos se pueden comparar a la vez */
+export const MAX_CMP = 4;
+
 export const TABS = { com: ["Para vender", "Especificaciones", "Documentos"], tec: ["Servicio técnico", "Problemas"] };
 
 export const tint = (c) => `color-mix(in srgb, ${c} 13%, var(--card))`;

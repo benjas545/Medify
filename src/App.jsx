@@ -1,13 +1,14 @@
 /* Catálogo Medify · estructura de la página y selección de la vista actual */
 import { useApp } from "./store.jsx";
-import { GlossPopup, Header, RoleBar, Toast } from "./components/Layout.jsx";
+import { CompareTray, GlossPopup, Header, RoleBar, Toast } from "./components/Layout.jsx";
 import SideIndex from "./components/SideIndex.jsx";
 import Home from "./views/Home.jsx";
 import Category from "./views/Category.jsx";
 import Item from "./views/Item.jsx";
+import Compare from "./views/Compare.jsx";
 import Glossary from "./views/Glossary.jsx";
 
-const VIEWS = { home: Home, cat: Category, item: Item, gloss: Glossary };
+const VIEWS = { home: Home, cat: Category, item: Item, cmp: Compare, gloss: Glossary };
 
 export default function App() {
   const { S } = useApp();
@@ -22,6 +23,7 @@ export default function App() {
           <View />
         </main>
       </div>
+      <CompareTray />
       <GlossPopup />
       <Toast />
     </>

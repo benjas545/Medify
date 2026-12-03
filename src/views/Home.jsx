@@ -3,6 +3,7 @@ import { useApp } from "../store.jsx";
 import { CATS, ITEMS, byId, lineOrder, toCat } from "../lib/catalogo.js";
 import { IDX, bestField, queryWords, snippetParts, wordHit } from "../lib/buscador.js";
 import { Arrow, Badge, Ico, SearchIc } from "../components/ui.jsx";
+import { CmpCheck } from "../components/ModelCard.jsx";
 
 function Lines({ order }) {
   const { go, openItem, recent } = useApp();
@@ -92,6 +93,7 @@ function AllTable({ order }) {
           <span>Tipo de equipo</span>
           <span>Características</span>
           <span>Estado</span>
+          <span>Comparar</span>
         </div>
         <div>
           {list.length ? (
@@ -127,6 +129,7 @@ function AllTable({ order }) {
                   <span>
                     <Badge st={i.st} />
                   </span>
+                  <span className="tcmp">{pend ? <span className="na">—</span> : <CmpCheck i={i} label={false} />}</span>
                   {best && (
                     <button className="found" onClick={() => open(i, best)}>
                       <b>
