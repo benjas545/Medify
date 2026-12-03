@@ -85,7 +85,7 @@ const ITEMS=[
 {id:"venu-1717xv",line:"eq",st:"tec",equipo:"Digitalizador con cable",marca:"iRay",modelo:"Venu 1717XV",ic:"detector",
  chips:["17×17 in","Con cable","Veterinario"],
  com:{pitch:"Versión veterinaria del panel con cable de iRay: se instala fijo en la mesa de rayos y se olvida de baterías y de Wi-Fi.",
-  specs:[["Uso","Radiografía veterinaria"],["Conexión","Con cable"],["Formato","17 × 17 in"],["Referencia técnica","El Venu1717X (versión humana) declara CsI, 3072 × 3072, 139 µm, Gigabit Ethernet e IPX1 en su 510(k); confirmar ficha del XV"]],
+  specs:[["Uso","Radiografía veterinaria"],["Tamaño","17 × 17 in"],["Comunicación","Con cable"],["Referencia técnica","El Venu1717X (versión humana) declara CsI, 3072 × 3072, 139 µm, Gigabit Ethernet e IPX1 en su 510(k); confirmar ficha del XV"]],
   para:"Clínicas con sala fija que priorizan estabilidad y no necesitan mover el detector.",
   dif:["Sin batería que cargar o reemplazar.","Conexión estable por cable."],
   req:["Recorrido de cable hasta la consola.","Generador 40–150 kV."],acc:["Cable de repuesto"],

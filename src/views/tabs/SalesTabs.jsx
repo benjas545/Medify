@@ -2,10 +2,13 @@
    Para vender = la conversación con el cliente: qué preguntar, qué destacar, cómo responder y qué cerrar.
    Cada sección se puede completar o corregir desde la página (ver src/components/Aportes.jsx).
    Especificaciones = los datos técnicos: specs, datos que pide el cliente (Notion) y documentación completa. */
+import { useState } from "react";
 import { useApp } from "../../store.jsx";
 import { comFacts } from "../../data/ventas.js";
-import { baseDe } from "../../lib/bases.js";
+import { baseDe, specsDe } from "../../lib/bases.js";
+import { camposDe, claveDato } from "../../lib/fichaTecnica.js";
 import MediaVenta from "../../components/MediaVenta.jsx";
+import FormSpecs from "../../components/FormSpecs.jsx";
 import { Agregar, Editable, useSeccion } from "../../components/Aportes.jsx";
 import { Ext, Gl, NoteBox } from "../../components/ui.jsx";
 
@@ -36,12 +39,12 @@ function Lista({ seccion, i, base, cls, mark }) {
 const N = ({ n }) => <span className="sp-n">{n}</span>;
 
 export function SalesTab({ i }) {
-  const { set } = useApp();
+  const { set, material } = useApp();
   const c = i.com;
   const sd = i.tec.sd || [];
   const has = (k) => sd.some((x) => x[0] === k);
   const facts = comFacts(i).length;
-  const specs = c.specs.length;
+  const specs = specsDe(i, material).length;
 
   /* Contenido base de cada sección: src/lib/bases.js (lo comparte con el comparador) */
   const resumen = useSeccion("resumen", i, baseDe("resumen", i));
@@ -170,26 +173,52 @@ export function SalesTab({ i }) {
 }
 
 export function SpecsTab({ i }) {
-  const c = i.com;
+  const { material } = useApp();
+  const [form, setForm] = useState(false);
   const facts = comFacts(i);
   const man = (i.tec.sd || []).filter((x) => ["man", "ds", "gen", "st"].includes(x[0]));
+  /* Datos de la ficha + lo que cargó el equipo, en el orden de la lista del tipo (src/lib/fichaTecnica.js) */
+  const specs = specsDe(i, material);
+  const nSpecs = specs.length;
+  const campos = camposDe(i.ic);
+  const faltan = campos.filter((f) => !specs.some((e) => claveDato(e.titulo) === claveDato(f.nombre))).length;
   return (
     <>
-      {c.specs.length > 0 && (
+      {(nSpecs > 0 || material.editor) && (
         <div className="box">
-          <h3>Especificaciones</h3>
-          <table>
-            <tbody>
-              {c.specs.map((x, k) => (
-                <tr key={k}>
-                  <td>{x[0]}</td>
-                  <td>
-                    <Gl text={x[1]} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="sp-head">
+            <h3>Especificaciones</h3>
+            {material.editor && !form && campos.length > 0 && (
+              <button type="button" className="btn2 sp-comp" onClick={() => setForm(true)}>
+                {faltan ? `Completar especificaciones (faltan ${faltan})` : "Corregir especificaciones"}
+              </button>
+            )}
+          </div>
+          {form ? (
+            <FormSpecs i={i} lista={specs} docs={man} onClose={() => setForm(false)} />
+          ) : (
+            <>
+              {nSpecs > 0 ? (
+                <table className="sp-tab">
+                  <tbody>
+                    {specs.map((e) => (
+                      <tr key={e.clave}>
+                        <td>{e.titulo}</td>
+                        <td>
+                          <Editable seccion="specs" i={i} e={e}>
+                            <Gl text={e.texto} />
+                          </Editable>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <p className="note">Todavía no hay datos cargados. Con «Completar especificaciones» los copiás del datasheet o el manual del Drive en un solo paso.</p>
+              )}
+              <Agregar seccion="specs" i={i} texto="+ Agregar otro dato" />
+            </>
+          )}
         </div>
       )}
       {facts.length > 0 && (
@@ -223,14 +252,14 @@ export function SpecsTab({ i }) {
           </div>
         </div>
       )}
-      {!c.specs.length && !facts.length && !man.length && (
+      {!nSpecs && !facts.length && !man.length && !material.editor && (
         <NoteBox>Todavía no hay especificaciones cargadas para este modelo. Pedíselas a servicio técnico antes de responderle al cliente.</NoteBox>
       )}
-      {man.length > 0 && (
+      {man.length > 0 && !form && (
         <div className="box">
-          <h3>{c.specs.length || facts.length ? "Especificaciones completas" : "Especificaciones"}</h3>
+          <h3>{nSpecs || facts.length || material.editor ? "Especificaciones completas" : "Especificaciones"}</h3>
           <p className="note">
-            {c.specs.length || facts.length ? "Están en el manual o la documentación del proveedor:" : "Las de este modelo están en el manual o la documentación del proveedor:"}
+            {nSpecs || facts.length || material.editor ? "Están en el manual o la documentación del proveedor:" : "Las de este modelo están en el manual o la documentación del proveedor:"}
           </p>
           <div className="sp-links">
             {man.map((x, k) => (

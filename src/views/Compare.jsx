@@ -9,7 +9,8 @@ import { useState } from "react";
 import { useApp } from "../store.jsx";
 import { CATS, GORD, GRP, HOME, ITEMS, MAX_CMP, byCatalogOrder, byId, lineOrder, norm } from "../lib/catalogo.js";
 import { comFacts } from "../data/ventas.js";
-import { baseDe } from "../lib/bases.js";
+import { baseDe, specsDe } from "../lib/bases.js";
+import { camposDe, claveDato } from "../lib/fichaTecnica.js";
 import { armar } from "../lib/material.js";
 import { NOMBRE_CARPETA, ORDEN_CARPETAS } from "../lib/carpetas.js";
 import { PageNav } from "../components/Layout.jsx";
@@ -174,16 +175,29 @@ export default function Compare() {
     },
     datos() {
       sec("datos");
-      const claves = [...new Set(its.flatMap((i) => i.com.specs.map((s) => s[0])))];
-      for (const k of claves) {
-        const v = its.map((i) => (i.com.specs.find((x) => x[0] === k) || [])[1] || "");
-        fila(k, v.map((x) => (x ? <Gl text={x} /> : <NA />)), v);
+      /* Especificaciones de cada modelo (ficha + lo que cargó el equipo). Una fila por dato, emparejando por nombre
+         ("Área activa" = "area activa"), en el orden de la lista del tipo y después los datos que no están en la lista */
+      const S = its.map((i) => specsDe(i, material));
+      const valor = (l, k) => (l.find((e) => claveDato(e.titulo) === k) || {}).texto || "";
+      const datos = [];
+      const sumar = (k, label) => {
+        if (!datos.some((d) => d.k === k) && S.some((l) => valor(l, k))) datos.push({ k, label });
+      };
+      for (const i of its) for (const c of camposDe(i.ic)) sumar(claveDato(c.nombre), c.nombre);
+      for (const l of S) for (const e of l) sumar(claveDato(e.titulo), e.titulo);
+      if (datos.length) {
+        const n = S.map((l) => datos.filter((d) => valor(l, d.k)).length);
+        fila("Datos cargados", n.map((x) => (x ? <b>{x}</b> : <NA t="Ninguno: están en el manual (Documentos del Drive)" />)), n.map(String));
+      }
+      for (const { k, label } of datos) {
+        const v = S.map((l) => valor(l, k));
+        fila(label, v.map((x) => (x ? <Gl text={x} /> : <NA />)), v);
       }
       const facts = its.map(comFacts);
-      if (!claves.length && !facts.some((f) => f.length))
+      if (!datos.length && !facts.some((f) => f.length))
         return fila(
           "Especificaciones",
-          its.map(() => <NA t="Sin cargar: están en el manual (Documentos del Drive)" />),
+          its.map(() => <NA t={material.editor ? "Sin cargar: completalas desde la ficha, pestaña Especificaciones" : "Sin cargar: están en el manual (Documentos del Drive)"} />),
           its.map(() => ""),
         );
       fila(

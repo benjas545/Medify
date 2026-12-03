@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useApp } from "../store.jsx";
 import { CATS, GRP, HOME, ITEMS, TABS, byCatalogOrder, byId, tint, toCat, toGrp } from "../lib/catalogo.js";
 import { comFacts, mediaDe } from "../data/ventas.js";
+import { specsDe } from "../lib/bases.js";
 import { PageNav } from "../components/Layout.jsx";
 import { Badge, Ext, FolderIc, Ico, NoInfo } from "../components/ui.jsx";
 import { SalesTab, SpecsTab } from "./tabs/SalesTabs.jsx";
@@ -10,8 +11,8 @@ import DriveTab from "./tabs/DriveTab.jsx";
 import ProblemsTab from "./tabs/ProblemsTab.jsx";
 
 /* Número que se muestra al lado del nombre de cada pestaña */
-function tabCount(i, role, k) {
-  if (role === "com") return [mediaDe(i).length, i.com.specs.length + comFacts(i).length, (i.tec.sd || []).length][k];
+function tabCount(i, role, k, material) {
+  if (role === "com") return [mediaDe(i).length, specsDe(i, material).length + comFacts(i).length, (i.tec.sd || []).length][k];
   return [(i.tec.sd || []).length, i.tec.prob.length][k];
 }
 
@@ -47,7 +48,7 @@ function PendingBox({ i, role }) {
 }
 
 export default function Item() {
-  const { S, set, go, addRecent, cmp, toggleCmp } = useApp();
+  const { S, set, go, addRecent, cmp, toggleCmp, material } = useApp();
   const i = byId(S.id);
   const c = CATS[i.cat];
   const T = TABS[S.role];
@@ -116,7 +117,7 @@ export default function Item() {
         <>
           <div className="tabs" role="tablist">
             {T.map((t, k) => {
-              const n = tabCount(i, S.role, k);
+              const n = tabCount(i, S.role, k, material);
               return (
                 <button key={k} role="tab" aria-selected={k === tab} onClick={() => set({ tab: k })}>
                   {t}

@@ -21,3 +21,6 @@ playwright-report/
 .env
 .env.*
 !.env.example
+
+# PDF del Drive para cargar especificaciones (solo en esta computadora)
+fichas-drive/

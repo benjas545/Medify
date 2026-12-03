@@ -3,6 +3,8 @@
    Cada ítem: { clave: texto original, titulo, texto?, fuente: "tipo" | "modelo", ... } (ver CLAUDE.md:
    si se cambia un texto base, las ediciones hechas sobre el texto viejo dejan de aplicarse). */
 import { ACC_TIPO, MEDIA, SALES, mediaDe, salesKey } from "../data/ventas.js";
+import { armar } from "./material.js";
+import { ordenarDatos } from "./fichaTecnica.js";
 
 const deTipo = (list) => (list || []).map((x) => ({ clave: x, titulo: x, fuente: "tipo" }));
 const deModelo = (list) => (list || []).map((x) => ({ clave: x, titulo: x, fuente: "modelo" }));
@@ -32,6 +34,9 @@ export function baseDe(seccion, i) {
         ...(ACC_TIPO[i.ic] || []).map((a) => ({ clave: a.t, titulo: a.t, importante: Boolean(a.importante), link: a.link || "", fuente: "tipo" })),
         ...deModelo(c.acc),
       ];
+    /* Especificaciones: [dato, valor] de la ficha */
+    case "specs":
+      return c.specs.map((s) => ({ clave: s[0], titulo: s[0], texto: s[1], fuente: "modelo" }));
     case "media": {
       const delTipo = new Set((MEDIA["tipo:" + i.ic] || []).map((m) => m.archivo));
       return mediaDe(i).map((m) => ({ clave: m.archivo, titulo: m.titulo, texto: m.nota || "", archivoLocal: m.archivo, fuente: delTipo.has(m.archivo) ? "tipo" : "modelo" }));
@@ -39,4 +44,12 @@ export function baseDe(seccion, i) {
     default:
       return [];
   }
+}
+
+/* Especificaciones de un modelo tal como se ven en la página: las de la ficha + lo que cargó o corrigió el equipo,
+   en el orden de la lista del tipo (lib/fichaTecnica.js). material = el de useApp(). */
+export function specsDe(i, material) {
+  const base = baseDe("specs", i);
+  const lista = material && material.estado === "ok" ? armar(material.items, { seccion: "specs", ficha: i, base }) : base.map((b) => ({ ...b, origen: "base" }));
+  return ordenarDatos(lista, i.ic);
 }

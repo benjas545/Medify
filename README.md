@@ -62,7 +62,7 @@ El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-co
 - Barra debajo del encabezado. Cambiar de área no saca de la pantalla: en la ficha de un equipo se pasa a la vista de la otra área del mismo equipo (desde la primera pestaña); en una línea o tipo de equipo, se queda ahí.
 - **Comercial**, pestañas de cada ficha:
   1. **Para vender** — la conversación con el cliente, tipo *battlecard*: "En pocas palabras" (y para quién es ideal), **"Pitch y material de venta"** (audios, PDF, videos o imágenes guardados en el catálogo: se escuchan ahí mismo y se descargan para mandarlos), 1) preguntas para entender la necesidad, 2) qué destacar, 3) "Si el cliente dice o pregunta…" (objeciones de la guía + preguntas propias del modelo), qué confirmar antes de cerrar (con los accesorios para sumar a la propuesta), respaldo de Medify y el material que cargó el equipo. Un link lleva a los datos técnicos de Especificaciones.
-  2. **Especificaciones** — los datos técnicos: especificaciones del modelo, "Datos que suele pedir el cliente" (respuestas del Notion: compatibilidades, capacidades) y botones a manual, datasheet o carpeta del proveedor.
+  2. **Especificaciones** — los datos técnicos: especificaciones del modelo (las de la ficha + las que cargó el equipo, en el orden de la lista del tipo de equipo), "Datos que suele pedir el cliente" (respuestas del Notion: compatibilidades, capacidades) y botones a manual, datasheet o carpeta del proveedor.
   3. **Documentos** — las carpetas del Drive que se pueden abrir o mandar (sin las tarjetas grises de carpetas que faltan, que solo ve Servicio técnico).
 - **Servicio técnico**, pestañas de cada ficha:
   1. **Servicio técnico** — tarjetas con las carpetas del Drive (Instalación, Capacitación, Manual, Guía de mantenimiento, Troubleshooting, Datasheet, Software, etc.). Las carpetas estándar que faltan aparecen en gris con "Sin información" (salvo que el equipo tenga una carpeta general o de servicio técnico).
@@ -76,7 +76,7 @@ El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-co
 ### Comparar modelos
 - Se eligen **de 2 a 4 modelos** (de cualquier tipo de equipo) con la casilla **"Comparar"** de las tarjetas, la columna "Comparar" de "Todos los equipos", el botón **"+ Comparar"** de la ficha o el selector **"Sumar un modelo"** de la propia pantalla de comparación (que ofrece primero los del mismo tipo). En los tipos de equipo con 2 a 4 modelos hay un botón **"Comparar los N modelos"**.
 - Mientras hay modelos elegidos, una **bandeja abajo** los muestra con "Comparar ahora" y "Vaciar". La selección se recuerda en el navegador (`medify-comparar`).
-- **Qué comparar:** Todo, o una sola sección: **Documentos del Drive** (una fila por tipo de carpeta: instalación, capacitación, manual… con el link para abrirla, "No hay", "Pendiente" si todavía no se cargaron los links, o "Sin info en el Drive"), **Problemas del Notion** (cuántos y cuáles; cada uno abre la ficha de Servicio técnico con esa consulta desplegada), **Especificaciones y datos** (las especificaciones alineadas por dato y los datos que suele pedir el cliente) y **Para vender** (en pocas palabras, qué destacar, antes de cerrar, accesorios y material de venta). El orden de las secciones sigue al área: Comercial empieza por Para vender y Servicio técnico por el Drive.
+- **Qué comparar:** Todo, o una sola sección: **Documentos del Drive** (una fila por tipo de carpeta: instalación, capacitación, manual… con el link para abrirla, "No hay", "Pendiente" si todavía no se cargaron los links, o "Sin info en el Drive"), **Problemas del Notion** (cuántos y cuáles; cada uno abre la ficha de Servicio técnico con esa consulta desplegada), **Especificaciones y datos** (cuántos datos tiene cada modelo y una fila por dato, emparejando por nombre: "Área activa" del Mars 1417V con "Área activa" del Mars 1717V, y los datos que suele pedir el cliente) y **Para vender** (en pocas palabras, qué destacar, antes de cerrar, accesorios y material de venta). El orden de las secciones sigue al área: Comercial empieza por Para vender y Servicio técnico por el Drive.
 - Muestra lo mismo que la ficha, incluido lo que el equipo agregó o editó desde la página (y las carpetas o problemas que cargó).
 - **"Mostrar solo diferencias"** oculta las filas iguales; las que cambian entre modelos se marcan con un punto naranja.
 - Pensado para lo que hay cargado hoy: la mayoría de las fichas tiene carpetas del Drive y problemas del Notion, pocas tienen especificaciones. Cuando no hay especificaciones, la fila lo dice y remite al manual del Drive.
@@ -87,7 +87,7 @@ El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-co
 
 ### Editar la ficha desde la página
 - Cada sección tiene un botón **"+ Agregar"** al pie, y cada ítem tiene **✎** (editar) y **✕** (sacar), que aparecen al pasar el mouse.
-- Secciones de **Para vender**: En pocas palabras (solo editar), Pitch y material de venta (links o archivos), Preguntá para entender la necesidad, Qué destacar, Si el cliente dice o pregunta, Antes de cerrar y Accesorios. En **Servicio técnico**: carpetas del Drive (links o archivos) y Problemas.
+- Secciones de **Para vender**: En pocas palabras (solo editar), Pitch y material de venta (links o archivos), Preguntá para entender la necesidad, Qué destacar, Si el cliente dice o pregunta, Antes de cerrar y Accesorios. **Especificaciones**: un dato por fila (nombre + valor), con el botón **"Completar especificaciones"** (ver más abajo). En **Servicio técnico**: carpetas del Drive (links o archivos) y Problemas.
 - Al agregar, editar o sacar un texto de la guía se elige el alcance: **solo este modelo** o **todos los modelos del tipo** (por ejemplo, todos los digitalizadores). Lo de un modelo tiene prioridad sobre lo de todo el tipo.
 - **Agregar** suma un ítem nuevo. **Editar o sacar un texto de la guía** no cambia el código: guarda en el Notion "este texto se reemplaza por este otro" (o "se oculta"). **Editar o sacar algo que agregó el equipo** modifica directamente esa fila del Notion (sacar = Estado "Rechazado").
 - Lo agregado se marca con "· Nombre" y lo editado con "editado · Nombre", para distinguirlo del contenido base.
@@ -95,8 +95,9 @@ El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-co
 - Todo se guarda en la base del Notion **"Material del catálogo - Medify"** (columnas Sección, Acción, Original, Equipo) ya **Publicado**, sin revisión: quien lo hace lo ve al instante y el resto del equipo en menos de un minuto. Para deshacer cualquier cosa desde el Notion: pasar el Estado a **Rechazado** o borrar la fila.
 - La función rechaza textos con contraseñas o montos de dinero, links que no empiecen con `https://`, archivos de más de 4 MB o de formatos no permitidos y envíos de robots.
 - **Quién puede editar:** con el ingreso con usuario activado (ver "Ingreso con usuario y contraseña" y 10.2), solo el usuario **editor**; el usuario de **solo lectura** ve todo, pero sin botones, y la función rechaza sus envíos aunque los intente por fuera de la página. Sin el ingreso activado vale el sistema anterior: si hay clave configurada (`MATERIAL_CLAVE`), los botones solo aparecen en los navegadores que abrieron el **link privado para editar** (`…/#equipo=<clave>`, ver 10.1).
-- No se editan desde la página: las carpetas del Drive y las consultas del Notion que ya estaban (se cambian en el código o en el Notion de FAQs), "Ideal para", "Respaldo de Medify" y Especificaciones. Lo que se agrega o edita desde la página tampoco entra en el buscador.
+- No se editan desde la página: las carpetas del Drive y las consultas del Notion que ya estaban (se cambian en el código o en el Notion de FAQs), "Ideal para" y "Respaldo de Medify". Lo que se agrega o edita desde la página tampoco entra en el buscador.
 - Si la función no está configurada (sección 10.1), la ficha se ve igual que antes y no aparecen los botones.
+- **"Completar especificaciones"** (pestaña Especificaciones, solo el editor): un formulario con todos los datos de la lista de su tipo de equipo (`src/lib/fichaTecnica.js`: por ejemplo, para digitalizadores Tecnología, Centelleador, Tamaño, Área activa, Matriz / píxel, Resolución…), con el valor actual y los botones a la documentación del Drive. Se copian los valores del datasheet o el manual y se guarda todo junto: solo se envía lo que cambió (dato nuevo = Agregar; dato de la ficha = Editar; dato que cargó el equipo = se modifica esa fila). Un campo vacío no cambia nada; para sacar un dato, ✕ en la tabla. Usar siempre los nombres de la lista hace que el comparador ponga los datos de todos los modelos en la misma fila. "+ Agregar otro dato" suma uno que no esté en la lista.
 
 ### Ingreso con usuario y contraseña
 - Todo el sitio pide usuario y contraseña (también las fichas, los archivos de `public/media/` y la función del Notion). Sin sesión, cualquier dirección muestra la página **Ingresar**.
@@ -131,6 +132,7 @@ MedifyWeb/
 │   │   ├── buscador.js         Buscador: sinónimos, errores de tipeo e índice de texto por ficha
 │   │   ├── bases.js            Contenido base de cada sección editable (lo comparten la ficha y el comparador)
 │   │   ├── carpetas.js         Tipos de carpeta del Drive: orden y nombre corto
+│   │   ├── fichaTecnica.js     Lista de datos técnicos por tipo de equipo (solo los nombres, para el formulario y el comparador)
 │   │   └── glosario.js         Glosario base y términos guardados en el navegador
 │   ├── components/             Piezas reutilizables: encabezado, índice lateral, tarjeta de modelo, glosario…
 │   ├── views/                  Una vista por pantalla: Home, Category, Item, Compare (comparador), Glossary
@@ -267,6 +269,12 @@ Tamaño: hasta unos 20 MB por archivo; los videos largos conviene dejarlos en el
 1. Copiar el título y la solución (sin contraseñas, ver sección 6).
 2. Sumarla a un `FAQ.push(...)` con el `grp`, la `marca` y el `modelo` tal cual figuran en Notion, y `url:NP("<id>")` (el id son los 32 caracteres del final del link de la página).
 3. Si sirve para el cliente, agregar el id a `COMF` en `ventas.js`.
+
+**Cargar especificaciones en bloque desde el Drive** (sin dar acceso al Drive)
+1. Abrir `fichas-drive/LEEME.html` (está en esta computadora; la carpeta no se sube a GitHub): lista cada modelo con el link a su manual o datasheet en el Drive y el nombre de archivo sugerido (`<id de la ficha>.pdf`).
+2. Bajar los PDF a `fichas-drive/` con ese nombre.
+3. Pedirle a Claude Code que los lea y cargue los datos en `com.specs` de `datos.js`, usando los nombres de `src/lib/fichaTecnica.js` y solo lo que figure en el documento (regla 3).
+Para corregir o completar uno suelto, más rápido: "Completar especificaciones" en la página.
 
 **Cargar datos comerciales de un modelo**: completar `com` (`pitch`, `specs`, `para`, `dif`, `req`, `acc`, `faq`) con datos que tengan fuente (documentación de Medify o del fabricante) y citarla en `src`. Ver como ejemplo `venu-1717xv`. La etiqueta sigue siendo "Ficha básica" (el estado `"real"` quedó en el código, pero no se usa).
 
@@ -480,6 +488,7 @@ Los colores se usan mediante variables CSS (`--card`, `--ink`, `--ink2`, `--tt`,
 - La clave del equipo dejó de escribirse en el formulario: va dentro de un **link privado para editar** (`…/#equipo=<clave>`). Con el link común el sitio se ve sin botones de edición.
 - En Servicio técnico se muestra primero la pestaña de carpetas y después Problemas; en Comercial, primero "Para vender".
 - **Volvió el comparador**, rehecho sobre lo que realmente tienen las fichas: compara sobre todo los documentos del Drive y los problemas del Notion (las especificaciones están en pocas fichas), permite comparar una sola sección, suma modelos desde la propia pantalla, hasta 4 a la vez, incluye lo cargado por el equipo y se recuerda en el navegador.
+- Las **especificaciones** se pueden completar desde la página ("Completar especificaciones", con una lista fija de datos por tipo de equipo) o en bloque a partir de los PDF del Drive que se bajan a `fichas-drive/`. La lista fija hace que el comparador alinee los datos de todos los modelos; los valores siguen saliendo solo de la documentación.
 - Todo el sitio pasó a pedir **usuario y contraseña**, con dos usuarios: editor (ve y edita) y solo lectura (solo ve). Los usuarios se cargan como variables de Vercel en lugar de una base de datos, porque son dos y no cambian seguido. Reemplaza al link privado para editar, que queda solo como alternativa si no se configura el ingreso.
 
 ---

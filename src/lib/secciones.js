@@ -22,6 +22,13 @@ export const SECCIONES = {
   },
   cerrar: { nombre: "Antes de cerrar", area: "com", titulo: { label: "Qué confirmar antes de cerrar", ph: "Ej.: Computadora con los requisitos del software.", max: 300, largo: true } },
   accesorios: { nombre: "Accesorios", area: "com", link: true, titulo: { label: "Accesorio", ph: "Ej.: Batería extra", max: 140 } },
+  /* Especificaciones: un dato por fila (nombre del dato + valor). Los nombres sugeridos por tipo están en lib/fichaTecnica.js */
+  specs: {
+    nombre: "Especificaciones",
+    area: "com",
+    titulo: { label: "Dato", ph: "Ej.: Área activa", max: 80 },
+    texto: { label: "Valor (del datasheet o manual del Drive)", max: 400 },
+  },
   carpetas: {
     nombre: "Carpetas del Drive",
     area: "tec",
