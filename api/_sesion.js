@@ -101,7 +101,12 @@ main{width:100%;max-width:380px;background:#fff;border:1px solid #DCE8E8;border-
 label{display:block;font-weight:500;font-size:14px;margin:14px 0 6px}
 input{width:100%;padding:11px 12px;border:1px solid #C9DCDC;border-radius:10px;font:inherit}
 input:focus{outline:2px solid #2DB5B3;outline-offset:1px;border-color:#2DB5B3}
-button{width:100%;margin-top:22px;padding:12px;border:0;border-radius:10px;background:#2DB5B3;color:#fff;font:700 15px Montserrat,Arial,sans-serif;cursor:pointer}
+.pw{position:relative}
+.pw input{padding-right:46px}
+.ojo{position:absolute;top:50%;right:4px;transform:translateY(-50%);width:38px;height:38px;margin:0;padding:0;display:grid;place-items:center;background:none;border:0;border-radius:8px;color:#5B6B6C;cursor:pointer}
+.ojo:hover,.ojo[aria-pressed="true"]{color:#1D7472}
+.ojo:focus-visible{outline:2px solid #2DB5B3;outline-offset:1px}
+button[type=submit],form>button{width:100%;margin-top:22px;padding:12px;border:0;border-radius:10px;background:#2DB5B3;color:#fff;font:700 15px Montserrat,Arial,sans-serif;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}
 .err{min-height:20px;margin:12px 0 0;color:#B3261E;font-size:14px}
 .note{margin:18px 0 0;color:#5B6B6C;font-size:13px}
@@ -115,13 +120,30 @@ button:disabled{opacity:.6;cursor:wait}
 <label for="u">Usuario</label>
 <input id="u" name="usuario" autocomplete="username" required autofocus>
 <label for="c">Contraseña</label>
+<div class="pw">
 <input id="c" name="clave" type="password" autocomplete="current-password" required>
+<button type="button" id="ver" class="ojo" aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña">
+<svg id="ojo-ab" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+<svg id="ojo-ce" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="display:none"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 4l16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+</button>
+</div>
 <button>Entrar</button>
 <p class="err" id="e" role="alert"></p>
 </form>
 <p class="note">Si no tenés usuario, pedíselo a quien administra el catálogo.</p>
 </main>
 <script>
+/* Ojito: muestra u oculta la contraseña mientras se escribe */
+document.getElementById("ver").addEventListener("click", function () {
+  var c = document.getElementById("c"), ver = c.type === "password";
+  c.type = ver ? "text" : "password";
+  this.setAttribute("aria-pressed", String(ver));
+  this.setAttribute("aria-label", ver ? "Ocultar contraseña" : "Mostrar contraseña");
+  this.title = this.getAttribute("aria-label");
+  document.getElementById("ojo-ab").style.display = ver ? "none" : "";
+  document.getElementById("ojo-ce").style.display = ver ? "" : "none";
+  c.focus();
+});
 document.getElementById("f").addEventListener("submit", async function (ev) {
   ev.preventDefault();
   var b = this.querySelector("button"), e = document.getElementById("e");
