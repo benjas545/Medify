@@ -488,4 +488,64 @@ SDL["mars-1717v"]=SDL["mars-1417v"];
 ITEMS.forEach(i=>{const v=SDL[i.id];if(v==="none")i.tec.sdNone=true;else if(v)i.tec.sd=v});
 (()=>{const v=ITEMS.find(x=>x.id==="venu-1717xv");if(v)v.drive="https://drive.google.com/drive/folders/175i7l9t_k3YeX-m_WaL0RJ1ndA7J895L"})();
 
+/* Especificaciones copiadas de la documentación del Drive (PDF bajados a fichas-drive/<id>.pdf).
+   Solo lo que figura en el documento. Nombres de los datos: src/lib/fichaTecnica.js (así el comparador los alinea). */
+const SPECS_DRIVE={
+  "luna":{doc:"Luna1013XE User Manual, versión A2 (iRay, 2021)",specs:[
+    ["Tecnología","Panel plano inalámbrico, TFT de silicio amorfo (a-Si)"],
+    ["Centelleador","CsI"],
+    ["Tamaño","10 × 13 in"],
+    ["Área activa","331,8 × 252,8 mm"],
+    ["Matriz / píxel","3318 × 2528 · 100 µm"],
+    ["Resolución","4,3 lp/mm"],
+    ["Conversión","16 bits"],
+    ["Comunicación","Wi-Fi IEEE 802.11 a/b/g/n/ac (2,4 y 5 GHz); incluye cable Gigabit Ethernet"],
+    ["Disparo","AED (automático) o por software"],
+    ["Batería","Incluye 2 baterías de 4900 mAh (típ.); carga completa en 4 h"],
+    ["Protección","IP67"],
+    ["Peso","2 kg (sin batería)"],
+    ["Software","iDetector (Windows); guarda en RAW, TIFF o DICOM"],
+    ["Tiempo entre imágenes","3,5 s"],
+    ["Rango de kV","40–150 kV"],
+    ["Dimensiones","362,4 × 269,35 × 14,5 mm"],
+    ["Uso previsto","Equinos (según el manual del fabricante)"],
+  ]},
+  "careray-cw750":{doc:"CareView 750Cw/750C Operation Manual, rev. A/3 (CareRay)",specs:[
+    ["Tecnología","Panel plano, TFT de silicio amorfo (a-Si)"],
+    ["Centelleador","CsI (yoduro de cesio)"],
+    ["Tamaño","10 × 12 in (entra en la bandeja bucky estándar)"],
+    ["Área activa","244 × 307 mm"],
+    ["Matriz / píxel","2048 × 2560 · 120 µm"],
+    ["Resolución","Mínimo 4,2 lp/mm"],
+    ["Conversión","16 bits"],
+    ["Comunicación","Wi-Fi IEEE 802.11 a/b/g/n (2,4 y 5 GHz) o cable Gigabit Ethernet con la fuente (power box)"],
+    ["Disparo","F2AED: detección automática, sin conexión al generador; también sincronización por software o manual"],
+    ["Batería","Li-polímero de 3260 mAh, intercambiable; cientos de disparos por carga. El cargador carga 3 baterías en 3,5 h"],
+    ["Peso","2,3 kg"],
+    ["Software","DROC (estación de trabajo)"],
+    ["Dimensiones","282 × 333 × 15 mm"],
+    ["Rango dinámico","~82 dB"],
+  ]},
+  "agfa-cr":{doc:"CR 10-X / CR 12-X / CR 15-X Service Manual, ed. 1 rev. 10 (Agfa, 2021)",specs:[
+    ["Tecnología","Lector de placas CR de mesa"],
+    ["Tamaño","CR 10-X y CR 12-X: chasis de 35 × 43 cm (24 × 30 cm con adaptador). CR 15-X: 35 × 43, 35 × 35, 24 × 30, 18 × 24 y 15 × 30 cm"],
+    ["Matriz / píxel","Lectura a 100 µm (CR 12-X y CR 15-X: también 150 o 200 µm, a elección antes de leer)"],
+    ["Conversión","16 bits"],
+    ["Comunicación","Cable de red: directo a la estación NX o a la red local"],
+    ["Peso","31 kg"],
+    ["Software","Estación de trabajo NX de Agfa"],
+    ["Tiempo por placa","CR 10-X: 106 s a 100 µm. CR 12-X y CR 15-X: 90 s a 100 µm, 72 s a 150 µm, 60 s a 200 µm"],
+    ["Placas","De fósforo en polvo (PIP); el CR 15-X también acepta placas de agujas (NIP)"],
+    ["Medidas de la base","42 × 32 cm (ancho × profundidad); va sobre una mesa"],
+    ["Alimentación eléctrica","Fuente externa de 24 V (incluida)"],
+    ["Uso previsto","Radiografía general, incluidas veterinarias y estudios de miembro o columna completa. No sirve para mamografía"],
+  ]},
+};
+for(const i of ITEMS){
+  const d=SPECS_DRIVE[i.id];
+  if(!d) continue;
+  i.com.specs=d.specs;
+  i.src.push([d.doc+" (Drive de Medify)",""]);
+}
+
 export { GUIA_URL, IC, ITEMS, NOTION_DB, NP, FAQ, GRP, SDL };
