@@ -53,6 +53,15 @@ export const SECCIONES = {
     titulo: { label: "Nombre del proceso", ph: "Ej.: Ingreso de un equipo a reparación", max: 140 },
     texto: { label: "Bloques del proceso", max: 4000 },
   },
+  /* Capturas de los bloques de un proceso: una foto por fila. El bloque la nombra con "[foto:<id de la fila>]"
+     (ver lib/procesos.js). No se muestran solas en ninguna pestaña; una misma foto puede usarse en las dos áreas. */
+  procesoFotos: {
+    nombre: "Fotos de procesos",
+    area: "ambas",
+    fuente: true,
+    titulo: { label: "Qué muestra", max: 140 },
+    texto: { label: "Nota (opcional)", max: 500, opcional: true },
+  },
   carpetas: {
     nombre: "Carpetas del Drive",
     area: "tec",

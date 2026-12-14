@@ -174,7 +174,8 @@ async function guardar(d) {
     "Título": { title: rich(d.accion === "borrar" ? "Borrar: " + d.original.slice(0, 120) : d.titulo) },
     Equipo: { rich_text: rich(claveAlcance(ficha, d.alcance)) },
     Modelo: { rich_text: rich(d.alcance === "todos" ? "Todos los equipos" : d.alcance === "tipo" ? `Todos: ${GRP[ficha.ic]}` : `${ficha.marca} ${ficha.modelo}`) },
-    "Área": { select: { name: AREAS[cfg.area] } },
+    /* Las fotos de procesos sirven a las dos áreas: van sin Área */
+    "Área": AREAS[cfg.area] ? { select: { name: AREAS[cfg.area] } } : { select: null },
     "Sección": { select: { name: cfg.nombre } },
     "Acción": { select: { name: ACCION[d.accion] } },
     Original: { rich_text: rich(d.original) },
