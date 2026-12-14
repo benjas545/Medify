@@ -8,7 +8,7 @@ import { useApp } from "../store.jsx";
 import { ITEMS } from "../data/datos.js";
 import { HOME, byId } from "../lib/catalogo.js";
 import { SECCIONES } from "../lib/secciones.js";
-import { DATOS, ESTADOS, MAX_DATO, MAX_OBS, MAX_TAREA, MAX_TAREAS, TAREAS_INGRESO, escribirUnidad, estadoDe, leerUnidad, mailDeCierre } from "../lib/oficina.js";
+import { DATOS, ESTADOS, MAX_DATO, MAX_NOVEDAD, MAX_OBS, MAX_TAREA, MAX_TAREAS, TAREAS_INGRESO, escribirUnidad, estadoDe, leerUnidad, mailDeCierre, novedad } from "../lib/oficina.js";
 import { enviar, modificar, recordar } from "../lib/material.js";
 import { PageNav } from "../components/Layout.jsx";
 import { NoteBox } from "../components/ui.jsx";
@@ -23,6 +23,16 @@ const fecha = (iso) => {
   }
 };
 const orden = (k) => ESTADOS.findIndex((e) => e.k === k);
+/* Quién firma las novedades: el nombre guardado en este navegador o el usuario con el que entró */
+const useQuien = () => {
+  const { sesion } = useApp();
+  return () => recordar.get("nombre") || sesion?.usuario || "Equipo";
+};
+/* Desde cuándo está en el estado actual: la última novedad "Pasó a …" o la fecha de carga */
+const desde = (u, e) => {
+  const n = [...u.seguimiento].reverse().find((x) => /^(pasó a|ingresó)/i.test(x.texto));
+  return n ? n.fecha.slice(0, 5) : fecha(e.fecha);
+};
 const pendientes = (u) => u.tareas.filter((t) => !t.hecha).length;
 const faltan = (n) => `Falta${n === 1 ? "" : "n"} ${n} ${n === 1 ? "casilla" : "casillas"} por tildar`;
 
@@ -50,8 +60,12 @@ function useGuardar() {
 function Unidad({ e, ingresos }) {
   const { material, openItem, cambiarMaterial, toast } = useApp();
   const guardar = useGuardar();
+  const quien = useQuien();
   const [modo, setModo] = useState(null);
   const [ocupado, setOcupado] = useState(false);
+  const [nota, setNota] = useState("");
+  const [verTareas, setVerTareas] = useState(false);
+  const [verTodo, setVerTodo] = useState(false);
   const u = leerUnidad(e.texto);
   const eq = byId(e.equipo);
   const est = estadoDe(u.estado);
@@ -71,28 +85,48 @@ function Unidad({ e, ingresos }) {
     if (r.error) {
       cambiarMaterial(e);
       toast(r.error);
+      return false;
     }
+    return true;
   };
   const tildar = (k) => cambiar({ tareas: u.tareas.map((t, j) => (j === k ? { ...t, hecha: !t.hecha } : t)) });
   const cambiarEstado = (k) => {
     const n = pendientes(u);
     /* "Todas las casillas deben estar marcadas: si falta alguna, el ingreso se considera incompleto" */
     if (estadoDe(k).cierra && n) return toast(`${faltan(n)}: el ingreso está incompleto. Tildalas o pasala a No conformidad.`);
-    if (estadoDe(k).obs && !u.observaciones) {
-      toast("Contá qué pasa en «Observaciones» (✎) y después cambiá el estado.");
-      return setModo("editar");
-    }
-    cambiar({ estado: k });
+    /* El cambio queda anotado en el seguimiento */
+    cambiar({ estado: k, seguimiento: [...u.seguimiento, novedad("Pasó a " + estadoDe(k).nombre, quien())] });
   };
+  const anotar = async (ev) => {
+    ev.preventDefault();
+    if (!nota.trim() || ocupado) return;
+    if (await cambiar({ seguimiento: [...u.seguimiento, novedad(nota, quien())] })) setNota("");
+  };
+  const tareasCompletas = u.tareas.length > 0 && hechas === u.tareas.length;
+  const seg = verTodo ? u.seguimiento : u.seguimiento.slice(-3);
 
   if (modo === "editar") return <FormUnidad e={e} ingresos={ingresos} onClose={() => setModo(null)} />;
   if (modo === "borrar") return <Borrar e={e} onClose={() => setModo(null)} />;
   return (
     <article className={"ofi ofi-" + u.estado}>
+      <div className={"ofi-est ofi-e-" + u.estado} title={est.ayuda}>
+        {editor ? (
+          <label>
+            <span className="ofi-est-l">Estado</span>
+            <select value={u.estado} disabled={ocupado} onChange={(ev) => cambiarEstado(ev.target.value)} aria-label="Cambiar el estado">
+              {ESTADOS.map((x) => (
+                <option key={x.k} value={x.k}>
+                  {x.nombre}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <b>{est.nombre}</b>
+        )}
+        <span className="ofi-est-d">{ocupado ? "Guardando…" : `desde el ${desde(u, e)}`}</span>
+      </div>
       <header className="ofi-h">
-        <span className={"ofi-e ofi-e-" + u.estado} title={est.ayuda}>
-          {est.nombre}
-        </span>
         {eq ? (
           <button type="button" className="ofi-eq" title="Abrir su ficha en Servicio técnico" onClick={() => openItem(eq.id, 0, "tec")}>
             {nombreEquipo(eq)} <span aria-hidden="true">›</span>
@@ -130,7 +164,15 @@ function Unidad({ e, ingresos }) {
           <b>Observaciones:</b> {u.observaciones}
         </p>
       )}
-      {u.tareas.length > 0 && (
+      {tareasCompletas && !verTareas && (
+        <p className="ofi-tc">
+          ✓ Checklist completo ({hechas} de {u.tareas.length}){" "}
+          <button type="button" className="lnk" onClick={() => setVerTareas(true)}>
+            Ver
+          </button>
+        </p>
+      )}
+      {u.tareas.length > 0 && (!tareasCompletas || verTareas) && (
         <ul className="ofi-tl">
           {u.tareas.map((t, k) => (
             <li key={k} className={t.hecha ? "hecha" : ""}>
@@ -142,21 +184,46 @@ function Unidad({ e, ingresos }) {
           ))}
         </ul>
       )}
-      <footer className="ofi-f">
-        {editor ? (
-          <label className="ofi-sel">
-            Estado{" "}
-            <select value={u.estado} disabled={ocupado} onChange={(ev) => cambiarEstado(ev.target.value)}>
-              {ESTADOS.map((x) => (
-                <option key={x.k} value={x.k}>
-                  {x.nombre}
-                </option>
+      {(u.seguimiento.length > 0 || editor) && (
+        <section className="ofi-seg" aria-label="Seguimiento">
+          <b className="ofi-seg-t">Seguimiento</b>
+          {u.seguimiento.length > 3 && (
+            <button type="button" className="lnk" onClick={() => setVerTodo(!verTodo)}>
+              {verTodo ? "Ver solo lo último" : `Ver todo (${u.seguimiento.length})`}
+            </button>
+          )}
+          {seg.length > 0 && (
+            <ol className="ofi-segl">
+              {seg.map((n, k) => (
+                <li key={k} className={/^pasó a /i.test(n.texto) ? "ofi-seg-e" : ""}>
+                  <span className="ofi-seg-f">
+                    {n.fecha.slice(0, 5)} · {n.autor}
+                  </span>
+                  <span>{n.texto}</span>
+                </li>
               ))}
-            </select>
-          </label>
-        ) : null}
-        {u.tareas.length > 0 && (
-          <span className={hechas === u.tareas.length ? "ofi-ok" : ""}>
+            </ol>
+          )}
+          {editor && (
+            <form className="ofi-seg-a" onSubmit={anotar}>
+              <input
+                aria-label="Agregar al seguimiento"
+                maxLength={MAX_NOVEDAD}
+                placeholder="Qué se hizo o qué falta. Ej.: Se pidió la placa de batería"
+                value={nota}
+                disabled={ocupado}
+                onChange={(ev) => setNota(ev.target.value)}
+              />
+              <button type="submit" className="btn2" disabled={ocupado || !nota.trim()}>
+                Agregar
+              </button>
+            </form>
+          )}
+        </section>
+      )}
+      <footer className="ofi-f">
+        {u.tareas.length > 0 && !tareasCompletas && (
+          <span>
             {hechas} de {u.tareas.length} tareas
           </span>
         )}
@@ -164,7 +231,6 @@ function Unidad({ e, ingresos }) {
           Cargó {e.autor || "el equipo"}
           {e.fecha ? ` · ${fecha(e.fecha)}` : ""}
         </span>
-        {ocupado && <span>Guardando…</span>}
       </footer>
     </article>
   );
@@ -213,6 +279,7 @@ const idPorNombre = (n) => {
 function FormUnidad({ e, ingresos, onClose }) {
   const { toast } = useApp();
   const guardar = useGuardar();
+  const quien = useQuien();
   const previo = e ? leerUnidad(e.texto) : null;
   const [equipo, setEquipo] = useState(e ? nombreEquipo(byId(e.equipo)) : "");
   const [sn, setSn] = useState(e ? e.titulo : "");
@@ -233,11 +300,13 @@ function FormUnidad({ e, ingresos, onClose }) {
     const id = e ? e.equipo : idPorNombre(equipo);
     if (!id) return setErr("Elegí el equipo de la lista (escribí la marca o el modelo y tocá la opción).");
     if (sn.trim().length < 3) return setErr("Escribí el n° de serie (SN) del equipo. Si no tiene, algo que lo distinga.");
-    if (est.obs && obs.trim().length < 3) return setErr(`En «${est.nombre}» contá qué pasa en Observaciones.`);
     const n = tareas.filter((t) => t.texto.trim() && !t.hecha).length;
     if (est.cierra && n) return setErr(`${faltan(n)}: con alguna sin tildar, el ingreso queda incompleto.`);
     if (!autor.trim()) return setErr("Escribí tu nombre.");
-    const texto = escribirUnidad({ estado, observaciones: obs, tareas, ...datos });
+    /* El seguimiento se conserva; si cambió el estado (o es una unidad nueva), queda anotado */
+    const seguimiento = previo ? previo.seguimiento : [];
+    const cambio = !previo ? novedad("Ingresó: " + est.nombre, autor.trim() || quien()) : previo.estado !== estado ? novedad("Pasó a " + est.nombre, autor.trim() || quien()) : null;
+    const texto = escribirUnidad({ estado, observaciones: obs, tareas, ...datos, seguimiento: cambio ? [...seguimiento, cambio] : seguimiento });
     setEnviando(true);
     const comun = { autor, clave: recordar.get("clave"), web: "", titulo: sn, texto, link: "" };
     const r = await guardar(
@@ -317,11 +386,11 @@ function FormUnidad({ e, ingresos, onClose }) {
         </p>
       </div>
       <div className="gf">
-        <label htmlFor="of-obs">Observaciones{est.obs ? "" : " (opcional)"}</label>
+        <label htmlFor="of-obs">Observaciones (opcional)</label>
         <textarea
           id="of-obs"
           maxLength={MAX_OBS}
-          placeholder="Ej.: Falta el cable de alimentación (se avisó a Posventa para la NC). · La sonda convex no da imagen."
+          placeholder="Lo que hay que saber de la unidad. Ej.: Falta el cable de alimentación. Lo del día a día va en «Seguimiento», en la tarjeta."
           value={obs}
           onChange={(ev) => setObs(ev.target.value)}
         />

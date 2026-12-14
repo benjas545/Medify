@@ -10,10 +10,13 @@
               "SN transductor: …"             (opcional)
               "SN batería: …"                 (opcional)
               "Checklist: KRKU10"             (opcional: código del checklist en el Excel)
-              "Observaciones: …"              (opcional; obligatorio en No conformidad, Reparar y Esperando repuesto)
+              "Observaciones: …"              (opcional: lo que hay que saber de la unidad)
               "Tareas:"
               "[x] Buscar el checklist del equipo"
               "[ ] Verificar y marcar todos los componentes"
+              "Seguimiento:"
+              "14/12/2026 (Ana): Pasó a Reparar"
+              "15/12/2026 (Ana): Se pidió la placa de batería"
    Así se lee bien también desde el Notion y se puede corregir ahí si hace falta. */
 
 /* Estados, en el orden en que avanza una unidad. "salio" pasa al historial (no se ve en la lista principal).
@@ -42,6 +45,13 @@ export const MAX_TAREAS = 12;
 export const MAX_TAREA = 120;
 export const MAX_OBS = 600;
 export const MAX_DATO = 60;
+export const MAX_NOVEDAD = 200;
+const MAX_TEXTO = 3900; // el límite de la sección es 4000: si el seguimiento lo pasa, se borran las novedades más viejas
+
+/* Novedad del seguimiento: "14/12/2026 (Ana): texto" */
+const NOVEDAD = /^\s*(\d{1,2}\/\d{1,2}\/\d{4})\s*\(([^)]*)\)\s*:\s*(.+)$/;
+export const hoy = () => new Date().toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" });
+export const novedad = (texto, autor) => ({ fecha: hoy(), autor: limpio(autor).replace(/[()]/g, "") || "Equipo", texto: limpio(texto).slice(0, MAX_NOVEDAD) });
 
 /* Datos de una línea "Nombre: valor" (los opcionales) */
 export const DATOS = [
@@ -63,9 +73,13 @@ const porNombre = (n) => {
 
 /* Texto del Notion → { estado, observaciones, tareas: [{ texto, hecha }], ingreso, encargado, snTransductor, snBateria, checklist } */
 export function leerUnidad(texto) {
-  const out = { estado: "verificar", observaciones: "", tareas: [], ...Object.fromEntries(DATOS.map((d) => [d.k, ""])) };
+  const out = { estado: "verificar", observaciones: "", tareas: [], seguimiento: [], ...Object.fromEntries(DATOS.map((d) => [d.k, ""])) };
   for (const l of String(texto || "").split(/\r?\n/)) {
     let m;
+    if ((m = l.match(NOVEDAD))) {
+      out.seguimiento.push({ fecha: m[1], autor: limpio(m[2]), texto: limpio(m[3]) });
+      continue;
+    }
     if ((m = l.match(/^\s*\[( |x|X)\]\s*(.+)$/))) {
       out.tareas.push({ texto: limpio(m[2]), hecha: m[1] !== " " });
       continue;
@@ -82,15 +96,24 @@ export function leerUnidad(texto) {
   return out;
 }
 
-/* { estado, observaciones, tareas, …datos } → texto para el Notion */
+/* { estado, observaciones, tareas, seguimiento, …datos } → texto para el Notion */
 export function escribirUnidad(u) {
   const lista = (u.tareas || []).map((t) => ({ texto: limpio(t.texto), hecha: Boolean(t.hecha) })).filter((t) => t.texto);
-  return [
-    `Estado: ${estadoDe(u.estado).nombre}`,
-    ...DATOS.filter((d) => limpio(u[d.k])).map((d) => `${d.nombre}: ${limpio(u[d.k]).replace(/:/g, " ")}`),
-    ...(limpio(u.observaciones) ? [`Observaciones: ${limpio(u.observaciones)}`] : []),
-    ...(lista.length ? ["Tareas:", ...lista.map((t) => `[${t.hecha ? "x" : " "}] ${t.texto}`)] : []),
-  ].join("\n");
+  let seg = (u.seguimiento || []).filter((n) => limpio(n.texto));
+  const armar = () =>
+    [
+      `Estado: ${estadoDe(u.estado).nombre}`,
+      ...DATOS.filter((d) => limpio(u[d.k])).map((d) => `${d.nombre}: ${limpio(u[d.k]).replace(/:/g, " ")}`),
+      ...(limpio(u.observaciones) ? [`Observaciones: ${limpio(u.observaciones)}`] : []),
+      ...(lista.length ? ["Tareas:", ...lista.map((t) => `[${t.hecha ? "x" : " "}] ${t.texto}`)] : []),
+      ...(seg.length ? ["Seguimiento:", ...seg.map((n) => `${n.fecha} (${limpio(n.autor).replace(/[()]/g, "") || "Equipo"}): ${limpio(n.texto)}`)] : []),
+    ].join("\n");
+  let t = armar();
+  while (t.length > MAX_TEXTO && seg.length > 1) {
+    seg = seg.slice(1);
+    t = armar();
+  }
+  return t;
 }
 
 /* Mail de cierre del ingreso (punto 6 del documento): asunto, destinatarios y cuerpo con cantidades y observaciones.
@@ -111,7 +134,7 @@ export function mailDeCierre(ingreso, unidades) {
     ...[...porModelo].map(([n, sns]) => `• ${n}: ${sns.length} ${sns.length === 1 ? "unidad" : "unidades"} (SN ${sns.join(", ")})`),
     "",
     obs.length ? "Con observaciones:" : "Sin observaciones.",
-    ...obs.map((x) => `• ${x.nombre} SN ${x.sn}${x.u.estado === "nc" ? " (No conformidad)" : ""}: ${x.u.observaciones || "ver detalle"}`),
+    ...obs.map((x) => `• ${x.nombre} SN ${x.sn}${x.u.estado === "nc" ? " (No conformidad)" : ""}: ${x.u.observaciones || x.u.seguimiento.at(-1)?.texto || "ver detalle"}`),
     "",
     "Saludos,",
   ].join("\n");
