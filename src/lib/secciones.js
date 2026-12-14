@@ -29,6 +29,30 @@ export const SECCIONES = {
     titulo: { label: "Dato", ph: "Ej.: Área activa", max: 80 },
     texto: { label: "Valor (del datasheet o manual del Drive)", max: 400 },
   },
+  /* Marketing: fotos y videos del equipo (archivo de hasta 4 MB, o link del Drive / YouTube para los videos largos) */
+  marketing: {
+    nombre: "Marketing",
+    area: "com",
+    fuente: true,
+    titulo: { label: "Qué es", ph: "Ej.: Foto del equipo en uso · Reel de 30 segundos", max: 140 },
+    texto: { label: "Nota (opcional)", max: 500, opcional: true },
+  },
+  /* Procesos: un flujo por fila. titulo = nombre del proceso; texto = "Tipo: Ingreso" + un bloque por línea
+     ("1. Título del bloque: explicación"), ver lib/procesos.js. todos = se puede cargar para todos los equipos. */
+  procesosCom: {
+    nombre: "Procesos comerciales",
+    area: "com",
+    todos: true,
+    titulo: { label: "Nombre del proceso", ph: "Ej.: Ingreso de un pedido", max: 140 },
+    texto: { label: "Bloques del proceso", max: 4000 },
+  },
+  procesosTec: {
+    nombre: "Procesos de servicio técnico",
+    area: "tec",
+    todos: true,
+    titulo: { label: "Nombre del proceso", ph: "Ej.: Ingreso de un equipo a reparación", max: 140 },
+    texto: { label: "Bloques del proceso", max: 4000 },
+  },
   carpetas: {
     nombre: "Carpetas del Drive",
     area: "tec",
@@ -55,5 +79,7 @@ export const seccionDeTipo = (tipo, area) =>
   : tipo === "Consulta resuelta" ? "problemas"
   : null;
 
-/* Clave de alcance: el id de la ficha, o "tipo:<tipo de equipo>" para todos los modelos de ese tipo */
-export const claveAlcance = (ficha, alcance) => (alcance === "tipo" ? "tipo:" + ficha.ic : ficha.id);
+/* Clave de alcance: el id de la ficha, "tipo:<tipo de equipo>" para todos los modelos de ese tipo,
+   o "todos" para todos los equipos del catálogo (solo en las secciones con todos: true, como los procesos) */
+export const claveAlcance = (ficha, alcance) => (alcance === "todos" ? "todos" : alcance === "tipo" ? "tipo:" + ficha.ic : ficha.id);
+export const alcancesDe = (seccion) => (SECCIONES[seccion]?.todos ? ["modelo", "tipo", "todos"] : ["modelo", "tipo"]);

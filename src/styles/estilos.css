@@ -755,3 +755,71 @@ table.cmp{width:100%;min-width:calc(160px + var(--n) * 170px);table-layout:fixed
   .spf-g{grid-template-columns:1fr}
   .sp-comp{width:100%}
 }
+
+/* ===== Pestaña Marketing: galería de fotos y videos ===== */
+.mktbox{display:grid;gap:12px}
+.mktbox h3{margin:0}
+.mktl{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.mkt{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--tint2);display:flex;flex-direction:column}
+.mkt-v{aspect-ratio:4/3;background:var(--soft);display:grid;place-items:center;overflow:hidden}
+.mkt-v a{display:block;width:100%;height:100%}
+.mkt-v img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}
+.mkt-v a:hover img{transform:scale(1.03)}
+.mkt-v video{width:100%;height:100%;object-fit:contain;background:var(--soft)}
+.mkt-v iframe{width:100%;height:100%;border:0;display:block}
+.mkt-video .mkt-v{aspect-ratio:16/9}
+.mkt-ph{font:600 13px var(--display);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.mkt figcaption{padding:10px 12px 12px;display:grid;gap:4px}
+.mkt figcaption b{font-weight:600;color:var(--ink)}
+.mkt figcaption p{margin:0;color:var(--ink2);font-size:14px;line-height:1.45}
+.mkt-f{display:flex;gap:12px;flex-wrap:wrap;font-size:13.5px}
+.mkt:hover .acts,.proc-h:hover .acts{opacity:1}
+
+/* ===== Pestaña Procesos: flujos de bloques ===== */
+.procbox{display:grid;gap:14px}
+.procbox .sp-head{margin-bottom:0}
+.procg{display:grid;gap:12px}
+.procg-t{margin:4px 0 0;font:600 13px var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.proc{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--card);display:grid;gap:12px;min-width:0}
+.proc-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.proc-h h4{margin:0;font:600 15.5px var(--display);color:var(--ink)}
+.proc-h .por{margin-left:0}
+.proc-t{font:700 11px var(--display);letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:var(--tint3);color:var(--tt)}
+.proc-t-egreso{background:color-mix(in srgb,var(--warn) 16%,var(--card));color:var(--warn)}
+.proc-a{font-size:12px;color:var(--muted);background:var(--soft);border-radius:999px;padding:2px 8px}
+.flujo{list-style:none;margin:0;padding:2px 2px 6px;display:flex;gap:30px;overflow-x:auto;counter-reset:none}
+.flb{position:relative;flex:0 0 200px;border:1px solid var(--line2);border-top:3px solid var(--primary);border-radius:8px;padding:10px 12px 12px;background:var(--tint2);display:grid;gap:4px;align-content:start}
+.proc-egreso .flb{border-top-color:var(--warn)}
+.flb + .flb::before{content:"";position:absolute;left:-24px;top:22px;width:18px;height:2px;background:var(--line2)}
+.flb + .flb::after{content:"";position:absolute;left:-10px;top:18px;border:5px solid transparent;border-left:7px solid var(--line2);border-right:0}
+.flb b{font-weight:600;color:var(--ink);font-size:14.5px;line-height:1.3}
+.flb p{margin:0;color:var(--ink2);font-size:13.5px;line-height:1.45}
+.flb-n{width:22px;height:22px;border-radius:50%;background:var(--primary);color:#fff;font:700 12px var(--display);display:grid;place-items:center}
+.proc-egreso .flb-n{background:var(--warn)}
+/* Formulario de proceso */
+.pf-bl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pf-b{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:start;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--card)}
+.pf-b .flb-n{margin-top:9px}
+.pf-c{display:grid;gap:6px;min-width:0}
+.pf-c input,.pf-c textarea{border:1px solid var(--line2);border-radius:6px;padding:9px 11px;font:15px var(--body);background:var(--card);color:var(--ink);min-width:0}
+.pf-c textarea{min-height:56px;resize:vertical}
+.pf-c input:focus,.pf-c textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--tint3)}
+.pf-m{display:flex;flex-direction:column;gap:2px}
+.pf-m .act:disabled{opacity:.3;cursor:default}
+.pf-m .act:disabled:hover{background:transparent;color:var(--muted)}
+.pform .aopts label{cursor:pointer}
+@media (max-width:900px){
+  .flujo{flex-direction:column;gap:22px;overflow-x:visible}
+  .flb{flex:none}
+  .flb + .flb::before{left:22px;top:-18px;width:2px;height:12px}
+  .flb + .flb::after{left:18px;top:-8px;border:5px solid transparent;border-top:7px solid var(--line2);border-bottom:0}
+  .pf-m{flex-direction:row}
+  .pf-b{grid-template-columns:22px minmax(0,1fr)}
+  .pf-m{grid-column:2;justify-content:flex-end}
+  .mktl{grid-template-columns:1fr 1fr;gap:8px}
+  /* Fichas con más de 3 pestañas: la fila se desplaza de costado en vez de apretarse */
+  .tabs.tabs-n{overflow-x:auto;scrollbar-width:none}
+  .tabs.tabs-n::-webkit-scrollbar{display:none}
+  .tabs.tabs-n button{flex:none;padding:12px 12px}
+}
+@media (max-width:480px){.mktl{grid-template-columns:1fr}}

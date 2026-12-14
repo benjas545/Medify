@@ -46,6 +46,9 @@ export function baseDe(seccion, i) {
   }
 }
 
+/* Cuántos ítems cargó el equipo en una sección que no tiene contenido base (Marketing, Procesos) */
+export const cuantosDe = (seccion, i, material) => (material && material.estado === "ok" ? armar(material.items, { seccion, ficha: i, base: [] }).length : 0);
+
 /* Especificaciones de un modelo tal como se ven en la página: las de la ficha + lo que cargó o corrigió el equipo,
    en el orden de la lista del tipo (lib/fichaTecnica.js). material = el de useApp(). */
 export function specsDe(i, material) {

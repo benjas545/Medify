@@ -6,14 +6,37 @@ const API = "/api/material";
 /* Archivos: hasta 4 MB (límite de Vercel para pasar por la función) y solo estos formatos */
 export const MAX_ARCHIVO = 4 * 1024 * 1024;
 export const ACEPTA = ".ogg,.oga,.opus,.mp3,.m4a,.aac,.wav,.mp4,.webm,.mov,.pdf,.png,.jpg,.jpeg,.gif,.webp";
-export const pesoLegible = (b) => (b >= 1024 * 1024 ? (b / 1024 / 1024).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
+/* Fotos de más de 4 MB (las del celular suelen pesar más): se achican en el navegador antes de subirlas,
+   a 2560 px del lado más largo y JPG de buena calidad. Si no es una foto o no se puede achicar, devuelve el mismo archivo. */
+export async function achicarImagen(file) {
+  if (!file || file.size <= MAX_ARCHIVO || !/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+  try {
+    const img = await createImageBitmap(file);
+    for (const [lado, calidad] of [[2560, 0.85], [2048, 0.8], [1600, 0.75]]) {
+      const k = Math.min(1, lado / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", calidad));
+      if (blob && blob.size <= MAX_ARCHIVO) return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+    }
+  } catch {
+    /* el navegador no pudo leer la imagen: se avisa por el tamaño */
+  }
+  return file;
+}
+
+export const pesoLegible =(b) => (b >= 1024 * 1024 ? (b / 1024 / 1024).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
 
 /* Arma una sección de la ficha: contenido base + ediciones y borrados + lo que agregó el equipo.
    base: [{ clave, titulo, texto?, link?, archivo?, fuente: "tipo" | "modelo", ... }]
    Se aplica primero lo que vale para todo el tipo de equipo y después lo de este modelo (que tiene prioridad). */
 export function armar(items, { seccion, ficha, base }) {
-  const mios = items.filter((m) => m.seccion === seccion && (m.equipo === ficha.id || m.equipo === "tipo:" + ficha.ic));
-  const orden = [...mios.filter((m) => m.equipo.startsWith("tipo:")), ...mios.filter((m) => !m.equipo.startsWith("tipo:"))];
+  const mios = items.filter((m) => m.seccion === seccion && (m.equipo === ficha.id || m.equipo === "tipo:" + ficha.ic || m.equipo === "todos"));
+  /* Primero lo de todos los equipos, después lo del tipo y al final lo del modelo (lo más específico manda) */
+  const rango = (m) => (m.equipo === "todos" ? 0 : m.equipo.startsWith("tipo:") ? 1 : 2);
+  const orden = mios.map((m, k) => [m, k]).sort((a, b) => rango(a[0]) - rango(b[0]) || a[1] - b[1]).map(([m]) => m);
   const lista = base.map((b) => ({ ...b, origen: "base" }));
   for (const m of orden) {
     if (m.accion === "agregar") {
@@ -26,7 +49,7 @@ export function armar(items, { seccion, ficha, base }) {
         archivo: m.archivo,
         origen: "equipo",
         autor: m.autor,
-        alcance: m.equipo.startsWith("tipo:") ? "tipo" : "modelo",
+        alcance: m.equipo === "todos" ? "todos" : m.equipo.startsWith("tipo:") ? "tipo" : "modelo",
       });
       continue;
     }

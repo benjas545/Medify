@@ -64,9 +64,12 @@ El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-co
   1. **Para vender** — la conversación con el cliente, tipo *battlecard*: "En pocas palabras" (y para quién es ideal), **"Pitch y material de venta"** (audios, PDF, videos o imágenes guardados en el catálogo: se escuchan ahí mismo y se descargan para mandarlos), 1) preguntas para entender la necesidad, 2) qué destacar, 3) "Si el cliente dice o pregunta…" (objeciones de la guía + preguntas propias del modelo), qué confirmar antes de cerrar (con los accesorios para sumar a la propuesta), respaldo de Medify y el material que cargó el equipo. Un link lleva a los datos técnicos de Especificaciones.
   2. **Especificaciones** — los datos técnicos: especificaciones del modelo (las de la ficha + las que cargó el equipo, en el orden de la lista del tipo de equipo), "Datos que suele pedir el cliente" (respuestas del Notion: compatibilidades, capacidades) y botones a manual, datasheet o carpeta del proveedor.
   3. **Documentos** — las carpetas del Drive que se pueden abrir o mandar (sin las tarjetas grises de carpetas que faltan, que solo ve Servicio técnico).
+  4. **Marketing** — galería de fotos y videos del equipo (redes, publicaciones, presentaciones). Fotos y videos cortos se suben como archivo (hasta 4 MB; las fotos más pesadas se achican solas en el navegador antes de subirse). Los videos largos van como link: los de **YouTube** y los archivos del **Drive** se reproducen ahí mismo (los del Drive, solo con una cuenta que tenga acceso); otros links, con un botón.
+  5. **Procesos** — flujos de bloques de Comercial (ver abajo).
 - **Servicio técnico**, pestañas de cada ficha:
   1. **Servicio técnico** — tarjetas con las carpetas del Drive (Instalación, Capacitación, Manual, Guía de mantenimiento, Troubleshooting, Datasheet, Software, etc.). Las carpetas estándar que faltan aparecen en gris con "Sin información" (salvo que el equipo tenga una carpeta general o de servicio técnico).
   2. **Problemas** — consultas del Notion con el patrón del Notion (consulta → solución paso a paso), filtro propio, comandos con botón **Copiar**, avisos de captura o video y link "Abrir en Notion". Todas aparecen cerradas; si se llega desde el buscador, se abre solo la consulta encontrada.
+  3. **Procesos** — flujos de bloques de Servicio técnico (ver abajo).
 
 ### Buscador
 - Busca en marca, modelo, tipo, características, especificaciones, consultas del Notion, carpetas y textos comerciales.
@@ -87,7 +90,8 @@ El detalle modelo por modelo está en el [apéndice](#15-apéndice-inventario-co
 
 ### Editar la ficha desde la página
 - Cada sección tiene un botón **"+ Agregar"** al pie, y cada ítem tiene **✎** (editar) y **✕** (sacar), que aparecen al pasar el mouse.
-- Secciones de **Para vender**: En pocas palabras (solo editar), Pitch y material de venta (links o archivos), Preguntá para entender la necesidad, Qué destacar, Si el cliente dice o pregunta, Antes de cerrar y Accesorios. **Especificaciones**: un dato por fila (nombre + valor), con el botón **"Completar especificaciones"** (ver más abajo). En **Servicio técnico**: carpetas del Drive (links o archivos) y Problemas.
+- **Procesos** (Comercial y Servicio técnico, cada área los suyos): cada proceso tiene nombre, tipo — **Ingreso (in)**, **Egreso (out)** u Otro — y bloques en orden, cada uno con título y una breve explicación. Se ven como bloques numerados unidos por flechas (en fila en la computadora, en columna en el celular), agrupados por tipo. El editor los arma con "+ Agregar proceso" (sumar, subir, bajar y sacar bloques) y los corrige con ✎. Se cargan **solo para el modelo, para todo el tipo de equipo o para todos los equipos**: lo general se carga una vez y aparece en todas las fichas. En el Notion, Texto queda legible: "Tipo: Ingreso" y un bloque por línea ("1. Recepción: se registra el número de serie"); el formato está en `src/lib/procesos.js`.
+- Secciones de **Para vender**: En pocas palabras (solo editar), Pitch y material de venta (links o archivos), Preguntá para entender la necesidad, Qué destacar, Si el cliente dice o pregunta, Antes de cerrar y Accesorios. **Especificaciones**: un dato por fila (nombre + valor), con el botón **"Completar especificaciones"** (ver más abajo). **Marketing**: fotos, videos o links. **Procesos** comerciales. En **Servicio técnico**: carpetas del Drive (links o archivos), Problemas y Procesos.
 - Al agregar, editar o sacar un texto de la guía se elige el alcance: **solo este modelo** o **todos los modelos del tipo** (por ejemplo, todos los digitalizadores). Lo de un modelo tiene prioridad sobre lo de todo el tipo.
 - **Agregar** suma un ítem nuevo. **Editar o sacar un texto de la guía** no cambia el código: guarda en el Notion "este texto se reemplaza por este otro" (o "se oculta"). **Editar o sacar algo que agregó el equipo** modifica directamente esa fila del Notion (sacar = Estado "Rechazado").
 - Lo agregado se marca con "· Nombre" y lo editado con "editado · Nombre", para distinguirlo del contenido base.
@@ -136,7 +140,7 @@ MedifyWeb/
 │   │   └── glosario.js         Glosario base y términos guardados en el navegador
 │   ├── components/             Piezas reutilizables: encabezado, índice lateral, tarjeta de modelo, glosario…
 │   ├── views/                  Una vista por pantalla: Home, Category, Item, Compare (comparador), Glossary
-│   │   └── tabs/               Pestañas de la ficha: Para vender, Especificaciones, Drive, Problemas
+│   │   └── tabs/               Pestañas de la ficha: Para vender, Especificaciones, Drive, Problemas, Marketing, Procesos
 │   └── styles/estilos.css      Todos los estilos; modo oscuro al final (html[data-theme="dark"])
 ├── public/                     Se copia tal cual al sitio: favicon.svg, robots.txt y media/ (archivos de venta)
 ├── middleware.js               Se ejecuta en Vercel antes de cada pedido: sin sesión muestra la página Ingresar
@@ -488,6 +492,7 @@ Los colores se usan mediante variables CSS (`--card`, `--ink`, `--ink2`, `--tt`,
 - La clave del equipo dejó de escribirse en el formulario: va dentro de un **link privado para editar** (`…/#equipo=<clave>`). Con el link común el sitio se ve sin botones de edición.
 - En Servicio técnico se muestra primero la pestaña de carpetas y después Problemas; en Comercial, primero "Para vender".
 - **Volvió el comparador**, rehecho sobre lo que realmente tienen las fichas: compara sobre todo los documentos del Drive y los problemas del Notion (las especificaciones están en pocas fichas), permite comparar una sola sección, suma modelos desde la propia pantalla, hasta 4 a la vez, incluye lo cargado por el equipo y se recuerda en el navegador.
+- Se sumaron las pestañas **Marketing** (Comercial) y **Procesos** (las dos áreas), cargadas desde la página como el resto del material. Los procesos se arman con bloques fijos en lugar de un dibujo libre: se cargan rápido, se ven bien en el celular y quedan legibles en el Notion. Pueden cargarse para todos los equipos de una vez, porque muchos procesos de ingreso y egreso son iguales para todo el catálogo. Las pestañas nuevas van al final para no cambiar los links que abren una pestaña por su número.
 - Las **especificaciones** se pueden completar desde la página ("Completar especificaciones", con una lista fija de datos por tipo de equipo) o en bloque a partir de los PDF del Drive que se bajan a `fichas-drive/`. La lista fija hace que el comparador alinee los datos de todos los modelos; los valores siguen saliendo solo de la documentación.
 - Todo el sitio pasó a pedir **usuario y contraseña**, con dos usuarios: editor (ve y edita) y solo lectura (solo ve). Los usuarios se cargan como variables de Vercel en lugar de una base de datos, porque son dos y no cambian seguido. Reemplaza al link privado para editar, que queda solo como alternativa si no se configura el ingreso.
 

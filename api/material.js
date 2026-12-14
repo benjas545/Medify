@@ -15,7 +15,7 @@
    MATERIAL_CLAVE      solo si el ingreso no está configurado: clave del link privado para editar */
 import { ITEMS, GRP } from "../src/data/datos.js";
 import { leerSesion, loginActivo } from "./_sesion.js";
-import { SECCIONES, accionesDe, claveAlcance, seccionDeTipo, seccionPorNombre } from "../src/lib/secciones.js";
+import { SECCIONES, accionesDe, alcancesDe, claveAlcance, seccionDeTipo, seccionPorNombre } from "../src/lib/secciones.js";
 import { rompeReglas } from "./_reglas.js";
 
 /* NOTION_API_URL solo se usa en pruebas, para apuntar a un Notion falso */
@@ -55,7 +55,10 @@ const notion = async (path, body, { method = "POST", version = VERSION } = {}) =
 };
 
 const txt = (p) => (p?.title || p?.rich_text || []).map((t) => t.plain_text).join("");
-const rich = (s) => (s ? [{ type: "text", text: { content: s } }] : []);
+/* El Notion acepta hasta 2000 caracteres por trozo de texto: los textos largos (procesos) van en varios trozos */
+const rich = (s) => (s ? (s.match(/[\s\S]{1,2000}/g) || []).map((c) => ({ type: "text", text: { content: c } })) : []);
+/* Máximo del segundo texto según la sección (1600 salvo que la sección permita más) */
+const maxTexto = (sec) => Math.max(1600, SECCIONES[sec]?.texto?.max || 0);
 const sinGuiones = (id) => String(id || "").replace(/-/g, "").toLowerCase();
 
 /* Una página del Notion → lo que necesita la página del catálogo */
@@ -124,7 +127,7 @@ export function validar(b, { conArchivo = false } = {}) {
   const accion = s(b.accion || "agregar", 10);
   if (!accionesDe(seccion).includes(accion)) return ["Esa acción no se puede hacer en esta sección."];
   const alcance = s(b.alcance || "modelo", 10);
-  if (!["modelo", "tipo"].includes(alcance)) return ["Alcance no válido."];
+  if (!alcancesDe(seccion).includes(alcance)) return ["Alcance no válido."];
   const d = {
     ficha,
     seccion,
@@ -132,7 +135,7 @@ export function validar(b, { conArchivo = false } = {}) {
     alcance,
     original: s(b.original, LIM_ORIGINAL),
     titulo: s(b.titulo, 700),
-    texto: s(b.texto, 1600),
+    texto: s(b.texto, maxTexto(seccion)),
     link: s(b.link, LIM_LINK),
     autor: s(b.autor, LIM_AUTOR),
   };
@@ -170,7 +173,7 @@ async function guardar(d) {
   const props = {
     "Título": { title: rich(d.accion === "borrar" ? "Borrar: " + d.original.slice(0, 120) : d.titulo) },
     Equipo: { rich_text: rich(claveAlcance(ficha, d.alcance)) },
-    Modelo: { rich_text: rich(d.alcance === "tipo" ? `Todos: ${GRP[ficha.ic]}` : `${ficha.marca} ${ficha.modelo}`) },
+    Modelo: { rich_text: rich(d.alcance === "todos" ? "Todos los equipos" : d.alcance === "tipo" ? `Todos: ${GRP[ficha.ic]}` : `${ficha.marca} ${ficha.modelo}`) },
     "Área": { select: { name: AREAS[cfg.area] } },
     "Sección": { select: { name: cfg.nombre } },
     "Acción": { select: { name: ACCION[d.accion] } },
@@ -211,7 +214,7 @@ async function modificar(id, b) {
   }
   if (accion !== "editar") return [400, { error: "Acción no válida." }];
   const s = (v, max) => String(v ?? "").trim().slice(0, max + 1);
-  const d = { titulo: s(b.titulo, 700), texto: s(b.texto, 1600), link: s(b.link, LIM_LINK) };
+  const d = { titulo: s(b.titulo, 700), texto: s(b.texto, maxTexto(item.seccion)), link: s(b.link, LIM_LINK) };
   /* Un ítem con archivo conserva su archivo: no hace falta link */
   const error = revisarContenido(item.seccion, d, { conFuente: !item.archivo });
   if (error) return [400, { error }];

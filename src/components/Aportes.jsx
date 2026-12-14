@@ -10,7 +10,7 @@ import { useState } from "react";
 import { useApp } from "../store.jsx";
 import { GRP } from "../lib/catalogo.js";
 import { SECCIONES, accionesDe } from "../lib/secciones.js";
-import { ACEPTA, MAX_ARCHIVO, armar, enviar, enviarArchivo, modificar, pesoLegible, recordar } from "../lib/material.js";
+import { ACEPTA, MAX_ARCHIVO, achicarImagen, armar, enviar, enviarArchivo, modificar, pesoLegible, recordar } from "../lib/material.js";
 
 export function useSeccion(seccion, i, base) {
   const { material } = useApp();
@@ -23,7 +23,13 @@ const tipoPlural = (i) => (GRP[i.ic] || "equipos").toLowerCase();
 
 /* Quién lo cargó o lo editó (solo para lo que no es contenido base) */
 export function Marca({ e }) {
-  if (e.origen === "equipo") return <span className="por">· {e.autor || "equipo"}{e.alcance === "tipo" ? " · para todo el tipo" : ""}</span>;
+  if (e.origen === "equipo")
+    return (
+      <span className="por">
+        · {e.autor || "equipo"}
+        {e.alcance === "tipo" ? " · para todo el tipo" : e.alcance === "todos" ? " · para todos los equipos" : ""}
+      </span>
+    );
   if (e.editado) return <span className="por">editado · {e.editado}</span>;
   return null;
 }
@@ -174,11 +180,13 @@ export function FormAporte({ seccion, i, modo, e, onClose }) {
           {conArchivo && (
             <div className="gf">
               <label>Archivo</label>
-              <input type="file" accept={ACEPTA} onChange={(ev) => setArchivo(ev.target.files[0] || null)} />
+              <input type="file" accept={seccion === "marketing" ? "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,.mov" : ACEPTA} onChange={async (ev) => setArchivo(await achicarImagen(ev.target.files[0] || null))} />
               <span className="note" style={{ margin: 0 }}>
                 {archivo
                   ? `${archivo.name} · ${pesoLegible(archivo.size)}${archivo.size > MAX_ARCHIVO ? " (pesa más de 4 MB)" : ""}`
-                  : "Audio (.ogg, .mp3, .m4a), PDF, imagen o video corto (.mp4). Para videos largos, cargá el link del Drive."}
+                  : seccion === "marketing"
+                    ? "Foto (las grandes se achican solas) o video corto de hasta 4 MB. Para videos más largos, cargá el link del Drive o de YouTube."
+                    : "Audio (.ogg, .mp3, .m4a), PDF, imagen o video corto (.mp4). Para videos largos, cargá el link del Drive."}
               </span>
             </div>
           )}

@@ -3,17 +3,20 @@ import { useEffect } from "react";
 import { useApp } from "../store.jsx";
 import { CATS, GRP, HOME, ITEMS, TABS, byCatalogOrder, byId, tint, toCat, toGrp } from "../lib/catalogo.js";
 import { comFacts, mediaDe } from "../data/ventas.js";
-import { specsDe } from "../lib/bases.js";
+import { cuantosDe, specsDe } from "../lib/bases.js";
 import { PageNav } from "../components/Layout.jsx";
 import { Badge, Ext, FolderIc, Ico, NoInfo } from "../components/ui.jsx";
 import { SalesTab, SpecsTab } from "./tabs/SalesTabs.jsx";
 import DriveTab from "./tabs/DriveTab.jsx";
 import ProblemsTab from "./tabs/ProblemsTab.jsx";
+import MarketingTab from "./tabs/MarketingTab.jsx";
+import ProcesosTab from "./tabs/ProcesosTab.jsx";
 
 /* Número que se muestra al lado del nombre de cada pestaña */
 function tabCount(i, role, k, material) {
-  if (role === "com") return [mediaDe(i).length, specsDe(i, material).length + comFacts(i).length, (i.tec.sd || []).length][k];
-  return [(i.tec.sd || []).length, i.tec.prob.length][k];
+  if (role === "com")
+    return [mediaDe(i).length, specsDe(i, material).length + comFacts(i).length, (i.tec.sd || []).length, cuantosDe("marketing", i, material), cuantosDe("procesosCom", i, material)][k];
+  return [(i.tec.sd || []).length, i.tec.prob.length, cuantosDe("procesosTec", i, material)][k];
 }
 
 function PendingBox({ i, role }) {
@@ -68,8 +71,8 @@ export default function Item() {
 
   const panels =
     S.role === "com"
-      ? [() => <SalesTab i={i} />, () => <SpecsTab i={i} />, () => <DriveTab i={i} comercial />]
-      : [() => <DriveTab i={i} />, () => <ProblemsTab i={i} openK={openK} />];
+      ? [() => <SalesTab i={i} />, () => <SpecsTab i={i} />, () => <DriveTab i={i} comercial />, () => <MarketingTab i={i} />, () => <ProcesosTab i={i} area="com" />]
+      : [() => <DriveTab i={i} />, () => <ProblemsTab i={i} openK={openK} />, () => <ProcesosTab i={i} area="tec" />];
 
   return (
     <>
@@ -115,7 +118,7 @@ export default function Item() {
         <PendingBox i={i} role={S.role} />
       ) : (
         <>
-          <div className="tabs" role="tablist">
+          <div className={"tabs" + (T.length > 3 ? " tabs-n" : "")} role="tablist">
             {T.map((t, k) => {
               const n = tabCount(i, S.role, k, material);
               return (

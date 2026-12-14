@@ -47,7 +47,9 @@ export const ST = {
 /* Comparador: cuántos modelos se pueden comparar a la vez */
 export const MAX_CMP = 4;
 
-export const TABS = { com: ["Para vender", "Especificaciones", "Documentos"], tec: ["Servicio técnico", "Problemas"] };
+/* Pestañas de la ficha por área. Las nuevas van al final: hay links que abren una pestaña por su número
+   (Especificaciones = 1 en Comercial, Problemas = 1 en Servicio técnico). */
+export const TABS = { com: ["Para vender", "Especificaciones", "Documentos", "Marketing", "Procesos"], tec: ["Servicio técnico", "Problemas", "Procesos"] };
 
 export const tint = (c) => `color-mix(in srgb, ${c} 13%, var(--card))`;
 export const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
