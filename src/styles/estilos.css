@@ -836,8 +836,70 @@ table.cmp{width:100%;min-width:calc(160px + var(--n) * 170px);table-layout:fixed
 .visor-pt{width:10px;height:10px;border-radius:50%;border:0;padding:0;background:var(--line2)}
 .visor-pt.on{background:var(--primary);transform:scale(1.25)}
 .pform .aopts label{cursor:pointer}
+/* Oficina: equipos que están en la oficina, con estado y tareas */
+.ofi-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 0}
+.ofi-fil{display:flex;flex-wrap:wrap;gap:6px}
+.ofi-fil button{border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:999px;padding:6px 12px;font:600 13px var(--body)}
+.ofi-fil button span{color:var(--muted);font-weight:500;margin-left:2px}
+.ofi-fil button[aria-pressed="true"]{border-color:var(--primary);background:var(--tint3);color:var(--tt)}
+.ofil{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-top:12px}
+.ofi{border:1px solid var(--line);border-left:4px solid var(--line2);border-radius:10px;padding:12px 14px;background:var(--card);display:grid;gap:10px;align-content:start;min-width:0}
+.ofi-verificar{border-left-color:var(--primary)}
+.ofi-reparar,.ofi-nc{border-left-color:var(--crit)}
+.ofi-repuesto{border-left-color:var(--warn)}
+.ofi-verificado{border-left-color:var(--ok)}
+.ofi-salio{opacity:.75}
+.ofi-h{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}
+.ofi-h .acts{margin-left:auto;order:2}
+.ofi-h .ofi-id{order:3}
+.ofi:hover .acts{opacity:1}
+.ofi-e{font:700 11.5px var(--display);letter-spacing:.03em;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.ofi-e-verificar{background:var(--tint3);color:var(--tt)}
+.ofi-e-reparar,.ofi-e-nc{background:color-mix(in srgb,var(--crit) 14%,var(--card));color:var(--crit)}
+.ofi-e-repuesto{background:color-mix(in srgb,var(--warn) 16%,var(--card));color:var(--warn)}
+.ofi-e-verificado{background:color-mix(in srgb,var(--ok) 15%,var(--card));color:var(--ok)}
+.ofi-eq{border:0;background:none;padding:0;font:600 15.5px var(--display);color:var(--ink);text-align:left}
+button.ofi-eq:hover{color:var(--tt);text-decoration:underline}
+.ofi-eq span{color:var(--tt)}
+.ofi-id{flex-basis:100%;font-size:13px;color:var(--muted)}
+.ofi-p{margin:0;font-size:14px;color:var(--ink2);line-height:1.45}
+.ofi-p b{color:var(--ink)}
+.ofi-tl{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.ofi-tl label{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--ink);cursor:pointer}
+.ofi-tl input{width:17px;height:17px;margin:1px 0 0;accent-color:var(--primary);flex:none}
+.ofi-tl input:disabled{cursor:default}
+.ofi-tl .hecha span{text-decoration:line-through;color:var(--muted)}
+.ofi-f{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
+.ofi-ok{color:var(--ok);font-weight:600}
+.ofi-sel select{border:1px solid var(--line2);border-radius:6px;padding:4px 6px;font:600 13px var(--body);background:var(--card);color:var(--ink);margin-left:4px}
+.ofi-borrar{border-left-color:var(--crit);font-size:14px}
+.ofi-hist{margin-top:18px}
+.glhead .btn1{white-space:nowrap}
+.ofi-d{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;font-size:13px}
+.ofi-d div{display:flex;gap:4px;min-width:0}
+.ofi-d dt{color:var(--muted)}
+.ofi-d dt::after{content:":"}
+.ofi-d dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
+.ofi-fd{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.ofi-fd input{width:100%;box-sizing:border-box}
+.ofi-ing{border:1px solid var(--line2);border-left:4px solid var(--primary);border-radius:10px;background:var(--tint2);padding:12px 14px;display:grid;gap:8px;margin-bottom:4px}
+.ofi-ing-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.ofi-ing-h b{font:600 15px var(--display);color:var(--ink)}
+.ofi-ing-a{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ofi-ing-a .btn2{padding:6px 12px;font-size:13.5px}
+.ofi-mail{width:100%;box-sizing:border-box;min-height:220px;border:1px solid var(--line2);border-radius:6px;padding:10px;font:13.5px/1.5 var(--body);background:var(--card);color:var(--ink);resize:vertical}
+.ofi-opts{flex-wrap:wrap}
+.ofi-ft{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:6px}
+.ofi-ft li{display:flex;gap:6px;align-items:center}
+.ofi-ft input{flex:1;min-width:0;border:1px solid var(--line2);border-radius:6px;padding:8px 10px;font:15px var(--body);background:var(--card);color:var(--ink)}
+.ofi-ft .act:disabled{opacity:.3}
+.ofiform input[list],.ofiform #of-eq{width:100%}
+.ofi-aviso{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;background:var(--tint2);border:1px solid var(--line2);border-left:4px solid var(--primary);border-radius:8px;padding:10px 14px;margin:0 0 14px;font-size:14px;color:var(--ink2)}
+.ofi-aviso b{color:var(--ink)}
 @media (max-width:900px){
   .flujo{flex-direction:column;gap:22px;overflow-x:visible}
+  .ofil{grid-template-columns:minmax(0,1fr)}
+  .seg2 button{padding:8px 6px;font-size:13px}
   .flb-f img{height:auto;max-height:220px}
   .visor{padding:0}
   .visor-c{border-radius:0;height:100%;padding:12px}

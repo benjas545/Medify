@@ -62,6 +62,14 @@ export const SECCIONES = {
     titulo: { label: "Qué muestra", max: 140 },
     texto: { label: "Nota (opcional)", max: 500, opcional: true },
   },
+  /* Equipos que están en la oficina (pantalla "Oficina", no es una pestaña de la ficha): una fila por unidad.
+     Título = n° de serie de la unidad · Texto = estado, datos del ingreso, observaciones y tareas (formato en lib/oficina.js) */
+  oficina: {
+    nombre: "Equipos en la oficina",
+    area: "tec",
+    titulo: { label: "N° de serie (SN) del equipo", ph: "Ej.: 2260500610 (si no tiene: «sin SN · el de demo»)", max: 140 },
+    texto: { label: "Estado, datos del ingreso, observaciones y tareas", max: 4000 },
+  },
   carpetas: {
     nombre: "Carpetas del Drive",
     area: "tec",

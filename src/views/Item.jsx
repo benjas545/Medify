@@ -11,6 +11,28 @@ import DriveTab from "./tabs/DriveTab.jsx";
 import ProblemsTab from "./tabs/ProblemsTab.jsx";
 import MarketingTab from "./tabs/MarketingTab.jsx";
 import ProcesosTab from "./tabs/ProcesosTab.jsx";
+import { estadoDe, leerUnidad } from "../lib/oficina.js";
+
+/* Servicio técnico: aviso si hay unidades de este modelo en la oficina, con link a la pantalla Oficina */
+function EnOficina({ i }) {
+  const { material, go } = useApp();
+  const u = material.items.filter((m) => m.seccion === "oficina" && m.accion === "agregar" && m.equipo === i.id).map((m) => leerUnidad(m.texto).estado).filter((k) => k !== "salio");
+  if (!u.length) return null;
+  const estados = [...new Set(u)].map((k) => estadoDe(k).nombre.toLowerCase()).join(", ");
+  return (
+    <div className="ofi-aviso">
+      <span>
+        <b>
+          {u.length === 1 ? "Hay 1 unidad" : `Hay ${u.length} unidades`} en la oficina
+        </b>{" "}
+        ({estados})
+      </span>
+      <button type="button" className="lnk" onClick={() => go({ view: "oficina" })}>
+        Ver en Oficina ›
+      </button>
+    </div>
+  );
+}
 
 /* Número que se muestra al lado del nombre de cada pestaña */
 function tabCount(i, role, k, material) {
@@ -114,6 +136,7 @@ export default function Item() {
         </div>
       </section>
 
+      {S.role === "tec" && <EnOficina i={i} />}
       {i.st === "pend" ? (
         <PendingBox i={i} role={S.role} />
       ) : (

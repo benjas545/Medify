@@ -117,17 +117,23 @@ export function Header() {
 }
 
 export function RoleBar() {
-  const { S, setRole } = useApp();
+  const { S, setRole, go } = useApp();
+  const enOficina = S.view === "oficina";
+  /* Desde Oficina, elegir un área vuelve al inicio de esa área */
+  const area = (role) => (enOficina ? go({ view: "home", role, tab: 0 }) : setRole(role));
   return (
     <div className="rolebar">
       <div className="wrap">
         <span>Ver información para</span>
         <div className="seg2" role="group" aria-label="Área">
-          <button aria-pressed={S.role === "com"} onClick={() => setRole("com")}>
+          <button aria-pressed={!enOficina && S.role === "com"} onClick={() => area("com")}>
             Comercial
           </button>
-          <button aria-pressed={S.role === "tec"} onClick={() => setRole("tec")}>
+          <button aria-pressed={!enOficina && S.role === "tec"} onClick={() => area("tec")}>
             Servicio técnico
+          </button>
+          <button aria-pressed={enOficina} onClick={() => go({ view: "oficina" })}>
+            Oficina
           </button>
         </div>
       </div>

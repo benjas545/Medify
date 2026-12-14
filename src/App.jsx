@@ -7,8 +7,9 @@ import Category from "./views/Category.jsx";
 import Item from "./views/Item.jsx";
 import Compare from "./views/Compare.jsx";
 import Glossary from "./views/Glossary.jsx";
+import Oficina from "./views/Oficina.jsx";
 
-const VIEWS = { home: Home, cat: Category, item: Item, cmp: Compare, gloss: Glossary };
+const VIEWS = { home: Home, cat: Category, item: Item, cmp: Compare, gloss: Glossary, oficina: Oficina };
 
 export default function App() {
   const { S } = useApp();
